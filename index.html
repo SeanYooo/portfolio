@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sean Caguiwa · CS student, Ateneo</title>
+  <meta name="description" content="Portfolio of Sean Caguiwa, a Computer Science student at Ateneo de Manila University working toward bioinformatics and data science.">
+  <meta name="theme-color" content="#FFF4E2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2352B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23FFF4E2'%3ESC%3C/text%3E%3C/svg%3E">
+
+  <!-- Preload the two fonts so text doesn't flash in a fallback font. -->
+  <link rel="preload" href="assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/desk.css">
+  <link rel="stylesheet" href="css/inspect.css">
+  <!-- Pick the view before the page paints, so there's no flash of the wrong one.
+       This is the only inline script; it just reads the saved choice. -->
+  <script>
+    try { document.documentElement.dataset.view = localStorage.getItem("view") === "simple" ? "simple" : "desk"; }
+    catch (e) { document.documentElement.dataset.view = "desk"; }
+  </script>
+</head>
+<body>
+  <!-- First thing keyboard users reach: jump past the top bar. -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="topbar__name" href="#top" data-name>Sean Caguiwa</a>
+    <nav class="topbar__actions" aria-label="Quick actions">
+      <!-- Desk-only controls. main.js wires them up; without WebGL they are removed. -->
+      <div class="index" data-desk-only>
+        <button type="button" id="index-btn" class="btn btn--small btn--ghost" aria-haspopup="true" aria-expanded="false" aria-controls="index-menu">
+          <span aria-hidden="true">☰</span><span class="wide-only" aria-hidden="true"> Index</span><span class="sr-only">Index of sections</span>
+        </button>
+        <div id="index-menu" class="index__menu" role="menu" aria-label="Sections" hidden></div>
+      </div>
+      <button type="button" id="sound-btn" class="btn btn--small btn--ghost sound" aria-pressed="false" data-desk-only>
+        <svg class="sound__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound__on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="sound__off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="sound__label wide-only" aria-hidden="true"> Sound</span><span class="sr-only">Sound</span>
+      </button>
+      <span id="view-toggle-slot"></span>
+      <span class="topbar__sep" aria-hidden="true" data-desk-only></span>
+      <a class="btn btn--small" data-cv download><span><span class="wide-only">Download </span>CV</span></a>
+      <a class="btn btn--small btn--primary" data-email><span>Email<span class="wide-only"> me</span></span></a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div id="top"></div>
+    <!-- desk.js builds the illustrated scene in here -->
+    <section id="desk" class="desk" aria-label="3D desk. Each object opens a part of my portfolio."></section>
+
+    <!-- render.js builds the whole simple view in here from content.js -->
+    <div id="simple" class="simple"></div>
+
+    <noscript>
+      <div class="simple">
+        <h1>Sean Michael S. Caguiwa</h1>
+        <p>Computer Science student at Ateneo de Manila University. This site needs JavaScript to show my projects.</p>
+        <p>Email: sean.michael.caguiwa@student.ateneo.edu ·
+           <a href="https://www.linkedin.com/in/sean-caguiwa">LinkedIn</a></p>
+      </div>
+    </noscript>
+  </main>
+
+  <!-- One reusable inspect popup. main.js fills it from inspect.js; the
+       data-skin attribute switches its look (laptop window, notebook, ...).
+       The card is the "object" you picked up; the HUD under it holds the
+       controls, like the button hints in a game. -->
+  <dialog id="panel" class="inspect" aria-labelledby="panel-title">
+    <div class="inspect__card">
+      <span class="inspect__deco" aria-hidden="true"></span>
+      <header class="inspect__head">
+        <div class="inspect__titles">
+          <p class="inspect__kicker"></p>
+          <h2 id="panel-title" class="inspect__title"></h2>
+        </div>
+        <button type="button" class="inspect__close" aria-label="Close and put it back"><span aria-hidden="true">✕</span></button>
+      </header>
+      <div class="inspect__body"></div>
+    </div>
+    <nav class="inspect__hud" aria-label="Popup controls">
+      <button type="button" class="hud__btn" data-prev aria-label="Previous section"><kbd>←</kbd> Prev</button>
+      <span class="hud__count" aria-hidden="true"></span>
+      <button type="button" class="hud__btn" data-next aria-label="Next section">Next <kbd>→</kbd></button>
+      <button type="button" class="hud__btn hud__back" data-back aria-label="Close and put it back"><kbd>Esc</kbd> Put back</button>
+    </nav>
+  </dialog>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> Sean Caguiwa · Built with HTML, CSS, JavaScript, and three.js</p>
+  </footer>
+
+  <!-- Order matters: content first, then the code that reads it.
+       `defer` downloads in parallel but runs in order after the HTML is parsed. -->
+  <script src="js/content.js" defer></script>
+  <script src="js/render.js" defer></script>
+  <!-- The 3D desk is an ES module. Modules are deferred automatically.
+       If it can't load (e.g. opened from file://), fall back to Simple view. -->
+  <script type="module" src="js/desk3d/main.js" onerror="document.documentElement.dataset.view='simple';document.querySelectorAll('#view-toggle-slot,[data-desk-only]').forEach(function(e){e.remove()});"></script>
+</body>
+</html>

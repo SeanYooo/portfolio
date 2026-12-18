@@ -1,0 +1,205 @@
+/*
+ * base.css: colors, fonts, and the simple view.
+ * All colors are CSS custom properties, so the desk view (desk.css) and any
+ * future theme reuse the same palette. Contrast checked against WCAG AA:
+ * ink on paper 14.4:1, accent on paper 5.0:1, white on accent 5.5:1.
+ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;      /* variable font: one file covers every weight */
+  font-display: swap;        /* show fallback text right away, swap when loaded */
+}
+@font-face {
+  font-family: "Caveat";      /* handwriting, only used on desk textures */
+  src: url("../assets/fonts/caveat-latin-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../assets/fonts/fraunces-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #FFF4E2;
+  --paper-2: #FBE3BC;
+  --card: #FFFBF3;
+  --sun: #F6B655;
+  --wood: #C9864A;
+  --plum: #5E4A63;
+  --ink: #2E2018;
+  --ink-soft: #6B5446;
+  --accent: #C2352B;
+  --accent-dark: #A62B22;
+
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Fraunces", Georgia, serif;
+
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(46 32 24 / 0.06), 0 6px 20px rgb(46 32 24 / 0.08);
+  --topbar-h: 60px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h) + 16px); }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(246 182 85 / 0.35), transparent 60%),
+    var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; font-weight: 650; margin: 0; }
+p { margin: 0 0 0.75em; }
+a { color: var(--accent-dark); }
+
+/* One visible focus style for everything. :focus-visible only shows for
+ * keyboard users, so mouse clicks don't leave rings everywhere. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.skip-link {
+  position: absolute; left: 12px; top: -100px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 8px;
+}
+.skip-link:focus { top: 12px; }
+
+/* ---------- top bar (always visible) ----------
+ * Sits flush on the page like the top edge of a sheet of paper: solid paper
+ * color, one thin rule underneath, no blur or floating shadow. All buttons
+ * in it share one height (--tb-btn) so they line up exactly. */
+.topbar {
+  --tb-btn: 38px;
+  position: sticky; top: 0; z-index: 50;
+  height: var(--topbar-h);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 clamp(14px, 3vw, 32px);
+  background: var(--paper);
+  border-bottom: 1px solid rgb(46 32 24 / 0.14);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.55);   /* hairline highlight under the rule */
+}
+.topbar__name {
+  font-family: var(--font-head); font-weight: 650; font-size: 1.12rem; letter-spacing: 0.005em;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.topbar__actions { display: flex; align-items: center; gap: 4px; }
+/* thin vertical rule between the desk controls and the two calls to action */
+.topbar__sep { width: 1px; height: 22px; margin: 0 8px; background: rgb(46 32 24 / 0.16); }
+.topbar .btn {
+  min-height: var(--tb-btn); height: var(--tb-btn); padding: 0 12px;
+  border-width: 1px; border-radius: 8px; font-size: 0.875rem;
+}
+.topbar .btn:not(.btn--primary):not(.btn--ghost):not(.view-toggle) { border-color: rgb(46 32 24 / 0.38); }
+/* Index, Sound and Simple view are quiet tools; CV and Email are the actions. */
+.topbar .btn--ghost, .topbar .view-toggle { border-color: transparent; color: var(--ink); }
+.topbar .btn--ghost:hover, .topbar .view-toggle:hover { background: var(--paper-2); color: var(--ink); }
+.topbar .sound[aria-pressed="false"] { color: var(--ink-soft); }
+.topbar .btn:focus-visible { outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px;                      /* touch target size */
+  padding: 0 18px;
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  background: transparent; color: var(--ink);
+  font: inherit; font-weight: 600; font-size: 0.95rem;
+  text-decoration: none; cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn--primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.btn--ghost { border-color: transparent; }
+.btn--ghost:hover { background: var(--paper-2); color: var(--ink); }
+.btn--small { min-height: 40px; padding: 0 14px; font-size: 0.875rem; }
+.btn[hidden] { display: none; }
+.btn--small { white-space: nowrap; }
+
+/* ---------- simple view ---------- */
+.simple { max-width: 760px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 32px) 64px; }
+main:focus { outline: none; }
+
+.hero { padding: clamp(48px, 10vh, 96px) 0 32px; }
+.hero__kicker { font-weight: 600; color: var(--ink-soft); margin-bottom: 4px; }
+.hero__name { font-size: clamp(2.2rem, 6vw, 3.4rem); margin-bottom: 12px; }
+.hero__headline { font-size: 1.2rem; font-weight: 600; }
+.hero__intro { color: var(--ink-soft); max-width: 56ch; }
+.hero__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+.section { padding: 40px 0 8px; border-top: 1px solid rgb(46 32 24 / 0.1); }
+.section__title { font-size: 1.7rem; margin-bottom: 20px; }
+.section__note { color: var(--ink-soft); font-style: italic; }
+.prose p { max-width: 62ch; }
+
+.cards { display: grid; gap: 20px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow); }
+.card__head { margin-bottom: 10px; }
+.card__title { font-size: 1.35rem; }
+.card__meta { color: var(--ink-soft); font-size: 0.92rem; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.card__role { background: var(--paper); border-left: 3px solid var(--sun); padding: 8px 12px; border-radius: 6px; }
+.card__links { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin: 12px 0 4px; }
+
+.list { margin: 0 0 12px; padding-left: 1.2em; }
+.list li { margin-bottom: 4px; }
+
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0 0; }
+.tag { font-size: 0.82rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--paper-2); color: var(--ink); }
+.tag--status { background: var(--plum); color: var(--paper); }
+
+.skills { margin: 0; display: grid; gap: 14px; }
+.skills__row { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: start; }
+.skills dt { font-weight: 700; }
+.skills dd { margin: 0; }
+.skills .tags { margin: 0; }
+.skills__from { display: block; font-weight: 400; font-size: 0.82rem; color: var(--ink-soft); }
+
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.timeline__item { padding-left: 18px; border-left: 2px solid var(--sun); }
+.timeline__role { margin-bottom: 2px; }
+.timeline__when { color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 4px; }
+
+.contact__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.contact__email { color: var(--ink-soft); font-size: 0.92rem; word-break: break-all; }
+
+.footer { text-align: center; color: var(--ink-soft); font-size: 0.85rem; padding: 24px 16px 40px; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 560px) {
+  .topbar { gap: 6px; padding: 0 10px; }
+  .topbar__name { font-size: 0.95rem; }
+  .topbar__actions { gap: 2px; }
+  .topbar__sep { margin: 0 3px; }
+  .topbar .btn { padding: 0 9px; font-size: 0.8rem; }
+  .topbar .btn--ghost { padding: 0 8px; }
+  .wide-only { display: none; }
+  .skills__row { grid-template-columns: 1fr; gap: 4px; }
+  .card { padding: 18px; }
+}
+@media (max-width: 380px) {
+  .topbar__name { font-size: 0.85rem; }
+  .topbar__sep { display: none; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
