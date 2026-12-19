@@ -403,7 +403,7 @@
  * Faint blue-green grid, a red margin rule, handwritten section names in
  * the margin, and a typed table on a printout taped to the page. */
 .inspect[data-skin="lab"] {
-  --i-bg: #FBF8EF; --i-w: 900px; --i-rot: 0.25deg; --i-grain: 0.4;
+  --i-bg: #FBF8EF; --i-w: 1000px; --i-rot: 0.25deg; --i-grain: 0.4;
   --i-kicker: #2B3A5C; --i-line: rgb(43 58 92 / 0.2); --i-muted: #5A4A40;
   --margin: 132px;   /* width of the handwritten margin column */
 }
@@ -732,3 +732,35 @@
   .ph__strip { animation: none; }
   .lib__card, .nb__tab { transition: none; }
 }
+
+/* Research question, honest limits, and mentor credit. */
+.iquestion { font-family: var(--font-head); font-size: 1.1rem; line-height: 1.45; font-style: italic; }
+.ilimits { padding: 10px 14px 10px 30px; border: 1px dashed rgb(194 53 43 / 0.45); border-radius: 4px; background: rgb(194 53 43 / 0.04); }
+.ipeople { font-size: 0.9rem; color: var(--i-muted); }
+
+/* Research centerpiece: the question, and Figure 1 (binding bar chart). */
+.lab__q { font-family: var(--font-head); font-style: italic; font-size: 1.12rem; line-height: 1.45; margin-top: 4px !important; margin-bottom: 12px !important; }
+.lab__qk { font-family: "Caveat", cursive; font-style: normal; font-size: 1.35rem; color: #C2352B; }
+.lab__chart { margin: 22px 0 8px; padding: 16px 18px 12px; background: #FFFEFA; border: 1px solid rgb(43 58 92 / 0.18); box-shadow: 0 1px 2px rgb(60 35 15 / 0.12), 0 8px 18px rgb(60 35 15 / 0.1); transform: rotate(-0.4deg); }
+.lab__bars { list-style: none; margin: 10px 0 6px; padding: 0; display: grid; gap: 7px; }
+.lab__bar { display: grid; grid-template-columns: 64px 1fr 48px; grid-template-areas: "t track v" ". why why"; align-items: center; column-gap: 10px; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 0.82rem; }
+.lab__bt { grid-area: t; font-weight: 700; color: #2B3A5C; }
+.lab__track { grid-area: track; height: 12px; border-bottom: 1px solid rgb(43 58 92 / 0.25); }
+.lab__fill { display: block; height: 100%; width: var(--w); background: repeating-linear-gradient(-45deg, #2B3A5C 0 2px, transparent 2px 5px); border: 1.5px solid #2B3A5C; border-radius: 1px; transform-origin: left; animation: bar-in 0.7s 0.2s both cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lab__bar.is-top .lab__fill { background: repeating-linear-gradient(-45deg, #C2352B 0 2px, transparent 2px 5px); border-color: #C2352B; }
+.lab__bv { grid-area: v; text-align: right; font-weight: 700; }
+.lab__bw { grid-area: why; font-family: var(--font-body); font-size: 0.76rem; color: var(--i-muted); }
+.lab__note { font-size: 0.76rem; color: var(--i-muted); margin: 8px 0 0 !important; }
+@keyframes bar-in { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .lab__fill { animation: none; } }
+@media (max-width: 640px) { .lab__bar { grid-template-columns: 54px 1fr 42px; } }
+
+/* Figure 2: competition poster, taped onto the notebook page */
+.lab__poster { margin: 22px 0 8px; display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 16px; align-items: start; }
+.lab__plink { display: block; background: #FFFEFA; padding: 6px; border: 1px solid rgb(43 58 92 / 0.18); box-shadow: 0 1px 2px rgb(60 35 15 / 0.12), 0 8px 18px rgb(60 35 15 / 0.12); transform: rotate(0.6deg); transition: transform .2s ease; }
+.lab__plink:hover, .lab__plink:focus-visible { transform: rotate(0deg) scale(1.02); }
+.lab__plink img { display: block; width: 100%; height: auto; }
+.lab__poster .lab__cap { margin: 0 0 6px; display: block; }
+.lab__poster .lab__note { margin: 0 0 8px; }
+@media (max-width: 560px) { .lab__poster { grid-template-columns: 1fr; } .lab__plink { max-width: 260px; } }
+@media (prefers-reduced-motion: reduce) { .lab__plink { transition: none; } }

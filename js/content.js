@@ -31,15 +31,15 @@ window.CONTENT = {
     strengths: [
       {
         title: "Shipping things people use",
-        evidence: "PHOTOSYNTHESIS sold around 50 and was used by more than 100 people over two years, then a school club adopted it.",
+        evidence: "PHOTOSYNTHESIS turned ₱500 of materials into ₱2,500 in profit and was used at school events for two years, then a school club adopted it.",
       },
       {
         title: "Computational modeling",
-        evidence: "Docking in AutoDock Vina found quercetin binds S100A8 at −10.1 kcal/mol and KEAP1/NRF2 at −9.5 kcal/mol.",
+        evidence: "Docked quercetin against seven lupus-related proteins in AutoDock Vina; the strongest predicted binding was S100A8 at −10.1 kcal/mol.",
       },
       {
         title: "Leading the technical work on a team",
-        evidence: "Lead programmer on PHOTOSYNTHESIS and QuakEscape, and computational lead on a 5-person research team.",
+        evidence: "Team leader on QuakEscape, and did the computational work and statistics on a 5-person research study.",
       },
       {
         title: "Explaining research to others",
@@ -66,31 +66,34 @@ window.CONTENT = {
       id: "photosynthesis",
       kind: "software",
       title: "PHOTOSYNTHESIS",
-      subtitle: "Browser photobooth",
-      when: null, // TODO(Sean): year it was first built and used
+      subtitle: "Browser photobooth for school events",
+      when: "2025, rebuilt 2026",
       summary:
-        "A photobooth that runs in the browser. It takes photos with the webcam and places them into designed frames.",
-      role: "Built the whole site as lead programmer, on a team of 5. A groupmate designed the frames.",
+        "A photobooth that runs in a browser. Guests take six shots, keep four, pick a frame, and get a print-ready strip, plus a moving version on their phone through a QR code.",
+      role: "Lead developer on a team of 5. A groupmate designed the frames. I built it with AI coding tools: I decided what it needed to do, prompted the changes, read and tested the output, and fixed what broke.",
       details: [
         "Made for an entrepreneurship class, then adopted by P-VALUE Club.",
         "The next batch at my school ran it at the school's Caravan.",
       ],
-      results: ["Around 50 sold", "More than 100 people used it over two years"],
-      tools: ["JavaScript", "HTML Canvas", "getUserMedia"],
-      links: [{ label: "Try the live booth", url: "https://seanyooo.github.io/photosynthesisbooth/" }],
-      // TODO(Sean): add the GitHub repo link if it's public, and a screenshot (no faces without consent)
+      results: ["Turned ₱500 of materials into ₱2,500 in profit, a 500% return", "Used at school events for two years"],
+      tools: ["JavaScript", "HTML Canvas", "getUserMedia", "MediaRecorder"],
+      links: [
+        { label: "Try the live booth", url: "https://seanyooo.github.io/photosynthesisbooth/" },
+        { label: "Code on GitHub", url: "https://github.com/SeanYooo/photosynthesisbooth" },
+      ],
 
       // Deeper fields, shown in the popup and the simple view.
       // Architecture details below come from the live site's app.js.
       overview:
         "A photobooth that needs only a laptop, a webcam, and a browser. Guests take a burst of photos, pick their favorites, choose a frame, and leave with a printable photo strip.",
       motivation:
-        "We built it for an entrepreneurship class as something we could sell. P-VALUE Club later adopted it and ran it at the school's Caravan.",
-      // TODO(Sean): add a line on why a browser booth instead of renting one, if that was the reason
+        "We'd used commercial photobooths and wanted one with our own frames and customization. A browser app meant all we needed was a laptop and a webcam. We first built it for an entrepreneurship class as something we could sell.",
       contributions: [
-        "Built the whole web app as lead programmer on a team of 5.",
-        "Wrote the capture, photo selection, frame compositing, print, and share flow.",
-        "Built the frame system: each frame has a base layer and an overlay, and photos are drawn between them. A groupmate designed the frames.",
+        "Defined the features and the guest flow, from countdown to print, based on how people use booths at events.",
+        "Directed the implementation with AI coding tools (Claude Code) and reviewed each change before keeping it. I didn't write most of the code by hand.",
+        "Tested the booth by hand on laptops and phones, found bugs (a 1.5-second freeze in the moving strip, mirrored replays, broken QR links), and iterated until they were fixed.",
+        "Had the frame picker load small previews instead of about 75 MB of full-size frames, so it opens quickly on event Wi-Fi.",
+        "Worked with a groupmate who added the event features: printing, consent before upload, and the idle reset.",
       ],
       architecture: [
         "Single-page app in plain JavaScript, hosted on GitHub Pages. Screens (start, booth, pick photos, pick frame, result) are panels shown one at a time.",
@@ -138,10 +141,12 @@ window.CONTENT = {
         },
       ],
       outcomes: [
-        "Around 50 sold",
-        "More than 100 people used it over two years",
+        "Turned ₱500 of materials into ₱2,500 in profit, a 500% return",
+        "Used at school events for two years",
         "Adopted by P-VALUE Club and run by the next batch at the school's Caravan",
       ],
+      learned:
+        "My job was knowing what it should do, catching what the AI got wrong, and testing it until it held up at a real event. No automated tests yet; that's the next thing I'd add.",
       stack: [
         { name: "JavaScript", use: "The whole app, no framework" },
         { name: "HTML Canvas", use: "Compositing photos into frames, vintage color grading, the replay video" },
@@ -153,7 +158,7 @@ window.CONTENT = {
         { name: "GitHub Pages", use: "Hosting" },
       ],
       facts: [
-        { label: "Role", value: "Lead programmer" },
+        { label: "Role", value: "Lead developer (AI-directed)" },
         { label: "Team", value: "5" },
         { label: "Platform", value: "Web browser" },
         { label: "Status", value: "Live" },
@@ -163,161 +168,216 @@ window.CONTENT = {
       id: "quakescape",
       kind: "software",
       title: "QuakEscape",
-      subtitle: "Earthquake evacuation route app",
+      subtitle: "Disaster evacuation route planner",
       when: "2024",
       summary:
-        "A mobile app for planning earthquake evacuation routes ahead of time and finding one in real time.",
-      role: "Team leader and lead programmer.",
+        "An HTML-based app that suggests safer evacuation routes during a disaster, not just the shortest ones.",
+      role: "Team leader and lead programmer, on a team of 5.",
       details: [
-        "Computes evacuation paths with a modified Dijkstra's algorithm using custom parameters.",
+        "Routes with a modified Dijkstra's algorithm that weighs disaster conditions instead of distance alone.",
         "Another student later borrowed it for the Cavite division science and technology fair, where it placed 2nd. My team didn't enter it ourselves.",
       ],
       results: [],
-      tools: ["Dijkstra's algorithm"], // TODO(Sean): add language and platform
-      links: [], // TODO(Sean): repo link, demo video, or screenshots
+      tools: ["HTML", "Dijkstra's algorithm"],
+      links: [],
 
       overview:
-        "During an earthquake, people need a safe way out quickly. QuakEscape plans evacuation routes ahead of time and can find one in real time.",
-      // TODO(Sean): motivation. Why did your team pick earthquakes and evacuation?
+        "In a disaster, the shortest way out is not always the safest. QuakEscape treats an area as a graph and picks routes that avoid dangerous or crowded paths.",
+      motivation:
+        "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people find safer evacuation routes.",
       contributions: [
-        "Led the team as team leader and lead programmer.",
-        "Implemented the routing with a modified Dijkstra's algorithm using custom parameters.",
+        "Led the team of 5 as team leader and lead programmer.",
+        "Worked on the routing logic: a modified Dijkstra's algorithm with disaster-specific costs.",
       ],
       architecture: [
-        "Mobile app with two modes: pre-planned routes and real-time routing.",
-        "The area is treated as a graph, and a modified Dijkstra's algorithm computes the evacuation path.",
-        // TODO(Sean): what the custom parameters are (e.g. what makes a path cost more), where the map data came from, and what the app ran on
+        "The area is modeled as a graph of paths. Map and path data are entered by the user, with the option of using prebuilt evacuation paths from local government units (LGUs).",
+        "Dijkstra's algorithm finds the lowest-cost route, where a path's cost includes conditions such as smoke and how many people are in an area, not only its length.",
+        // TODO(Sean): exact weighting of the smoke and crowd factors, if the project documents turn up
       ],
       decisions: [
-        // TODO(Sean): why Dijkstra, and what you changed about it
+        { title: "Safest path over shortest path", text: "Plain Dijkstra minimizes distance. We changed the edge costs so the algorithm avoids smoke-filled or crowded routes even when they are shorter." },
       ],
-      challenges: [], // TODO(Sean): what was hard
+      challenges: [],
       outcomes: [
         "Another student later borrowed it for the Cavite division science and technology fair, where it placed 2nd. My team didn't enter it ourselves.",
       ],
       stack: [
-        { name: "Dijkstra's algorithm (modified)", use: "Computing evacuation routes" },
-        // TODO(Sean): language, framework, map or data source
+        { name: "HTML (web-based)", use: "The app itself" },
+        { name: "Dijkstra's algorithm (modified)", use: "Finding the lowest-cost evacuation route with disaster-specific edge costs" },
       ],
       facts: [
         { label: "Role", value: "Team leader, lead programmer" },
+        { label: "Team", value: "5" },
         { label: "When", value: "2024" },
-        { label: "Platform", value: "Mobile app" },
-        // TODO(Sean): team size
+        { label: "Platform", value: "Web (HTML)" },
       ],
     },
     {
       id: "tracker",
       kind: "software",
       title: "Student tracker",
-      subtitle: "Obsidian vault and plugin",
-      when: null,
-      status: "In progress",
+      subtitle: "Obsidian plugin for grades, deadlines, and money",
+      when: "2026",
+      status: "Early release (v0.1.0)",
       summary:
-        "An Obsidian vault with a custom plugin for tracking courses, grades, a calendar, and finances. A public version is in progress.",
-      role: "Solo project.",
+        "A plugin and vault I built for my own semester. It works out my grades, tells me what I need on the final, puts every deadline on one calendar, and shows how much of my allowance I can still spend.",
+      role: "Solo project, built with AI coding tools (Claude Code).",
       details: [],
       results: [],
-      tools: ["Obsidian"], // TODO(Sean): plugin language
-      links: [],
+      tools: ["JavaScript", "Obsidian plugin API", "Obsidian Bases", "Node (tests)"],
+      links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" }],
 
       overview:
-        "One place to track my courses, grades, calendar, and finances, built inside Obsidian.",
-      // TODO(Sean): motivation in your words (what wasn't working before)
+        "A tool for my own academic workflow: grades, deadlines, and money in one place, stored as plain Markdown notes on my own device.",
+      motivation:
+        "For a while I stopped keeping up. Deadlines slipped, I found out my grades when they were already final, and my allowance disappeared. A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
       contributions: [
-        "Solo project. I'm building the vault and a custom plugin, vibecoded with AI tools.",
-        "Working on a public version others can use.",
+        "Designed the data model: every course, assessment, account, and transaction is a Markdown note with properties, so the data stays readable without the plugin.",
+        "Specified the grade rules real syllabi need: earned, projected, and official grades kept apart, and a blank score never counted as zero.",
+        "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs.",
+        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and checked it with 63 calculation tests and a smoke test that renders every page.",
+        "Removed my own data and released it as open source (MIT).",
       ],
       architecture: [
-        "An Obsidian vault holds the notes. A custom plugin adds tracking for courses, grades, a calendar, and finances.",
-        // TODO(Sean): plugin language, how data is stored (frontmatter? JSON?), main views
+        "Dependency-free Obsidian plugin in plain JavaScript, about 4,200 lines across 8 files. A shell script bundles them into main.js.",
+        "Records are Markdown notes with YAML properties. Obsidian Bases show them as tables, and the plugin writes calculated fields (grades, balances) back to the notes.",
+        "core.js holds all the formulas and doesn't touch Obsidian APIs, which is why it can run in plain Node for tests.",
+        "A what-if calculator simulates estimated scores on a copy of the data, saved in a separate JSON file so it never changes real records.",
+        "Also: a deadline calendar, budgets and recurring bills, a review queue for things that need a decision, CSV export, and a setup wizard with sample data.",
       ],
-      outcomes: [],
+      decisions: [
+        { title: "Plain notes as the database", text: "Storing records as Markdown with properties means nothing is locked inside the plugin. If it breaks, the data is still readable." },
+        { title: "Engine separate from the UI", text: "Keeping the formulas out of Obsidian code made them testable on their own, which matters when the output is someone's grade." },
+      ],
+      outcomes: ["63 calculation tests and a 316-check smoke test, all passing", "Public on GitHub under the MIT license"],
       stack: [
-        { name: "Obsidian", use: "Notes and the plugin host" },
-        // TODO(Sean): plugin language (TypeScript or JavaScript?)
+        { name: "JavaScript", use: "The whole plugin, no dependencies" },
+        { name: "Obsidian plugin API", use: "Pages, commands, and modals" },
+        { name: "Obsidian Bases", use: "Tables over the Markdown records" },
+        { name: "Node", use: "Running the unit and smoke tests" },
       ],
       facts: [
         { label: "Role", value: "Solo" },
-        { label: "Status", value: "In progress" },
-        { label: "Platform", value: "Obsidian plugin" },
+        { label: "Status", value: "v0.1.0, public" },
+        { label: "Language", value: "JavaScript" },
+        { label: "Tests", value: "63 + smoke test" },
       ],
     },
     {
       id: "quercetin",
       kind: "research",
-      title: "Shallot-derived quercetin for lupus",
+      title: "Shallot-derived quercetin as a research candidate for lupus",
       subtitle: "In silico and in vitro study",
       when: "Jan 2025 to Oct 2025",
       summary:
-        "A senior high research project on whether quercetin from shallots could help treat systemic lupus erythematosus (SLE). We combined lab extraction with computational modeling.",
-      role: "Computational research lead on a team of 5. I also directed lab workflows, statistical analysis, and documentation.",
+        "A senior high research study on whether quercetin from discarded shallot skin is worth studying for systemic lupus erythematosus (SLE), judged by predicted binding, predicted pharmacokinetics, and lab activity.",
+      role: "Five of us worked on it (the competition allows three registered researchers). I did the computational work and the statistics.",
       details: [
-        "Ran molecular docking against lupus-related protein targets.",
-        "Predicted the ADMET profile (how a drug is absorbed, distributed, metabolized, excreted, and how toxic it is).",
-        "Measured active compounds with HPLC.",
+        "Docked quercetin against seven SLE-related proteins in AutoDock Vina.",
+        "Predicted drug-likeness, ADME, toxicity risk, and activity with SwissADME, Osiris, and PASS.",
+        "Ran the statistics in Jamovi.",
       ],
       results: [
-        "Binding affinity of −10.1 kcal/mol with S100A8 and −9.5 kcal/mol with KEAP1/NRF2",
-        "High predicted GI absorption, passed 5 oral drug-likeness filters, no predicted P-gp efflux",
-        // TODO(Sean): name the assay
-        "Fresh shallot skin extract showed 92.78% anti-inflammatory inhibition, vs 89.00% for an NSAID control",
-        "Won at the division science fair and advanced to the Regional Science and Technology Fair",
+        "Strongest predicted binding: S100A8 at −10.1 kcal/mol; KEAP1 and NRF2 at −9.5 kcal/mol each",
+        "Fresh shallot skin extract: 92.78% inhibition of protein denaturation, vs 89.00% for diclofenac sodium",
+        "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province)",
       ],
-      // Big numbers shown as tiles in the desk's research view. Same facts as `results`.
+      // Big numbers shown in the research popup's "Table 1".
       highlights: [
-        { value: "−10.1", unit: "kcal/mol", label: "Binding affinity with S100A8" },
-        { value: "−9.5", unit: "kcal/mol", label: "Binding affinity with KEAP1/NRF2" },
-        { value: "92.78%", unit: "", label: "Anti-inflammatory inhibition (NSAID control: 89.00%)" },
-        { value: "Regionals", unit: "", label: "Advanced from the division science fair" },
+        { value: "−10.1", unit: "kcal/mol", label: "Predicted binding energy with S100A8 (docking)" },
+        { value: "−9.5", unit: "kcal/mol", label: "Predicted binding energy with KEAP1 and NRF2" },
+        { value: "92.78%", unit: "", label: "Protein-denaturation inhibition, fresh skin extract (diclofenac sodium: 89.00%)" },
+        { value: "1st", unit: "", label: "Division Science and Technology Fair 2025, Life Science" },
       ],
-      tools: ["AutoDock Vina", "PyMOL", "SwissADME", "HPLC", "Jamovi"],
-      links: [], // TODO(Sean): paper, poster, or abstract link if one can be shared
+      tools: ["AutoDock Vina", "PyMOL", "SwissADME", "Osiris", "PASS", "HPLC data", "Jamovi"],
+      links: [], // TODO(Sean): host the poster or abstract if you're willing (RESEARCH-VERIFIED.md Q8)
 
+      question:
+        "Could quercetin from shallots be a research candidate for SLE, judged by its predicted binding, predicted pharmacokinetics, and laboratory activity?",
       overview:
-        "SLE is an autoimmune disease that causes chronic inflammation. We tested whether quercetin from shallots could work as a potential treatment, using both computer models and lab tests.",
-      // TODO(Sean): motivation. Why lupus, and why shallots?
+        "SLE has no cure, and the drugs that manage it are expensive and have long-term side effects. Shallots (Allium ascalonicum) are grown here in volume and their skins are thrown away, even though that is where the flavonoids concentrate. We asked whether quercetin from that discarded tissue is worth studying further.",
+      motivation:
+        "We wanted to pair two kinds of evidence that check each other: computer predictions of how quercetin behaves as a drug, and lab measurements of what the shallot extracts actually do.",
       contributions: [
-        "Led the computational side of a 5-person team.",
-        "Ran molecular docking in AutoDock Vina and inspected the results in PyMOL.",
-        "Predicted the ADMET profile in SwissADME.",
-        "Directed lab workflows, ran the statistical analysis in Jamovi, and handled documentation.",
+        "Ran the molecular docking: prepared ligands from PubChem, converted them to PDBQT in PyMOL, and docked them in AutoDock Vina against seven SLE-related proteins.",
+        "Ran the ADME, drug-likeness, toxicity, and activity predictions (SwissADME, Osiris, PASS) and organized the outputs.",
+        "Shaped the research question from the literature review and argued for pairing computational prediction with wet-lab validation.",
+        "Assisted with sample preparation and ethanolic extraction at the CvSU lab, observed the HPLC runs (operated by facility staff), and interpreted the HPLC data.",
+        "Did the data entry and statistical analysis in Jamovi.",
       ],
       architecture: [
-        "Lab: extracted quercetin from shallots and quantified active compounds with HPLC.",
-        "Docking: AutoDock Vina scored how strongly quercetin binds to lupus-related targets (S100A8, KEAP1/NRF2). PyMOL was used to view the poses.",
-        "ADMET: SwissADME predicted absorption, drug-likeness, and P-gp efflux.",
-        "In vitro: shallot extracts were tested for anti-inflammatory inhibition against an NSAID control.",
-        "Statistics: results were analyzed in Jamovi.",
-        // TODO(Sean): name the assay, and the statistical tests used
+        "Screening: quercetin and three comparison flavonoids were compared against prednisone, a drug used for SLE, on physicochemical properties, drug-likeness, ADME (SwissADME), toxicity risk (Osiris), and predicted activity (PASS).",
+        "Docking: AutoDock Vina against S100A8, KEAP1, NRF2, BCL6, MCL-1, IL-21, and IL-22, proteins in the inflammatory and oxidative-stress pathways of SLE.",
+        "Extraction: ethanolic extracts from shallot skin, flesh, shoots, and roots, fresh and dried. An alkaline reagent test confirmed flavonoids in every part.",
+        "HPLC: quercetin glucosides and aglycone measured across all eight tissue samples.",
+        "Assay: egg albumin protein-denaturation assay, read at 660 nm on a microplate spectrophotometer in triplicate, against a diclofenac sodium control.",
+        "Statistics (Jamovi): one-way ANOVA with Tukey post-hoc tests for docking, HPLC, and assay results; an independent-samples t-test for the PASS comparison with prednisone.",
       ],
       decisions: [
         {
-          title: "Pair computer predictions with lab tests",
-          text: "Docking and ADMET show whether quercetin could bind its targets and be absorbed as a drug. The lab extraction and assay check whether the shallot extract actually shows anti-inflammatory activity.",
+          title: "Predictions and lab tests, side by side",
+          text: "Docking and ADME predictions can't show that an extract does anything, and one assay can't explain why. Running both let each result check the other. Both pointed to the same tissue: fresh shallot skin.",
+        },
+        {
+          title: "Compare against a real drug",
+          text: "Every prediction was benchmarked against prednisone, and the assay against diclofenac sodium, so the numbers mean something relative to drugs already in use.",
         },
       ],
-      // TODO(Sean): challenges. What was hard (docking setup, lab work, stats)?
+      // TODO(Sean): a real challenge (docking setup, stats, lab), see RESEARCH-VERIFIED.md Q5 and Q6
       outcomes: [
-        "Binding affinity of −10.1 kcal/mol with S100A8 and −9.5 kcal/mol with KEAP1/NRF2",
-        "High predicted GI absorption, passed 5 oral drug-likeness filters, no predicted P-gp efflux",
-        "Fresh shallot skin was the most potent extract: 92.78% anti-inflammatory inhibition, vs 89.00% for an NSAID control",
-        "Won at the division science fair and advanced to the Regional Science and Technology Fair",
+        "Docking: strongest predicted binding to S100A8 (−10.1 kcal/mol), an inflammatory marker linked to lupus activity, and to KEAP1 and NRF2 (−9.5 kcal/mol each), which regulate the oxidative-stress response.",
+        "Predicted pharmacokinetics suited an oral drug: high GI absorption, no blood-brain barrier penetration, no P-gp efflux, zero Lipinski violations, and passes on the Ghose, Veber, Egan, and Muegge filters.",
+        "PASS predicted higher antioxidant activity for quercetin than prednisone (t(16) = 6.38, p < .001). This compares predicted scores, not measured activity.",
+        "Lab: fresh shallot skin extract inhibited protein denaturation by 92.78%, above the 89.00% of diclofenac sodium. HPLC found the highest quercetin concentration in the same tissue.",
+      ],
+      // Competition poster (Canva, Oct 2025), compressed for the web.
+      poster: {
+        thumb: "assets/research/poster-small.webp",
+        full: "assets/research/poster.webp",
+        pdf: "assets/research/poster.pdf",
+        alt: "Digital poster for the shallot quercetin study: abstract, objectives, in silico and in vitro results, methodology, and conclusions.",
+        caption: "Poster we presented at the 2025 science fair. It was written for the competition, so some wording is stronger than what the data supports. Docking and PASS results are predictions, not clinical evidence.",
+      },
+      // Every docking target, best pose, AutoDock Vina (manuscript Tables 7 to 14).
+      // Predicted affinities, not measured binding. Prednisone was not docked.
+      docking: [
+        { target: "S100A8", value: -10.1, why: "Inflammatory marker that tracks lupus activity" },
+        { target: "KEAP1", value: -9.5, why: "Gatekeeper of the antioxidant stress response" },
+        { target: "NRF2", value: -9.5, why: "Master regulator of antioxidant genes" },
+        { target: "IL-22", value: -8.4, why: "Cytokine linked to tissue damage in lupus nephritis" },
+        { target: "BCL-6", value: -8.2, why: "Drives germinal-center and autoantibody production" },
+        { target: "MCL-1", value: -8.2, why: "Keeps autoreactive immune cells alive" },
+        { target: "IL-21", value: -8.1, why: "Cytokine driving autoantibody output" },
+      ],
+      recognition: [
+        "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province)",
+        "Qualifier, Regional Science and Technology Fair CALABARZON, Life Science",
+        "Finalist, 3rd Dasmariñas Research Congress 2026",
+      ],
+      limits: [
+        "Binding energies, pharmacokinetics, toxicity risks, and antioxidant scores are computer predictions, not measurements.",
+        "The anti-inflammatory result comes from one in vitro protein-denaturation assay, not tests in cells, animals, or people.",
+        "The screening flagged risks to check later: Osiris predicted mutagenic and tumorigenic risk for quercetin (prednisone was flagged for tumorigenic and reproductive risk), and SwissADME predicted CYP1A2, CYP2D6, and CYP3A4 inhibition (possible drug interactions). Early flags like these are common, and in a real formulation quercetin would be one component among others.",
+        "Quercetin is not an approved or proven treatment for lupus. The study supports something narrower: a cheap farm by-product contains a compound worth testing further.",
       ],
       stack: [
-        { name: "AutoDock Vina", use: "Molecular docking and binding affinity scores" },
-        { name: "PyMOL", use: "Viewing protein-ligand poses" },
-        { name: "SwissADME", use: "ADMET and drug-likeness prediction" },
-        { name: "HPLC", use: "Quantifying active compounds in the extracts" },
-        { name: "Jamovi", use: "Statistical analysis" },
+        { name: "AutoDock Vina", use: "Docking quercetin against seven SLE-related proteins" },
+        { name: "PyMOL", use: "Converting PubChem ligands to PDBQT for docking" },
+        { name: "SwissADME", use: "Drug-likeness, physicochemical properties, and ADME prediction" },
+        { name: "Osiris", use: "Toxicity-risk screening" },
+        { name: "PASS", use: "Predicted activity spectra, compared with prednisone" },
+        { name: "HPLC (data)", use: "Interpreting quercetin levels across eight tissue samples" },
+        { name: "Jamovi", use: "ANOVA with Tukey post-hoc tests, and a t-test" },
       ],
       learned:
-        "Running docking showed me I could model chemistry and biology with code. That was the turning point that led me to Computer Science.",
+        "Docking is chemistry, physics, and biology at once. Seeing a prediction made on a laptop agree with a number from a spectrophotometer is what moved me from wanting a wet lab to wanting to build the models.",
+      people:
+        "Mentored by Dr. Hosea DL. Matel, PhD, Head and Director of the Makapuno Research and Development, Innovation and Resource Center, Cavite State University. Research adviser: Ceejay P. Isaac.",
       facts: [
-        { label: "Role", value: "Computational research lead" },
-        { label: "Team", value: "5" },
+        { label: "My part", value: "Docking, predictions, statistics" },
+        { label: "Team", value: "5 (3 registered)" },
         { label: "When", value: "Jan to Oct 2025" },
-        { label: "Level", value: "Senior high research" },
+        { label: "Lab", value: "CvSU Makapuno RDIRC" },
       ],
     },
   ],
@@ -344,16 +404,21 @@ window.CONTENT = {
   ],
 
   experience: [
-    { role: "Member", org: "Google Developer Groups on Campus, Loyola", when: "2026 to present", details: [] }, // TODO(Sean): any GDG events, study jams, or projects to list
+    {
+      role: "Member",
+      org: "Google Developer Groups on Campus, Loyola",
+      when: "2026 to present",
+      details: ["Attend community events, including DevFest Manila 2026 After Hours."],
+    },
     {
       role: "Secretary, Executive Committee",
       org: "P-VALUE Research Club (senior high)",
       when: "Jun 2025 to Mar 2026",
       details: [
-        "Ran QATAME-based (Quality Assurance, Technical Assistance, Monitoring, and Evaluation) statistical support sessions and research guidance.",
-        // TODO: add "reaching about 1,000 students" once confirmed
+        "Was in charge of QATAME (Quality Assurance, Technical Assistance, Monitoring, and Evaluation): ran the statistical support and research guidance sessions and handled participant feedback.",
+        "The club's QATAME sessions and other workshops, which our committee led and facilitated, trained about 1,000 students.",
       ],
-      skills: ["Statistical support", "Research guidance"],
+      skills: ["Statistical support", "Research guidance", "Program coordination", "Feedback evaluation"],
     },
     {
       role: "Resource speaker",

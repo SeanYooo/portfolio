@@ -82,10 +82,12 @@ function projectBlocks(p, research = false) {
   const add = (group, label, node) => { if (node) blocks.push({ group, label, node }); };
   const did = has(p.contributions) ? p.contributions : p.details;
 
+  add("overview", "Research question", str(p.question) ? h("p", { class: "iquestion" }, p.question) : null);
   add("overview", null, str(p.overview || p.summary) ? h("p", { class: "ilead" }, p.overview || p.summary) : null);
   add("overview", "Why I built it", str(p.motivation) ? h("p", null, p.motivation) : null);
   add("overview", "My role", str(p.role) ? h("p", null, p.role) : null);
   add("overview", research && !has(p.contributions) ? "Methods" : "What I did", bullets(did));
+  add("overview", "Mentors", str(p.people) ? h("p", { class: "ipeople" }, p.people) : null);
   // When `contributions` exists it replaces `details` (showing both repeats facts).
 
   add("how", "How it works", has(p.architecture) ? h("ol", { class: "ilist ilist--steps" }, p.architecture.map((t) => h("li", null, t))) : null);
@@ -100,6 +102,9 @@ function projectBlocks(p, research = false) {
 
   const outcomes = has(p.outcomes) ? p.outcomes : p.results;
   add("outcomes", research ? "Findings" : "Outcomes", bullets(outcomes));
+  add("outcomes", "Recognition", bullets(p.recognition));
+  // Honest limits: what the results do NOT show. Kept visible on purpose.
+  add("outcomes", "What it does not show", has(p.limits) ? h("ul", { class: "ilist ilimits" }, p.limits.map((t) => h("li", null, t))) : null);
   add("outcomes", "What I learned", str(p.learned) ? h("p", { class: "ilearned" }, p.learned) : null);
 
   // Stack: name plus how it was used. Falls back to the plain tool list.
@@ -297,7 +302,30 @@ function labSkin() {
   if (!p) return journalSkin();
   const blocks = projectBlocks(p, true);
   const lead = blocks.find((b) => b.group === "overview" && !b.label);
-  const rows = blocks.filter((b) => b !== lead);
+  const question = blocks.find((b) => b.label === "Research question");
+  const rows = blocks.filter((b) => b !== lead && b !== question);
+
+  // Figure 1: predicted binding energy per target, drawn as ink bars on the
+  // graph paper. Bar length is |kcal/mol| scaled to the strongest binder.
+  const dock = has(p.docking) ? p.docking : null;
+  const maxE = dock ? Math.max(...dock.map((d) => Math.abs(d.value))) : 1;
+  const chart = dock ? h("figure", { class: "lab__chart" },
+    h("figcaption", { class: "lab__cap" }, "Figure 1. Predicted binding energy of quercetin by target (AutoDock Vina, best pose)"),
+    h("ol", { class: "lab__bars" }, dock.map((d, i) => h("li", { class: "lab__bar" + (i === 0 ? " is-top" : "") },
+      h("span", { class: "lab__bt" }, d.target),
+      h("span", { class: "lab__track" }, h("span", { class: "lab__fill", style: `--w:${((Math.abs(d.value) / maxE) * 100).toFixed(1)}%` })),
+      h("span", { class: "lab__bv" }, d.value.toFixed(1).replace("-", "−")),
+      d.why ? h("span", { class: "lab__bw" }, d.why) : null))),
+    h("p", { class: "lab__note" }, "kcal/mol, more negative means stronger predicted binding. These are docking predictions, not measured binding.")) : null;
+
+  const poster = p.poster && str(p.poster.full) ? h("figure", { class: "lab__poster" },
+    h("a", { class: "lab__plink", href: p.poster.full, target: "_blank", rel: "noopener" },
+      h("img", { src: p.poster.thumb || p.poster.full, alt: p.poster.alt || "Research poster", loading: "lazy", width: "900", height: "1675" })),
+    h("figcaption", null,
+      h("span", { class: "lab__cap" }, "Figure 2. Competition poster"),
+      p.poster.caption ? h("p", { class: "lab__note" }, p.poster.caption) : null,
+      h("p", { class: "lab__note" }, h("a", { href: p.poster.full, target: "_blank", rel: "noopener" }, "Open full size ↗"),
+        p.poster.pdf ? [" · ", h("a", { href: p.poster.pdf, download: "" }, "Download PDF")] : null))) : null;
 
   const figure = has(p.highlights) ? h("figure", { class: "lab__fig" },
     h("figcaption", { class: "lab__cap" }, "Table 1. Key results"),
@@ -315,9 +343,12 @@ function labSkin() {
         h("p", { class: "lab__hand" }, "Lab notebook"),
         meta.length ? h("p", { class: "lab__meta" }, meta.join(" · ")) : null),
       h("h3", { class: "lab__title" }, p.title),
+      question ? h("p", { class: "lab__q" }, h("span", { class: "lab__qk" }, "Question. "), p.question) : null,
       lead ? lead.node : null,
       facts(p),
       figure,
+      chart,
+      poster,
       ...rows.map((b) => h("section", { class: "lab__row" },
         h("h4", { class: "lab__label" }, b.label),
         h("div", { class: "lab__cell" }, b.node))),

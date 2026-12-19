@@ -122,6 +122,7 @@
       ),
       buildFacts(p.facts),
       h("p", null, p.summary),
+      p.question ? h("p", { class: "card__overview" }, h("strong", null, "Research question: "), p.question) : null,
       p.overview ? h("p", { class: "card__overview" }, p.overview) : null,
       // With a facts line and a "What I did" list, the role sentence repeats them.
       p.role && !(has(p.contributions) && has(p.facts))
@@ -131,6 +132,13 @@
       block("How it works", p.architecture),
       buildNotes(p),
       has(outcomes) ? block("Results", outcomes, "card__results") : null,
+      has(p.recognition) ? block("Recognition", p.recognition) : null,
+      p.poster && p.poster.full ? h("figure", { class: "card__poster" },
+        h("a", { href: p.poster.full, target: "_blank", rel: "noopener" },
+          h("img", { src: p.poster.thumb || p.poster.full, alt: p.poster.alt || "Research poster", loading: "lazy", width: "900", height: "1675" })),
+        h("figcaption", null, p.poster.caption || "", p.poster.pdf ? [" ", h("a", { href: p.poster.pdf, download: "" }, "Download PDF")] : null)) : null,
+      has(p.limits) ? block("What it does not show", p.limits) : null,
+      p.people ? h("p", { class: "card__learned" }, p.people) : null,
       p.learned ? h("p", { class: "card__learned" }, h("strong", null, "What I learned: "), p.learned) : null,
       buildStack(p),
       has(p.links) ? h("p", { class: "card__links" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "btn btn--small"))) : null

@@ -19,3 +19,5 @@ Every model on the desk is built in code from basic shapes (`js/desk3d/models.js
 
 ## Sounds
 All sounds are synthesized in the browser with the Web Audio API (`js/desk3d/audio.js`). No audio files are used, so there is nothing to license. Guitar: Karplus-Strong string synthesis. Keyboard, paper, and room tone: filtered noise.
+
+- Research poster (assets/research/): made by our research team in Canva (2025). Canva elements credited on the poster; photos taken by the researchers.
