@@ -68,9 +68,9 @@ function pickTier() {
 }
 const TIERS_KEYS = { high: 1, mid: 1, low: 1 };
 const TIERS = {
-  high: { dpr: 2, ao: true, aoHalf: false, bloom: true, shadow: 2048 },
-  mid: { dpr: 1.5, ao: true, aoHalf: true, bloom: false, shadow: 2048 },
-  low: { dpr: 1.25, ao: false, aoHalf: false, bloom: false, shadow: 1024 },
+  high: { dpr: 2, ao: true, aoHalf: false, bloom: true, shadow: 2048, lampShadow: true },
+  mid: { dpr: 1.5, ao: true, aoHalf: true, bloom: false, shadow: 2048, lampShadow: true },
+  low: { dpr: 1.25, ao: false, aoHalf: false, bloom: false, shadow: 1024, lampShadow: false },
 };
 
 /* ---------------- color grade (runs in linear light, before tone mapping) */
@@ -81,7 +81,7 @@ const GradeShader = {
     gamma: { value: new THREE.Vector3(1.0, 1.0, 1.02) },
     gain: { value: new THREE.Vector3(1.03, 1.0, 0.96) },
     sat: { value: 1.06 },
-    vig: { value: 0.32 },
+    vig: { value: 0.42 },
   },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
   fragmentShader: `
@@ -95,6 +95,22 @@ const GradeShader = {
       gl_FragColor = vec4(x, c.a);
     }`,
 };
+
+/** A miniature, very rough copy of the room, rendered once into an
+ *  environment map: only its colors and bright spots matter. */
+function warmEnvironment() {
+  const env = new THREE.Scene();
+  const basic = (color, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide });
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(30, 16, 30), new THREE.MeshBasicMaterial({ color: "#7A5A42", side: THREE.BackSide })));
+  const panel = (w, hh, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), mat); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+  panel(30, 16, basic("#E3C59C", 0.9), 0, 0, -14.9);       // back wall
+  panel(30, 30, basic("#F1E2C8", 0.8), 0, 7.9, 0);          // ceiling
+  panel(30, 30, basic("#4A2E1E", 0.8), 0, -7.9, 0);         // floor
+  panel(6, 7, basic("#FFD08A", 7), -8, 3, -14.5);           // the window, glowing
+  panel(1.2, 1.2, basic("#FFC37E", 10), -6, 2, -6);         // the lamp
+  panel(10, 6, basic("#FFF0DC", 1.4), 6, 4, 14.5);          // light from the room behind the camera
+  return env;
+}
 
 /* ======================= setup ======================= */
 const deskEl = document.getElementById("desk");
@@ -149,7 +165,7 @@ function init() {
   // Tone mapping squeezes bright light (the sun patch) into displayable range
   // the way a camera does, instead of clipping to flat white.
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   if (tierName === "low") renderer.transmissionResolutionScale = 0.5;
@@ -159,17 +175,20 @@ function init() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#E6C79C");
-  // A soft generated "room" for reflections on metal, glass, and varnish.
+  // Reflections on metal, glass, and varnish come from a tiny stand-in of
+  // this room (see warmEnvironment): a bright golden window on the left, a
+  // warm lamp, cream walls, a dark wood floor. A neutral studio environment
+  // made the laptop and brass reflect grey light that isn't in the scene.
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.3;
+  scene.environment = pmrem.fromScene(warmEnvironment(), 0.03).texture;
+  scene.environmentIntensity = 0.42;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
 
   /* ----- lights ----- */
   // Warm low sun from behind the window. The wall around the window casts
   // shadows, so only light through the opening reaches the desk.
-  const sun = new THREE.DirectionalLight("#FFB061", 5.6);
+  const sun = new THREE.DirectionalLight("#FFB061", 6.4);
   sun.position.set(-13, 13, -18);
   sun.target.position.set(1, 0, 1);
   sun.castShadow = true;
@@ -181,8 +200,10 @@ function init() {
   scene.add(sun, sun.target);
   // Sky/ground light: a cool sky color keeps shadows blue-ish instead of
   // muddy brown, which is what real golden-hour shadows look like.
-  scene.add(new THREE.HemisphereLight("#BFC9DA", "#7A4A2E", 0.9));
-  const fill = new THREE.DirectionalLight("#FFE2C0", 0.45); fill.position.set(6, 10, 14); scene.add(fill);
+  // Kept fairly low so the sun patch and the lamp pool read as the key
+  // lights, with real falloff into the corners (the warm still-life look).
+  scene.add(new THREE.HemisphereLight("#BFC9DA", "#7A4A2E", 0.68));
+  const fill = new THREE.DirectionalLight("#FFE2C0", 0.35); fill.position.set(6, 10, 14); scene.add(fill);
   // Faint bounce light off the warm desk onto the wall (cheap stand-in for
   // global illumination).
   const bounce = new THREE.PointLight("#FFB27A", 3, 18, 2); bounce.position.set(-3, 1.2, 1.5); scene.add(bounce);
@@ -198,6 +219,7 @@ function init() {
   // -40 degree turn aims it toward the front-right: the shade hangs over the
   // back-left of the desk, clear of the window sill, the wall and the iPad.
   placeDecor("lamp", M.lamp(), -7.75, 0, -3.45, -40, 0.8);
+  const lampLight = decor.lamp.userData.light;
   placeDecor("pencils", M.pencilCup(), -7.5, 0, -1.25);
   placeDecor("glass", M.waterGlass(), -4.5, 0.06, -0.3);
   placeDecor("sticky2", M.sticky("practice\nG–D–Em–C", "#F7B7A3"), -1.2, 0.07, 3.5, 6);
@@ -287,6 +309,8 @@ function init() {
     gtao.enabled = hideForAO.enabled = showAfterAO.enabled = tier.ao;
     bloom.enabled = tier.bloom;
     for (const b of blobs) b.visible = !tier.ao;
+    // The lamp's soft shadows cost a second shadow map: mid and high only.
+    lampLight.castShadow = tier.lampShadow;
     renderer.setEffects([hideForAO, gtao, showAfterAO, grade, bloom]);
     resize();
   }

@@ -21,8 +21,8 @@ Push this folder to a repo, then Settings → Pages → Deploy from branch → `
 - `js/desk3d/inspect.js`: builds each object's popup (laptop window, notebook spread, photo lightbox, tablet, index cards, frame, CV page, phone, journal)
 - `js/desk3d/audio.js`: synthesized sounds (off by default)
 - `css/inspect.css`: the centered popup and its skins
-- `js/desk3d/models.js`: every object, built from boxes, lathes, and extrusions
-- `js/desk3d/textures.js`: canvas-drawn textures and normal/roughness maps (wood grain, paper, felt, brushed metal)
+- `js/desk3d/models.js`: every object, built from rounded plates (`plateGeo`), lathes, extrusions, bent paper sheets (`paperSheet`) and shaped leaves (`leafGeo`)
+- `js/desk3d/textures.js`: canvas-drawn textures and normal/roughness maps: wood (boards, cathedral grain, wear), oak floor, plaster, linen/felt/bookcloth/canvas weaves, brushed/cast/aged metal, glazed and terracotta ceramics, cork, leather, page edges, and the painted view out of the window. A reference list is at the bottom of the file
 
 Testing tip: add `?q=high`, `?q=mid`, or `?q=low` to the URL to force a quality tier. Deep links like `#/projects` or `#/project/quakescape` open a popup directly. Keys 1 to 7 jump to sections.
 - `js/vendor/three.bundle.min.js`: three.js, bundled once with esbuild so the site needs no build step
