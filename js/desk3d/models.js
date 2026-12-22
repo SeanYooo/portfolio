@@ -510,7 +510,10 @@ export function paperStack(tex, w = 2.1, d = 2.97, sheets = 3) {
 
 export function photoStrip() {
   const g = new THREE.Group();
-  g.add(paperSheet(0.7, 2.25, phys({ map: T.photoStrip(), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), std({ color: "#FFFDF7" }), { curl: 0.04, corner: 0.02, seed: 5 }));
+  const tex = T.photoStrip();
+  g.add(paperSheet(0.75, 2.25, phys({ map: tex, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), std({ color: "#FFFDF7" }), { curl: 0.04, corner: 0.02, seed: 5 }));
+  // A strip made in the booth demo replaces the printed one.
+  g.userData.setStrip = (canvas) => { const c = tex.image; c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height); tex.needsUpdate = true; };
   return g;
 }
 
@@ -634,12 +637,22 @@ export function shallotResearch() {
   const sample = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.012, 40), phys({ map: extract, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 }));
   sample.position.set(-0.6, 0.022, 1.05); g.add(sample);
   const lip = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.012, 6, 48), glass); lip.rotation.x = Math.PI / 2; lip.position.set(-0.6, 0.12, 1.05); lip.userData.isGlass = true; g.add(lip);
-  // The lid, set aside and propped against the shallot.
-  const lid = new THREE.Group();
-  const lidWall = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.08, 48, 1, true), glass); lidWall.position.y = 0.04; lidWall.userData.isGlass = true; lid.add(lidWall);
-  const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.012, 48), glass); lidTop.position.y = 0.08; lidTop.userData.isGlass = true; lid.add(lidTop);
-  lid.position.set(-1.25, 0.12, -0.1); lid.rotation.z = deg(12); g.add(lid);
   g.add(blob(2.4, 2.4));
+  return g;
+}
+
+/** A folded card standing on the front of the desk, like a name plate. */
+export function nameCard() {
+  const g = new THREE.Group();
+  const W = 2.5, H = 0.78, lean = deg(24);
+  const back = paperMat(null, { color: "#FFF6E4" });
+  const face = paperMat(T.nameCard());
+  for (const [mat, sign] of [[face, 1], [back, -1]]) {
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.02), [back, back, back, back, mat, back]);
+    leaf.position.set(0, (H / 2) * Math.cos(lean), sign * (H / 2) * Math.sin(lean));
+    leaf.rotation.x = -sign * lean; g.add(shadows(leaf));
+  }
+  g.add(blob(2.8, 1.1));
   return g;
 }
 
@@ -653,11 +666,6 @@ export function setlistWithPicks() {
     const p = new THREE.Mesh(pickGeo, phys({ color: c, roughness: 0.25, clearcoat: 1 }));
     p.rotation.set(-Math.PI / 2, 0, deg(r)); p.position.set(x, 0.02, z); g.add(shadows(p));
   });
-  const capo = new THREE.Group();
-  const capoMat = phys({ color: "#1E1E22", metalness: 0.7, roughness: 0.3 });
-  capo.add(new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.08, 0.14, 2, 0.03), capoMat));
-  const arm = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 20, Math.PI), capoMat); arm.position.x = 0.45; arm.rotation.y = Math.PI / 2; capo.add(arm);
-  capo.position.set(-0.2, 0.06, 0.85); capo.rotation.y = deg(-25); g.add(shadows(capo));
   return g;
 }
 
@@ -1339,7 +1347,7 @@ function pinned(w, h, draw, pinColor, rot = 0) {
 }
 
 /** Corkboard propped on the back of the desk. Each note is a small piece of
- *  the story: the QuakEscape route sketch, a docking score, a to-do card. */
+ *  the story: the QuakEscape map, the research poster, a docking score, a to-do. */
 export function corkboard() {
   const g = new THREE.Group();
   const W = 3.3, H = 2.3;
@@ -1352,44 +1360,36 @@ export function corkboard() {
   for (const [w, h, x, y] of [[W + 0.24, 0.13, 0, H / 2 + 0.06], [W + 0.24, 0.13, 0, -H / 2 - 0.06], [0.13, H + 0.24, -W / 2 - 0.06, 0], [0.13, H + 0.24, W / 2 + 0.06, 0]]) {
     const f = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.15, 3, 0.05), frameMat); f.position.set(x, y, 0.02); g.add(shadows(f));
   }
-  // QuakEscape: a hand-drawn street graph with the shortest route in red.
-  const route = pinned(1.35, 1.0, (c, w, h) => {
-    c.fillStyle = "#FBF7EE"; c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(80,110,160,.25)"; c.lineWidth = 1;
-    for (let x = 0; x < w; x += 14) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
-    for (let y = 0; y < h; y += 14) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-    const N = [[30, 120], [70, 50], [110, 115], [150, 60], [185, 125], [130, 145]].map(([x, y]) => [x * w / 216, y * h / 160]);
-    c.strokeStyle = "#5A4A40"; c.lineWidth = 2.5;
-    [[0, 1], [0, 2], [1, 3], [2, 3], [2, 5], [3, 4], [5, 4], [1, 2]].forEach(([a, b]) => { c.beginPath(); c.moveTo(...N[a]); c.lineTo(...N[b]); c.stroke(); });
-    c.strokeStyle = "#C2352B"; c.lineWidth = 5; c.beginPath(); c.moveTo(...N[0]); c.lineTo(...N[2]); c.lineTo(...N[5]); c.lineTo(...N[4]); c.stroke();
-    N.forEach(([x, y], i) => { c.fillStyle = i === 4 ? "#5E7A3E" : "#2E2018"; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); });
-    c.fillStyle = "#2E2018"; c.font = `600 22px ${HANDF}`; c.fillText("exit", N[4][0] - 18, N[4][1] + 26);
-    c.fillText("QuakEscape route", 10, 22);
-  }, "#C2352B", -4);
-  route.position.set(-0.85, 0.35, 0.06); g.add(route);
-  const dg = pinned(0.75, 0.75, (c, w, h) => {
-    c.fillStyle = "#FFE07A"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(0,0,0,.06)"; c.fillRect(0, 0, w, 16);
-    c.fillStyle = "#2E2018"; c.textAlign = "center"; c.font = `600 30px ${HANDF}`;
-    c.fillText("ΔG −10.1", w / 2, h / 2); c.font = `600 22px ${HANDF}`; c.fillText("S100A8!", w / 2, h / 2 + 30);
-  }, "#3E5A7A", 6);
-  dg.position.set(0.55, 0.5, 0.06); g.add(dg);
+  // QuakEscape: the demo's street map. When a visitor reroutes it, the red
+  // line on this paper changes too.
+  let routeTex = null;
+  const route = pinned(1.75, 1.25, (c, w, h) => T.drawRoute(c, w, h, null), "#C2352B", -3);
+  route.traverse((m) => { if (Array.isArray(m.material)) routeTex = m.material[4].map; });
+  route.position.set(-0.62, 0.36, 0.06); g.add(route);
+  g.userData.setRoute = (d) => { const c = routeTex.image; T.drawRoute(c.getContext("2d"), c.width, c.height, d); routeTex.needsUpdate = true; };
+  // The real competition poster, small. It loads after the room is up.
+  let posterTex = null;
+  const poster = pinned(0.92, 1.71, (c, w, h) => { c.fillStyle = "#F3EBDD"; c.fillRect(0, 0, w, h); }, "#3E5A7A", 2);
+  poster.traverse((m) => { if (Array.isArray(m.material)) posterTex = m.material[4].map; });
+  const img = new Image();
+  img.onload = () => { const c = posterTex.image; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); posterTex.needsUpdate = true; };
+  img.src = "assets/research/poster-tiny.webp";
+  poster.position.set(1.02, 0.12, 0.06); g.add(poster);
   const todo = pinned(1.05, 0.72, (c, w, h) => {
     c.fillStyle = "#FFFDF7"; c.fillRect(0, 0, w, h);
     c.fillStyle = "#C2352B"; c.fillRect(0, 26, w, 2);
     c.strokeStyle = "rgba(80,110,160,.3)"; for (let y = 50; y < h; y += 22) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
     c.fillStyle = "#2E2018"; c.font = `600 20px ${HANDF}`;
     c.fillText("to do", 10, 20);
-    ["✓ update CV", "☐ tracker plugin", "☐ new strings"].forEach((t, i) => c.fillText(t, 12, 46 + i * 22));
+    ["✓ update CV", "☐ booth tests", "☐ new strings"].forEach((t, i) => c.fillText(t, 12, 46 + i * 22));
   }, "#5E7A3E", 3);
-  todo.position.set(0.95, -0.5, 0.06); g.add(todo);
-  const polaroid = pinned(0.7, 0.85, (c, w, h) => {
-    c.fillStyle = "#FBFAF6"; c.fillRect(0, 0, w, h);
-    const gr = c.createLinearGradient(0, 0, 0, h * 0.7); gr.addColorStop(0, "#F6B655"); gr.addColorStop(1, "#C8693A");
-    c.fillStyle = gr; c.fillRect(8, 8, w - 16, h * 0.68);
-    c.fillStyle = "#FFF1CF"; c.beginPath(); c.arc(w * 0.62, h * 0.42, 14, 0, 7); c.fill();
-    c.fillStyle = "#6E8B4E"; c.beginPath(); c.moveTo(8, h * 0.68 + 8); c.quadraticCurveTo(w * 0.4, h * 0.45, w - 8, h * 0.6); c.lineTo(w - 8, h * 0.68 + 8); c.fill();
-  }, "#F2A65A", -8);
-  polaroid.position.set(-0.6, -0.65, 0.06); g.add(polaroid);
+  todo.position.set(-0.05, -0.72, 0.07); g.add(todo);
+  const dg = pinned(0.62, 0.62, (c, w, h) => {
+    c.fillStyle = "#FFE07A"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#2E2018"; c.textAlign = "center"; c.font = `600 27px ${HANDF}`;
+    c.fillText("S100A8", w / 2, h / 2 + 4); c.fillText("−10.1", w / 2, h / 2 + 32);
+  }, "#3E5A7A", -7);
+  dg.position.set(-1.12, -0.7, 0.06); g.add(dg);
   return g;
 }
 

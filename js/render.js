@@ -9,8 +9,8 @@
  * parameterized queries instead of string-building SQL.
  *
  * The section builders (buildProject, buildSkills, ...) return DOM nodes
- * instead of writing into the page directly. That way the desk view in
- * Phase 3.2 can reuse the exact same builders to fill its popup panels.
+ * instead of writing into the page directly, so the desk's popups can reuse
+ * them (inspect.js), including the hands-on demos.
  */
 
 (function () {
@@ -49,6 +49,47 @@
     return "mailto:" + C.contact.email;
   }
 
+  /* ---------- hands-on demos ----------
+   * Each work has a small interactive demo in js/demos/. A demo is an ES
+   * module that exports mount(host, tools). It is only downloaded when its
+   * box is about to be seen, and it only uses listeners on its own elements,
+   * so throwing the box away is all the cleanup it needs.
+   * If the download fails (offline, or opened from file://), the box says so
+   * and the write-up around it still tells the whole story. */
+  const DEMOS = {
+    quakescape: { file: "route", title: "Block the short way", note: "A small rebuild made for this site. The map and penalties are made up; the original 2024 files aren't online." },
+    photosynthesis: { file: "booth", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
+    tracker: { file: "grade", title: "What do I need on the final?", note: "This runs the plugin's actual calculation file on a made-up course." },
+    quercetin: { file: "shallot", title: "Guess the best part", note: null },
+  };
+  const VERSION = "2";   // change on each release so browsers don't mix old and new files
+
+  function buildDemo(id, eager) {
+    const d = DEMOS[id];
+    if (!d) return null;
+    const host = h("div", { class: "demo__host" }, h("p", { class: "demo__say" }, "Loading…"));
+    const box = h("section", { class: "demo demo--" + d.file, "aria-label": "Try it: " + d.title },
+      h("p", { class: "demo__title" }, h("span", null, "Try it"), d.title), host,
+      d.note ? h("p", { class: "demo__fine" }, d.note) : null);
+    const load = () => import(`./demos/${d.file}.js?v=${VERSION}`)
+      .then((m) => m.mount(host, {
+        h,
+        still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        // The 3D room listens for these, so what you make shows up on the desk.
+        emit: (name, detail) => document.dispatchEvent(new CustomEvent("demo:" + name, { detail })),
+      }))
+      .catch((err) => {
+        console.warn("Demo failed to load", err);
+        host.replaceChildren(h("p", { class: "demo__say" }, "This demo couldn't load here. The write-up covers the same idea."));
+      });
+    if (eager || !("IntersectionObserver" in window)) load();
+    else {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "300px" });
+      io.observe(box);
+    }
+    return box;
+  }
+
   /* ---------- section builders ---------- */
 
   /* A labeled block: small uppercase label, then a list. Skipped if empty. */
@@ -79,70 +120,60 @@
     return has(p.tools) ? h("ul", { class: "tags", "aria-label": "Tools used" }, p.tools.map((t) => h("li", { class: "tag" }, t))) : null;
   }
 
-  /* Decisions and challenges are the deep part. They sit in a <details> so the
-   * card stays short for a quick scan, and open for anyone who wants more. */
-  function buildNotes(p) {
-    const decisions = has(p.decisions) ? p.decisions : [];
-    const challenges = has(p.challenges) ? p.challenges : [];
-    if (!decisions.length && !challenges.length) return null;
-    return h("details", { class: "card__more" },
-      h("summary", null, "Decisions and challenges"),
-      decisions.length
-        ? h("div", null,
-            h("p", { class: "label" }, "Decisions"),
-            h("ul", { class: "list" }, decisions.map((d) => h("li", null, h("strong", null, d.title + ". "), d.text))))
-        : null,
-      challenges.length
-        ? h("div", null,
-            h("p", { class: "label" }, "Challenges"),
-            h("ul", { class: "list" }, challenges.map((c) =>
-              h("li", null, h("strong", null, "Problem: "), c.problem, " ", h("strong", null, "Fix: "), c.approach))))
-        : null);
-  }
-
-  function buildProject(p, headingLevel) {
-    const H = "h" + (headingLevel || 3);
-    const outcomes = has(p.outcomes) ? p.outcomes : p.results;
-    // The old `details` list overlaps with contributions/architecture, so it
-    // only shows for projects that don't have the new fields yet.
-    const showDetails = !has(p.contributions) && !has(p.architecture);
-    return h(
-      "article",
-      { class: "card", id: "project-" + p.id },
-      h(
-        "header",
-        { class: "card__head" },
-        h(H, { class: "card__title" }, p.title),
-        h(
-          "p",
-          { class: "card__meta" },
-          [p.subtitle, p.when].filter(Boolean).join(" · "),
-          p.status ? h("span", { class: "tag tag--status" }, p.status) : null
-        )
-      ),
-      buildFacts(p.facts),
-      h("p", null, p.summary),
-      p.question ? h("p", { class: "card__overview" }, h("strong", null, "Research question: "), p.question) : null,
-      p.overview ? h("p", { class: "card__overview" }, p.overview) : null,
-      // With a facts line and a "What I did" list, the role sentence repeats them.
-      p.role && !(has(p.contributions) && has(p.facts))
-        ? h("p", { class: "card__role" }, h("strong", null, "My role: "), p.role) : null,
-      showDetails && has(p.details) ? h("ul", { class: "list" }, p.details.map((d) => h("li", null, d))) : null,
-      block("What I did", p.contributions),
+  /* Everything an interviewer might dig into. It sits in a <details>, so the
+   * page stays short for a quick scan. */
+  function buildDepth(p) {
+    const pairs = (list, a, b) => has(list) ? h("ul", { class: "list" }, list.map((d) => h("li", null, a(d), b(d)))) : null;
+    const part = (label, node) => (node ? h("div", null, h("p", { class: "label" }, label), node) : null);
+    const kids = [
+      p.motivation ? part("Why", h("p", null, p.motivation)) : null,
+      has(p.contributions) && p.contributions.length > 3 ? block("More of what I did", p.contributions.slice(3)) : null,
+      has(p.results) && has(p.outcomes) ? block("Results in full", p.outcomes) : null,
       block("How it works", p.architecture),
-      buildNotes(p),
-      has(outcomes) ? block("Results", outcomes, "card__results") : null,
-      has(p.recognition) ? block("Recognition", p.recognition) : null,
+      part("Decisions", pairs(p.decisions, (d) => h("strong", null, d.title + ". "), (d) => d.text)),
+      part("Challenges", pairs(p.challenges, (c) => [h("strong", null, "Problem: "), c.problem, " "], (c) => [h("strong", null, "Fix: "), c.approach])),
       p.poster && p.poster.full ? h("figure", { class: "card__poster" },
         h("a", { href: p.poster.full, target: "_blank", rel: "noopener" },
           h("img", { src: p.poster.thumb || p.poster.full, alt: p.poster.alt || "Research poster", loading: "lazy", width: "900", height: "1675" })),
         h("figcaption", null, p.poster.caption || "", p.poster.pdf ? [" ", h("a", { href: p.poster.pdf, download: "" }, "Download PDF")] : null)) : null,
-      has(p.limits) ? block("What it does not show", p.limits) : null,
-      p.people ? h("p", { class: "card__learned" }, p.people) : null,
-      p.learned ? h("p", { class: "card__learned" }, h("strong", null, "What I learned: "), p.learned) : null,
+      p.people ? part("Mentors", h("p", null, p.people)) : null,
+      p.learned ? part("What I learned", h("p", null, p.learned)) : null,
       buildStack(p),
-      has(p.links) ? h("p", { class: "card__links" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "btn btn--small"))) : null
-    );
+    ].filter(Boolean);
+    return kids.length ? h("details", { class: "card__more" }, h("summary", null, "How it works, decisions, and stack"), kids) : null;
+  }
+
+  /* The seven docking scores as bars from zero. */
+  function buildDocking(p) {
+    const max = Math.max(...p.docking.map((d) => Math.abs(d.value)));
+    return h("figure", { class: "dock" },
+      h("figcaption", null, h("strong", null, "My docking runs"), " Predicted binding of quercetin to seven lupus-related proteins, in kcal/mol. More negative means stronger. These are predictions from AutoDock Vina, not measurements."),
+      h("ul", null, p.docking.map((d) => h("li", { title: d.why || null },
+        h("b", null, d.target),
+        h("span", { class: "dock__track" }, h("i", { style: `width:${(Math.abs(d.value) / max) * 100}%` })),
+        h("span", { class: "dock__v" }, d.value.toFixed(1).replace("-", "−"))))));
+  }
+
+  function buildProject(p, headingLevel) {
+    const H = "h" + (headingLevel || 3);
+    // Short results here; the longer version is in the fold below.
+    const short = (has(p.results) ? p.results : p.outcomes || []).filter((x) => !(p.recognition || []).includes(x));
+    const demo = buildDemo(p.id);
+    return h("article", { class: "card" + (demo ? " card--demo" : ""), id: "project-" + p.id, tabindex: "-1" },
+      h("div", { class: "card__text" },
+        h("header", { class: "card__head" },
+          h(H, { class: "card__title" }, p.title),
+          h("p", { class: "card__meta" }, [p.subtitle, p.when].filter(Boolean).join(" · "),
+            p.status ? h("span", { class: "tag tag--status" }, p.status) : null)),
+        h("p", { class: "card__sum" }, p.summary),
+        buildFacts(p.facts),
+        has(short) ? block("Results", short, "card__results") : null,
+        block("What I did", (p.contributions || p.details || []).slice(0, 3)),
+        has(p.recognition) ? block("Recognition", p.recognition) : null,
+        has(p.links) ? h("p", { class: "card__links" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "btn btn--small"))) : null),
+      demo && has(p.docking) ? h("div", { class: "card__side" }, demo, buildDocking(p)) : demo,
+      has(p.limits) ? h("div", { class: "card__limits" }, block("What it does not show", p.limits)) : null,
+      buildDepth(p));
   }
 
   /* Strengths, each with the evidence that backs it. */
@@ -256,28 +287,32 @@
   function renderSimpleView() {
     const root = document.getElementById("simple");
     const p = C.profile;
+    const nav = [["research", "Research"], ["projects", "Projects"], ["skills", "Skills"], ["awards", "Awards"], ["experience", "Orgs"], ["about", "About"], ["contact", "Contact"]];
 
     root.append(
       h("header", { class: "hero" },
-        h("p", { class: "hero__kicker" }, "Hi, I'm"),
-        h("h1", { class: "hero__name" }, p.name),
-        h("p", { class: "hero__headline" }, p.headline),
-        h("p", { class: "hero__intro" }, p.intro),
-        h("p", { class: "hero__cta" },
-          h("a", { href: mailto(), class: "btn btn--primary" }, "Email me"),
-          C.contact.cv ? h("a", { href: C.contact.cv, class: "btn", download: "" }, "Download CV") : null,
-          h("a", { href: "#projects", class: "btn btn--ghost" }, "See my projects ↓"))),
-      section("about", "About", buildAbout(),
-        has(p.strengths) ? h("h3", { class: "strengths__heading" }, "What I bring") : null,
-        buildStrengths(),
-        buildMusic()),
+        h("div", { class: "hero__text" },
+          h("h1", { class: "hero__name" }, p.name),
+          h("p", { class: "hero__headline" }, p.headline),
+          h("p", { class: "hero__intro" }, p.intro),
+          h("p", { class: "hero__cta" },
+            h("a", { href: mailto(), class: "btn btn--primary" }, "Email me"),
+            C.contact.cv ? h("a", { href: C.contact.cv, class: "btn", download: "" }, "Download CV") : null,
+            C.contact.github ? extLink(C.contact.github, "GitHub ↗", "btn btn--ghost") : null,
+            C.contact.linkedin ? extLink(C.contact.linkedin, "LinkedIn ↗", "btn btn--ghost") : null)),
+        h("button", { type: "button", class: "hero__room", "data-open-desk": "" },
+          h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }),
+          h("span", null, "Step into the room"))),
+      has(p.proof) ? h("ul", { class: "proof" }, p.proof.map((x) => h("li", null, h("a", { href: "#project-" + x.project }, h("strong", null, x.big), h("span", null, x.text))))) : null,
+      h("nav", { class: "jump", "aria-label": "Sections" }, nav.map(([id, label]) => h("a", { href: "#" + id }, label))),
+      section("research", "Research", buildProjectList("research")),
       section("projects", "Projects",
         C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null,
         buildProjectList("software")),
-      section("research", "Research", buildProjectList("research")),
       section("skills", "Skills", buildSkills()),
-      section("experience", "Organizations", buildExperience()),
       section("awards", "Awards and scholarships", buildAwards()),
+      section("experience", "Organizations", buildExperience()),
+      section("about", "About", buildAbout(), buildMusic()),
       section("contact", "Contact", buildContact())
     );
   }
@@ -294,9 +329,18 @@
     document.getElementById("year").textContent = new Date().getFullYear();
   }
 
-  // Expose builders for desk.js (Phase 3.2).
-  window.Render = { h, buildProject, buildStrengths, buildMusic, buildAbout, buildProjectList, buildSkills, skillItem, skillMark, buildExperience, buildAwards, buildContact };
+  // Shared with the desk popups (js/desk3d/inspect.js).
+  window.Render = { h, buildDemo, buildProject, buildStrengths, buildMusic, buildAbout, buildProjectList, buildSkills, skillItem, skillMark, buildExperience, buildAwards, buildContact };
+
+  /* The strip under the 3D room: who this is and three things worth opening.
+   * The name and pitch are static HTML; the proof links come from content.js. */
+  function renderIntro() {
+    const slot = document.getElementById("intro-proof");
+    if (slot && has(C.profile.proof)) slot.append(...C.profile.proof.map((x) =>
+      h("li", null, h("a", { href: "#/" + x.route }, h("strong", null, x.big), h("span", null, x.text)))));
+  }
 
   wireTopBar();
+  renderIntro();
   renderSimpleView();
 })();

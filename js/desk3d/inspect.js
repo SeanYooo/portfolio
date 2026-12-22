@@ -29,19 +29,6 @@ const projects = () => (has(C.projects) ? C.projects : []);
 const project = (id) => projects().find((p) => p.id === id);
 const ext = (url, label, cls = "ibtn") => h("a", { href: url, class: cls, target: "_blank", rel: "noopener noreferrer" }, label);
 
-/** Sections reachable from the index menu and the prev/next arrows, in order.
- *  The number keys 1 to 8 follow this order too. */
-export const SECTIONS = [
-  { key: "about", label: "About", object: "guitar" },
-  { key: "music", label: "Music", object: "strat" },
-  { key: "projects", label: "Projects", object: "laptop" },
-  { key: "research", label: "Research", object: "ipad" },
-  { key: "skills", label: "Skills", object: "books" },
-  { key: "awards", label: "Awards & orgs", object: "cert" },
-  { key: "cv", label: "CV", object: "cv" },
-  { key: "contact", label: "Contact", object: "phone" },
-];
-
 /* ======================= shared building blocks ======================= */
 
 function tags(list) {
@@ -68,7 +55,7 @@ function facts(p) {
 }
 
 /* Group names used for tabs, notebook flags, and lab margin labels. */
-const GROUPS = { overview: "Overview", how: "How it works", decisions: "Decisions", challenges: "Challenges", outcomes: "Outcomes", stack: "Stack" };
+const GROUPS = { try: "Try it", overview: "Overview", how: "How it works", decisions: "Decisions", challenges: "Challenges", outcomes: "Outcomes", stack: "Stack" };
 
 /*
  * Turns one project into a flat list of "blocks". Each block is one small
@@ -174,7 +161,7 @@ function makeTabs(labels, cls, render) {
  * Left: a file list of projects. Right: the selected project with a facts
  * strip and links on top (the recruiter view), then tabs for the deeper
  * sections (the interviewer view). A status bar along the bottom. */
-function osSkin(selected) {
+function osSkin(selected, onSelect, xray) {
   const software = projects().filter((p) => p.kind === "software");
   const current = project(selected) || software[0];
   const pane = h("div", { class: "os__pane", tabindex: "-1" });
@@ -192,19 +179,29 @@ function osSkin(selected) {
   function select(p, focus) {
     buttons.forEach((b, i) => b.setAttribute("aria-current", software[i] === p ? "true" : "false"));
     const groups = grouped(projectBlocks(p));
+    // The demo comes first: trying the thing beats reading about it.
+    const demo = R.buildDemo(p.id, true);
+    if (demo) groups.unshift({ id: "try", label: GROUPS.try, blocks: [{ node: demo }] });
     const tabs = makeTabs(groups.map((g) => g.label), "os", (i, panel) => {
       panel.replaceChildren(...groups[i].blocks.map((b) => blockNode(b)));
     });
-    pane.replaceChildren(
+    const wire = p.id === "site" && xray ? h("button", { type: "button", class: "ibtn" }, "X-ray the room") : null;
+    if (wire) wire.addEventListener("click", () => xray(true));
+    if (focus && onSelect) onSelect(p.id);
+    pane.replaceChildren(...[
       h("header", { class: "os__head" },
         h("h3", { class: "os__title" }, p.title),
         p.subtitle ? h("p", { class: "os__meta" }, p.subtitle) : null),
+      demo ? h("p", { class: "os__sum" }, p.summary) : null,
       facts(p),
-      links(p),
-      tabs.list, tabs.panel);
+      wire ? h("div", { class: "os__acts" }, links(p), wire) : links(p),
+      tabs.list, tabs.panel].filter(Boolean));
     pane.scrollTop = 0;
     statusLeft.textContent = `${software.indexOf(p) + 1} of ${software.length} projects`;
-    if (focus) pane.focus();
+    if (focus) pane.focus({ preventScroll: true });
+    // On phones the list is a sideways row: keep the chosen project in sight.
+    const b = buttons[software.indexOf(p)];
+    requestAnimationFrame(() => { side.scrollLeft = b.offsetLeft - side.offsetLeft - 8; });
   }
   if (current) select(current, false);
 
@@ -223,21 +220,28 @@ function notebookSkin(id) {
   const p = project(id);
   if (!p) return journalSkin();
   const blocks = projectBlocks(p, p.kind === "research");
-  const intro = blocks.filter((b) => b.group === "overview");
-  const rest = blocks.filter((b) => b.group !== "overview");
+  // With a demo, the first spread is the short version on the left and the
+  // demo on the right. The rest of the overview moves to the next spread.
+  const demo = R.buildDemo(p.id, true);
+  const isLead = (b) => b.group === "overview" && (!demo || !b.label || b.label === "My role");
+  const intro = blocks.filter(isLead);
+  const rest = blocks.filter((b) => !isLead(b));
 
   const first = [
     p.subtitle ? h("p", { class: "nb__kicker" }, p.subtitle) : null,
     h("h3", { class: "nb__title" }, p.title),
     facts(p),
-    ...intro.map((b) => blockNode(b, "nb__hand")),
     links(p),
+    ...intro.map((b) => blockNode(b, "nb__hand")),
     p.kind === "software" && str(C.projectsNote) ? h("p", { class: "nb__foot" }, C.projectsNote) : null,
   ];
 
   // Greedy packing: keep adding sections to a page until it holds about
   // 650 characters, then start a new page. Rough, but keeps pages even.
-  const pages = [first];
+  // On a phone the pages stack, so the demo goes right under the links.
+  const narrow = window.matchMedia("(max-width: 640px)").matches;
+  if (demo && narrow) first.splice(4, 0, demo);
+  const pages = demo && !narrow ? [first, [demo]] : [first];
   let page = null, size = 0;
   for (const b of rest) {
     const len = (b.node.textContent || "").length + 60;
@@ -249,7 +253,7 @@ function notebookSkin(id) {
   for (let i = 0; i < pages.length; i += 2) spreads.push([pages[i], pages[i + 1] || []]);
   // Flag label: the section names on that spread ("Challenges & Outcomes").
   const names = (i) => {
-    if (i === 0) return "Overview";
+    if (i === 0) return demo ? "Try it" : "Overview";
     const left = rest.filter((b) => pages[i * 2].some((n) => n.contains(b.node)));
     const right = pages[i * 2 + 1] ? rest.filter((b) => pages[i * 2 + 1].some((n) => n.contains(b.node))) : [];
     const groups = [...new Set([...left, ...right].map((b) => GROUPS[b.group]))];
@@ -259,10 +263,10 @@ function notebookSkin(id) {
   const pageNum = (n) => h("p", { class: "nb__folio", "aria-hidden": "true" }, String(n));
   const tabs = makeTabs(spreads.map((_, i) => names(i)), "nb", (i, panel) => {
     const [l, r] = spreads[i];
-    panel.replaceChildren(h("div", { class: "nb__spread" },
+    panel.replaceChildren(h("div", { class: "nb__spread" + (demo && !narrow && i === 0 ? " nb__spread--demo" : "") },
       h("div", { class: "nb__page nb__page--left" }, l, pageNum(i * 2 + 1)),
       h("div", { class: "nb__spine", "aria-hidden": "true" }),
-      h("div", { class: "nb__page nb__page--right" }, r, pageNum(i * 2 + 2))));
+      r.length ? h("div", { class: "nb__page nb__page--right" }, r, pageNum(i * 2 + 2)) : null));
   });
   return { skin: "notebook", title: p.title, node: h("div", { class: "nb" }, tabs.list, tabs.panel) };
 }
@@ -274,6 +278,8 @@ function photoSkin(stripImage) {
   const p = project("photosynthesis");
   if (!p) return journalSkin();
   const groups = grouped(projectBlocks(p));
+  const demo = R.buildDemo(p.id, true);
+  if (demo) groups.unshift({ id: "try", label: GROUPS.try, blocks: [{ node: demo }] });
   const tabs = makeTabs(groups.map((g) => g.label), "ph", (i, panel) => {
     panel.replaceChildren(...groups[i].blocks.map((b) => blockNode(b)));
   });
@@ -346,6 +352,7 @@ function labSkin() {
       question ? h("p", { class: "lab__q" }, h("span", { class: "lab__qk" }, "Question. "), p.question) : null,
       lead ? lead.node : null,
       facts(p),
+      R.buildDemo(p.id, true),
       figure,
       chart,
       poster,
@@ -521,7 +528,7 @@ export function build(key, opts = {}) {
     return id === "photosynthesis" && opts.photo ? photoSkin(opts.stripImage) : notebookSkin(id);
   }
   switch (key) {
-    case "projects": return osSkin(opts.select);
+    case "projects": return osSkin(opts.select, opts.onSelect, opts.xray);
     case "research": return labSkin();
     case "skills": return librarySkin();
     case "awards": return frameSkin();
