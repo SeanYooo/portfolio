@@ -138,6 +138,7 @@
 .hud__btn:hover { background: rgb(20 14 12 / 0.6); }
 .hud__btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .hud__back { margin-left: 8px; }
+.hud__btn { white-space: nowrap; }
 .hud__count { min-width: 44px; text-align: center; font-size: 0.85rem; font-variant-numeric: tabular-nums; opacity: 0.85; }
 .inspect kbd {
   display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 6px;
@@ -145,7 +146,10 @@
   font: 700 0.72rem var(--font-body); text-shadow: none;
   box-shadow: inset 0 -2px 0 rgb(46 32 24 / 0.25);
 }
-@media (hover: none), (pointer: coarse) { .inspect kbd { display: none; } }
+@media (hover: none), (pointer: coarse) {
+  .inspect kbd { display: none; }
+  [data-prev]::before { content: "←"; } [data-next]::after { content: "→"; }
+}
 .inspect :focus-visible { outline: 3px solid var(--i-accent); outline-offset: 2px; }
 
 /* ---------- physical touches: tape, binder clip, push pin, gaffer tape ---------- */
@@ -518,7 +522,7 @@
 .fr__mat {
   --i-ink: var(--ink); --i-muted: var(--ink-soft); --i-line: rgb(46 32 24 / 0.15);
   position: relative; color: var(--ink);
-  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px;
   padding: 32px 34px 38px;
   background: #FFF8EA;
   border: 12px solid #F1E3C8;
@@ -719,6 +723,9 @@
 }
 .index__item:last-child { border-bottom: 0; }
 .index__item:hover, .index__item:focus-visible { background: var(--paper-2); }
+/* a small tick on what's already been opened */
+.index__item.is-seen::after, .chip.is-seen::after { content: "✓"; margin-left: auto; color: #4E7A3E; font-weight: 700; }
+.chip.is-seen::after { margin-left: 6px; }
 .index__num { width: 22px; display: grid; place-items: center; font: 700 0.78rem var(--font-body); font-variant-numeric: tabular-nums; color: var(--accent-dark); }
 .sound { display: inline-flex; align-items: center; gap: 6px; }
 .sound__icon { flex: none; }

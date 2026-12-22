@@ -7,16 +7,16 @@
  * 4. Picking: a Raycaster finds which object is under the mouse or finger.
  * 5. Inspect: clicking an object moves the camera toward it and opens a
  *    centered popup whose look depends on the object (inspect.js).
- * 6. Navigation: index menu, deep links (#/projects), number keys 1 to 7,
+ * 6. Navigation: index menu, deep links (#/projects), number keys,
  *    prev/next arrows, and a chip row on phones.
  * 7. Accessibility: a list of real buttons mirrors the 3D objects, so
  *    keyboard and screen reader users get the same actions.
  *
- * This file is an ES module, so it needs to be served over http(s). Opened
- * straight from disk, the browser blocks it and the site shows Simple view.
+ * boot.js imports this file and calls start(). Opened straight from disk the
+ * browser blocks modules, and boot.js shows the quick read instead.
  */
 import * as THREE from "../vendor/three.bundle.min.js";
-import { RoomEnvironment, GTAOPass, UnrealBloomPass, ShaderPass } from "../vendor/three.bundle.min.js";
+import { GTAOPass, UnrealBloomPass, ShaderPass } from "../vendor/three.bundle.min.js";
 import * as M from "./models.js";
 import * as T from "./textures.js";
 import * as I from "./inspect.js";
@@ -36,21 +36,23 @@ const deg = THREE.MathUtils.degToRad;
 const OBJECTS = [
   { id: "laptop", key: "projects", label: "Projects", aria: "MacBook: projects", make: M.laptop, place: [0.3, -1.3, 0], react: () => A.typing(8) },
   { id: "ipad", key: "research", label: "Research", aria: "iPad: research", make: M.ipad, place: [-3.9, -1.9, 14], react: A.tap },
-  { id: "shallot", key: "research", label: "Shallot quercetin study", aria: "Shallots and petri dish: research", make: M.shallotResearch, place: [-3.7, 1.75, 30], react: A.tap },
+  { id: "shallot", key: "research", label: "Research: the shallot study", aria: "Shallots and petri dish: research", make: M.shallotResearch, place: [-3.7, 1.75, 30], react: A.tap },
   { id: "nb-photo", key: "project:photosynthesis", label: "PHOTOSYNTHESIS", aria: "Notebook: PHOTOSYNTHESIS project", make: () => M.notebook({ title: "PHOTOSYNTHESIS", sub: "photobooth", color: "#5E7A3E" }), place: [2.95, 1.6, -5], scale: 0.9, react: A.page },
-  { id: "nb-quake", key: "project:quakescape", label: "QuakEscape", aria: "Notebook: QuakEscape project", make: () => M.notebook({ title: "QuakEscape", sub: "evacuation routes", color: "#B5452E" }), place: [5.3, 1.45, 6], scale: 0.9, react: () => { A.page(); tremor(); } },
+  { id: "nb-quake", key: "project:quakescape", label: "QuakEscape", aria: "Notebook: QuakEscape project", make: () => M.notebook({ title: "QuakEscape", sub: "evacuation routes", color: "#B5452E" }), place: [5.3, 1.45, 6], scale: 0.9, react: () => { A.page(); tremor(0.6); } },
   { id: "nb-tracker", key: "project:tracker", label: "Student tracker", aria: "Notebook: student tracker project", make: () => M.notebook({ title: "Student Tracker", sub: "Obsidian plugin", color: "#5E4A63" }), place: [4.5, -2.15, -4], scale: 0.9, react: A.page },
+  { id: "cork", key: "project:quakescape", label: "QuakEscape: the route map", aria: "Corkboard: QuakEscape route map", make: M.corkboard, react: A.paper },
   { id: "strip", key: "project:photosynthesis", photo: true, label: "Photo strip", aria: "Photo strip: PHOTOSYNTHESIS photobooth", make: M.photoStrip, place: [0.95, 2.0, 18], react: () => { flash(); A.click(); } },
   { id: "cv", key: "cv", label: "CV", aria: "Printed CV: preview and download", make: () => M.paperStack(T.cvPaper(C.profile.name)), place: [-6.75, 1.2, 8], react: A.paper },
   { id: "phone", key: "contact", label: "Contact", aria: "Phone: contact me", make: M.phone, place: [7.55, 2.0, -14], react: A.tap },
   { id: "cert", key: "awards", label: "Awards & orgs", aria: "Certificate and medal: awards and organizations", make: M.certificateWithMedal, place: [7.1, -2.3, -5], react: A.paper },
-  { id: "setlist", key: "about", label: "About me", aria: "Band setlist: about me", make: M.setlistWithPicks, place: [-1.0, 1.75, -6], react: A.paper },
-  { id: "guitar", key: "about", label: "About me", aria: "Guitar: about me and music", make: M.guitar, react: (o) => { A.chord(); o.obj.userData.strum(clock.elapsedTime); } },
+  { id: "namecard", key: "about", label: "About me", aria: "Name card: about me", make: M.nameCard, place: [-1.0, 3.45, -3], react: A.paper },
+  { id: "setlist", key: "music", label: "Music", aria: "Setlist: music", make: M.setlistWithPicks, place: [-1.0, 1.75, -6], react: A.paper },
+  { id: "guitar", key: "music", label: "Music", aria: "Acoustic guitar: music", make: M.guitar, react: (o) => { A.chord(); o.obj.userData.strum(clock.elapsedTime); } },
   { id: "books", key: "skills", label: "Skills", aria: "Books on the shelf: skills", make: () => M.skillBooks(C.skills.map((s) => s.group)), react: A.page },
-  { id: "strat", key: "music", label: "Off the clock", aria: "Electric guitar: music and life outside CS", make: M.strat, react: (o) => { A.chord(); o.obj.userData.strum(clock.elapsedTime); } },
+  { id: "strat", key: "music", label: "Music", aria: "Electric guitar: music", make: M.strat, react: (o) => { A.chord(); o.obj.userData.strum(clock.elapsedTime); } },
 ];
 // Which object the camera flies to for each section (used by the index menu).
-const SECTION_OBJECT = { about: "guitar", projects: "laptop", research: "ipad", skills: "books", awards: "cert", cv: "cv", contact: "phone", music: "strat" };
+const SECTION_OBJECT = { about: "namecard", projects: "laptop", research: "ipad", skills: "books", awards: "cert", cv: "cv", contact: "phone", music: "guitar" };
 const sectionOf = (key) => (key.startsWith("project:") ? "projects" : key);
 
 /* ---------------- quality tier ----------------
@@ -63,11 +65,11 @@ const sectionOf = (key) => (key.startsWith("project:") ? "projects" : key);
  * up) with the measured frame time, and the tier drops if that isn't enough.
  * The look (room, lighting, animations) is the same on every tier. */
 // ?q=high|mid|low forces a tier (handy for testing) and turns off adapting.
-const forcedTier = new URLSearchParams(location.search).get("q");
+const forcedTier = new URLSearchParams(location.search).get("q") || "";
 const GPU = P.gpuInfo();
 const gpuKind = P.gpuClass(GPU.renderer);
 function pickTier() {
-  if (forcedTier in TIERS_KEYS) return forcedTier;
+  if (Object.hasOwn(TIERS_KEYS, forcedTier)) return forcedTier;
   const coarse = matchMedia("(pointer: coarse)").matches;
   const mem = navigator.deviceMemory || 8;
   const cores = navigator.hardwareConcurrency || 4;
@@ -129,7 +131,6 @@ function warmEnvironment() {
 
 /* ======================= setup ======================= */
 const deskEl = document.getElementById("desk");
-const toggleSlot = document.getElementById("view-toggle-slot");
 const clock = new THREE.Clock();
 let tremor = () => {}, flash = () => {};
 
@@ -137,19 +138,23 @@ function webglAvailable() {
   try { const c = document.createElement("canvas"); return !!c.getContext("webgl2"); } catch (_) { return false; }
 }
 
-if (!webglAvailable()) {
-  root.dataset.view = "simple";
-  toggleSlot.remove();
-  document.querySelectorAll("[data-desk-only], .d3__loader").forEach((e) => e.remove());
-} else {
+/** Called by boot.js. Resolves with the few functions the rest of the page
+ *  needs once the first frame is on screen, or rejects so boot.js can show
+ *  the quick read instead. */
+export async function start(boot) {
+  if (!webglAvailable()) throw new Error("WebGL 2 is not available");
   // Canvas textures need the web fonts loaded first, or book titles would
-  // draw in a fallback font. Wait at most 2.5 s, then go anyway.
-  const fonts = Promise.all(["700 40px Fraunces", "500 20px Inter", "600 40px Caveat"].map((f) => document.fonts.load(f)));
+  // draw in a fallback font. Wait at most 2.5 s, then go anyway. A font that
+  // fails to download must not stop the room, hence allSettled.
+  const fonts = Promise.allSettled(["700 40px Fraunces", "500 20px Inter", "600 40px Caveat"].map((f) => document.fonts.load(f)));
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 2500))]);
-  init();
+  return new Promise((ready, failed) => {
+    try { init(boot, ready, failed); } catch (err) { failed(err); }
+  });
 }
 
-function init() {
+function init(boot, ready, failed) {
+  const SECTIONS = boot.SECTIONS;
   let tierName = pickTier();
   let tier = TIERS[tierName];
 
@@ -158,13 +163,13 @@ function init() {
   const label = h("div", { class: "d3__label", "aria-hidden": "true" });
   const loader = deskEl.querySelector(".d3__loader") || h("div", { class: "d3__loader", role: "status" }, h("span", { class: "d3__spinner" }), "Setting up the desk…");
   const hint = h("p", { class: "desk__hint" },
-    h("span", { class: "hint--fine" }, "Hi, I'm Sean. Click anything on my desk."),
-    h("span", { class: "hint--coarse" }, "Drag to look around. Tap anything on my desk."));
+    h("span", { class: "hint--fine" }, "Click things on my desk. The notebooks and the shallots have something to try."),
+    h("span", { class: "hint--coarse" }, "Drag to look around. Tap things to pick them up."));
   const list = h("ul", { class: "d3__a11y", "aria-label": "Objects on the desk" });
   const flashEl = h("div", { class: "d3__flash", "aria-hidden": "true" });
   const chips = h("nav", { class: "d3__chips", "aria-label": "Sections" },
-    ...I.SECTIONS.map((s) => {
-      const b = h("button", { type: "button", class: "chip" }, s.label);
+    ...SECTIONS.map((s) => {
+      const b = h("button", { type: "button", class: "chip", "data-section": s.key }, s.label, h("span", { class: "sr-only seen-note" }));
       b.addEventListener("click", () => openSection(s.key));
       return b;
     }));
@@ -241,13 +246,11 @@ function init() {
   const lampLight = decor.lamp.userData.light;
   placeDecor("pencils", M.pencilCup(), -7.5, 0, -1.25);
   placeDecor("glass", M.waterGlass(), -4.5, 0.06, -0.3);
-  placeDecor("sticky2", M.sticky("practice\nG–D–Em–C", "#F7B7A3"), -1.2, 0.07, 3.5, 6);
   // Off the desk: calendar on the shelf, plant on the sunny window sill.
   placeDecor("calendar", M.calendar(), 4.95, 4.66, M.WINDOW.z + 0.85, -10, 0.85);
   placeDecor("plant", M.plant(), -3.4, 2.59, -3.8, 0, 0.7);
-  // Room details: corkboard propped against the wall, fairy lights under
+  // Room details: fairy lights under
   // the shelf, and a wall clock that shows the visitor's real time.
-  const cb = placeDecor("cork", M.corkboard(), 6.3, 1.27, -4.12); cb.rotation.x = deg(-6);   // bottom edge on the desk, top on the wall
   scene.add(M.stringLights(-0.1, 7.3, 4.28, M.WINDOW.z + 1.72));
   placeDecor("clock", M.wallClock(), 9.4, 6.0, -4.2);
   // Bake static parts of the room and decor into fewer meshes (perf.js).
@@ -271,6 +274,8 @@ function init() {
       const { pos, lean } = stand.userData.mount;
       obj.position.copy(pos).applyAxisAngle(new THREE.Vector3(0, 1, 0), deg(turn)).add(stand.position);
       obj.rotation.order = "YXZ"; obj.rotation.set(-lean, deg(turn), 0);
+    } else if (o.id === "cork") {
+      obj.position.set(6.3, 1.27, -4.12); obj.rotation.x = deg(-6);   // bottom edge on the desk, top on the wall
     } else if (o.id === "books") {
       // on the wall shelf, left of the shelf plant
       obj.position.set(0.6, 4.66, M.WINDOW.z + 0.85); obj.scale.setScalar(0.74);
@@ -295,7 +300,7 @@ function init() {
     { obj: decor.lamp, label: "Lamp", act: () => { decor.lamp.userData.toggle(); renderer.shadowMap.needsUpdate = true; A.click(); } },
     { obj: decor.mug, label: "Coffee", act: () => { decor.mug.userData.puff(); A.tap(); } },
     { obj: decor.plant, label: "Plant", act: () => { decor.plant.userData.rustle(); A.paper(); } },
-    { obj: decor.pencils, label: "Pencils", act: () => tremor(0.5) },
+    { obj: decor.pencils, label: "Pencils", act: A.tap },
   ];
   for (const t of TOYS) t.obj.traverse((m) => { if (m.isMesh && !m.userData.isBlob) { m.userData.toy = t; pickables.push(m); } });
 
@@ -392,7 +397,8 @@ function init() {
     camera.fov = portrait ? 44 : 30;
     const halfWidth = portrait ? 4.2 : 11.6;
     const tanHalf = Math.tan(deg(camera.fov / 2));
-    baseDist = Math.max(halfWidth / (tanHalf * camera.aspect), portrait ? 10 : 17);
+    // Wide, short windows are limited by height: the shelf and clock must fit.
+    baseDist = Math.max(halfWidth / (tanHalf * camera.aspect), portrait ? 10 : 6.75 / tanHalf);
     panLimit = portrait ? 6.2 : 0;
     panX = THREE.MathUtils.clamp(panX, -panLimit, panLimit);
     camera.updateProjectionMatrix();
@@ -428,7 +434,11 @@ function init() {
     if (e.pointerType === "mouse") setHovered(pick(e.clientX, e.clientY));
   });
   el.addEventListener("pointerleave", () => setHovered(null));
-  el.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, pan: panX, moved: false }; });
+  el.addEventListener("pointerdown", (e) => {
+    drag = { x: e.clientX, pan: panX, moved: false };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}   // so letting go outside the canvas still ends the drag
+  });
+  el.addEventListener("lostpointercapture", () => { drag = null; });
   let dragged = false;
   el.addEventListener("pointerup", () => { dragged = !!(drag && drag.moved); drag = null; });
   // Open on "click", not "pointerup": on touch screens the browser sends a
@@ -449,7 +459,7 @@ function init() {
   }
 
   /* ----- hidden details ----- */
-  // QuakEscape notebook: every so often the desk "shakes" a little.
+  // Picking up the QuakEscape notebook shakes the desk a little.
   let quake = 0;
   tremor = (amount = 1) => { if (!reduceMotion.matches) quake = Math.max(quake, amount); };
   flash = () => {
@@ -469,28 +479,43 @@ function init() {
   const dPrev = dialog.querySelector("[data-prev]");
   const dNext = dialog.querySelector("[data-next]");
   let current = null, returnFocus = null, focusTarget = null, closing = false;
-  let stripImage = null;
+  let stripImage = null, closeTimer = 0;
+  const dLive = document.getElementById("panel-live");
 
   function activate(o, opts = {}) {
+    hint.classList.add("is-done");   // they got the idea
     o.react && o.react(o);
     openKey(o.key, o, opts);
   }
 
   function openSection(sectionKey) {
-    const o = byId[SECTION_OBJECT[sectionKey]];
+    const o = Object.hasOwn(SECTION_OBJECT, sectionKey) && byId[SECTION_OBJECT[sectionKey]];
     if (o) activate(o);
+  }
+  /** "projects", "research", ... or "project:quakescape", from a link. */
+  function openRoute(key) {
+    if (!key.startsWith("project:")) { const o = Object.hasOwn(SECTION_OBJECT, key) && byId[SECTION_OBJECT[key]]; if (o) openKey(o.key, o); return; }
+    const o = OBJECTS.find((x) => x.key === key && x.id !== "cork" && x.id !== "strip");
+    if (o) openKey(key, o);
+    // A project without its own object on the desk opens in the laptop.
+    else if (C.projects.some((p) => "project:" + p.id === key)) openKey("projects", byId.laptop, { select: key.slice(8) });
   }
 
   function openKey(key, o, opts = {}) {
     if (o.photo && !stripImage) stripImage = T.photoStrip().image.toDataURL("image/png");
-    const built = I.build(key, { photo: !!o.photo, stripImage, select: opts.select });
+    clearTimeout(closeTimer); closing = false; dialog.classList.remove("is-closing");
+    const built = I.build(key, { photo: !!o.photo, stripImage, select: opts.select, onSelect: (id) => history.replaceState(history.state, "", "#/project/" + id), xray });
     dialog.dataset.skin = built.skin;
     dTitle.textContent = built.title;
-    const idx = I.SECTIONS.findIndex((s) => s.key === sectionOf(key));
+    const idx = SECTIONS.findIndex((s) => s.key === sectionOf(key));
     // "02 · MacBook": section number plus the object you picked up.
     dKicker.textContent = `${String(idx + 1).padStart(2, "0")} · ${o.aria.split(":")[0]}`;
     dBody.replaceChildren(built.node);
-    dCount.textContent = `${idx + 1} / ${I.SECTIONS.length}`;
+    dCount.textContent = `${idx + 1} / ${SECTIONS.length}`;
+    const near = (d) => SECTIONS[(idx + d + SECTIONS.length) % SECTIONS.length].label;
+    dPrev.querySelector("[data-label]").textContent = near(-1); dPrev.setAttribute("aria-label", "Previous: " + near(-1));
+    dNext.querySelector("[data-label]").textContent = near(1); dNext.setAttribute("aria-label", "Next: " + near(1));
+    boot.markSeen(sectionOf(key));
     const wasOpen = dialog.open;
     current = { key, o, idx };
     focusTarget = o;
@@ -501,20 +526,22 @@ function init() {
       dCard.classList.remove("is-swap"); void dCard.offsetWidth; dCard.classList.add("is-swap");
     } else {
       returnFocus = document.activeElement;
-      closing = false;
-      dialog.classList.remove("is-closing");
       dialog.showModal();
       A.open();
     }
     dBody.scrollTop = 0;
-    history.replaceState(null, "", "#/" + key.replace("project:", "project/"));
-    document.dispatchEvent(new CustomEvent("desk:open", { detail: { id: o.id, key } }));
+    if (wasOpen) dLive.textContent = `${built.title}, ${idx + 1} of ${SECTIONS.length}`;
+    // The first popup adds a history entry, so the phone's Back button closes
+    // it instead of leaving the site. Flipping between popups reuses it.
+    const url = "#/" + (opts.select ? "project/" + opts.select : key.replace("project:", "project/"));
+    if (wasOpen || location.hash.startsWith("#/")) history.replaceState(history.state, "", url);
+    else history.pushState({ popup: true }, "", url);
   }
 
   function step(dir) {
     if (!current) return;
-    const n = I.SECTIONS.length;
-    const s = I.SECTIONS[(current.idx + dir + n) % n];
+    const n = SECTIONS.length;
+    const s = SECTIONS[(current.idx + dir + n) % n];
     const o = byId[SECTION_OBJECT[s.key]];
     A.page();
     openKey(o.key, o);
@@ -539,7 +566,7 @@ function init() {
     closing = true;
     if (current) setOrigin(current.o);
     dialog.classList.add("is-closing");
-    setTimeout(() => { dialog.close(); dialog.classList.remove("is-closing"); closing = false; }, reduceMotion.matches ? 0 : 230);
+    closeTimer = setTimeout(() => { dialog.close(); dialog.classList.remove("is-closing"); closing = false; }, reduceMotion.matches ? 0 : 230);
   }
   dialog.querySelector("[data-back]").addEventListener("click", closeDialog);
   dialog.querySelector(".inspect__close").addEventListener("click", closeDialog);
@@ -547,15 +574,53 @@ function init() {
   // A click on the backdrop lands on the <dialog> itself, outside its card.
   dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog(); });
   dialog.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea")) return;
+    if (e.target.closest("input, textarea, [role=tabpanel]")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   });
   dialog.addEventListener("close", () => {
     focusTarget = null; current = null;
-    history.replaceState(null, "", location.pathname + location.search);
+    dBody.replaceChildren();
+    if (location.hash.startsWith("#/")) {
+      if (history.state && history.state.popup) history.back();
+      else history.replaceState(null, "", location.pathname + location.search);
+    }
     if (returnFocus && returnFocus !== document.body && document.contains(returnFocus)) returnFocus.focus();
   });
+
+  // Browser Back while a popup is open: put the object back.
+  window.addEventListener("popstate", () => { if (dialog.open && !location.hash.startsWith("#/")) closeDialog(); });
+
+  /* ----- what you make in a demo shows up on the desk ----- */
+  document.addEventListener("demo:route", (e) => { byId.cork.obj.userData.setRoute(e.detail); wake(); });
+  document.addEventListener("demo:booth", (e) => {
+    byId.strip.obj.userData.setStrip(e.detail.canvas);
+    stripImage = null;
+    wake();
+  });
+
+  /* ----- X-ray: the room as the graphics card sees it ----- */
+  const wires = new THREE.MeshBasicMaterial({ color: "#F6B655", wireframe: true, transparent: true, opacity: 0.35 });
+  const xrayNote = h("div", { class: "d3__xray", role: "status", hidden: "" });
+  deskEl.append(xrayNote);
+  function xray(on = true) {
+    if (on && dialog.open) dialog.close();
+    scene.overrideMaterial = on ? wires : null;
+    scene.background.set(on ? "#1B1410" : "#E6C79C");
+    for (const o of aoHidden) o.visible = !on;
+    const fx = !on && tier.ao;
+    gtao.enabled = hideForAO.enabled = showAfterAO.enabled = fx;
+    xrayNote.hidden = !on;
+    if (on) {
+      let tris = 0, meshes = 0;
+      scene.traverse((m) => { if (m.isMesh && m.visible) { meshes++; const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+      const back = h("button", { type: "button", class: "btn btn--small btn--primary" }, "Put the paint back");
+      back.addEventListener("click", () => xray(false));
+      xrayNote.replaceChildren(h("p", null, h("strong", null, Math.round(tris).toLocaleString("en") + " triangles"), ` in ${meshes} meshes, all built in code. Your device is on the ${tierName} quality level.`), back);
+      setTimeout(() => back.focus());   // after the popup has handed focus back
+    }
+    wake();
+  }
 
   /* ----- keyboard / screen reader mirror ----- */
   for (const o of OBJECTS) {
@@ -565,42 +630,6 @@ function init() {
     b.addEventListener("click", () => activate(o));
     list.append(h("li", null, b));
   }
-  // Number keys 1 to 7 jump to a section (when nothing else has focus).
-  document.addEventListener("keydown", (e) => {
-    if (root.dataset.view !== "desk" || dialog.open || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest && e.target.closest("input, textarea, select")) return;
-    const n = parseInt(e.key, 10);
-    if (n >= 1 && n <= I.SECTIONS.length) openSection(I.SECTIONS[n - 1].key);
-  });
-
-  /* ----- top bar: index menu, sound, view toggle ----- */
-  const indexBtn = document.getElementById("index-btn");
-  const indexMenu = document.getElementById("index-menu");
-  I.SECTIONS.forEach((s, i) => {
-    const b = h("button", { type: "button", role: "menuitem", class: "index__item" }, h("span", { class: "index__num" }, String(i + 1)), s.label);
-    b.addEventListener("click", () => {
-      closeMenu();
-      if (root.dataset.view === "desk") openSection(s.key);
-      else { const t = document.getElementById(s.key === "cv" ? "contact" : s.key); if (t) t.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth" }); }
-    });
-    indexMenu.append(b);
-  });
-  function closeMenu() { indexMenu.hidden = true; indexBtn.setAttribute("aria-expanded", "false"); }
-  indexBtn.addEventListener("click", () => {
-    const open = indexMenu.hidden;
-    indexMenu.hidden = !open;
-    indexBtn.setAttribute("aria-expanded", String(open));
-    if (open) indexMenu.querySelector("button").focus();
-  });
-  indexMenu.addEventListener("keydown", (e) => {
-    const items = [...indexMenu.querySelectorAll("button")];
-    const i = items.indexOf(document.activeElement);
-    if (e.key === "Escape") { closeMenu(); indexBtn.focus(); }
-    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-    if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
-  });
-  document.addEventListener("click", (e) => { if (!indexMenu.hidden && !e.target.closest("#index-menu, #index-btn")) closeMenu(); });
-
   const soundBtn = document.getElementById("sound-btn");
   function paintSound() {
     soundBtn.setAttribute("aria-pressed", String(A.isOn()));
@@ -611,40 +640,21 @@ function init() {
   if (A.savedPreference()) document.addEventListener("pointerdown", () => { if (!A.isOn()) { A.setOn(true); paintSound(); } }, { once: true });
   paintSound();
 
-  const toggle = h("button", { type: "button", class: "btn btn--small view-toggle" });
-  toggleSlot.replaceWith(toggle);
-  function applyView(v) {
-    root.dataset.view = v;
-    // Short label on phones ("Simple" / "3D"), full label on wider screens.
-    toggle.replaceChildren(h("span", null, v === "desk" ? "Simple" : "3D", h("span", { class: "wide-only" }, v === "desk" ? " view" : " desk")));
-    toggle.setAttribute("aria-label", v === "desk" ? "Switch to simple view" : "Switch to 3D desk view");
-    try { localStorage.setItem("view", v); } catch (_) {}
-    if (v === "desk") requestAnimationFrame(resize);
-  }
-  toggle.addEventListener("click", () => { if (dialog.open) dialog.close(); applyView(root.dataset.view === "desk" ? "simple" : "desk"); window.scrollTo(0, 0); });
-  applyView(root.dataset.view === "simple" ? "simple" : "desk");
-
-  /* ----- deep links: #/projects, #/project/quakescape, ... ----- */
-  function fromHash() {
-    const m = location.hash.match(/^#\/(project\/)?([\w-]+)$/);
-    if (!m || root.dataset.view !== "desk") return;
-    if (m[1]) {
-      const o = OBJECTS.find((x) => x.key === "project:" + m[2]);
-      if (o) openKey(o.key, o);
-    } else if (SECTION_OBJECT[m[2]]) {
-      const o = byId[SECTION_OBJECT[m[2]]];
-      openKey(o.key, o);
-    }
-  }
-  window.addEventListener("hashchange", fromHash);
+  /* ----- a lost graphics context (driver reset, too many tabs) ----- */
+  renderer.domElement.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    if (dialog.open) dialog.close();
+    boot.fallback(new Error("WebGL context lost"));
+  });
 
   /* ======================= render loop ======================= */
   const camPos = new THREE.Vector3(), camTarget = new THREE.Vector3();
   const focusPos = new THREE.Vector3(), focusLook = new THREE.Vector3();
   const hoverColor = new THREE.Color("#FFB070");
   let smX = 0, smY = 0, smPan = 0, focusAmt = 0, first = true;
-  const adapt = !(forcedTier in TIERS_KEYS);
-  let renders = 0;
+  const adapt = !Object.hasOwn(TIERS_KEYS, forcedTier);
+  let renders = 0, awake = false;
+  function wake() { awake = true; }   // something changed: draw at least one more frame
   let busy = true, lastRender = 0, lastShadow = 0, shownFocus = null, prevDrawn = 0;
   let winTime = 0, winFrames = 0, lastAdapt = 0, downSteps = 0;
 
@@ -673,16 +683,21 @@ function init() {
   }
 
   function frame(now) {
+    if (!deskEl.isConnected) return;   // boot.js gave up on the room
     requestAnimationFrame(frame);
+    try { draw(now); } catch (err) { if (first) { deskEl.remove(); failed(err); } else throw err; }
+  }
+  function draw(now) {
     if (document.hidden || root.dataset.view !== "desk") { clock.getDelta(); prevDrawn = 0; return; }
     // Behind an open popup the desk is dimmed and blurred. Once the camera
     // has settled there, stop drawing it: the frozen frame looks the same and
     // the GPU (and the blur on top) gets to rest.
-    if (!first && dialog.open && !busy && focusAmt > 0.995 && shownFocus === focusTarget) { clock.getDelta(); prevDrawn = 0; return; }
+    if (!first && !awake && dialog.open && !busy && focusAmt > 0.995 && shownFocus === focusTarget) { clock.getDelta(); prevDrawn = 0; return; }
     // Low tier: when nothing is moving under the visitor's hand, 30 fps is
     // plenty for the idle animations (curtain, dust, steam) and halves the work.
     if (!first && tier.fpsCap && !busy && now - lastRender < 1000 / tier.fpsCap - 2) return;
     lastRender = now;
+    if (awake) { awake = false; renderer.shadowMap.needsUpdate = true; }
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
     const still = reduceMotion.matches;
@@ -734,8 +749,6 @@ function init() {
     // the camera flash.
     for (const u of updaters) u(t, dt);
     if (!still) {
-      // A small "earthquake" now and then, a nod to QuakEscape.
-      if (Math.random() < dt / 40) tremor(0.6);
       if (quake > 0) {
         quake = Math.max(0, quake - dt * 1.2);
         const q = quake * quake * 0.035;
@@ -778,7 +791,7 @@ function init() {
     if (first) {
       first = false; loader.remove(); deskEl.classList.add("is-ready");
       deskEl.dataset.tier = tierName;
-      fromHash();
+      ready({ openSection, openRoute, leave() { if (scene.overrideMaterial) xray(false); if (dialog.open) dialog.close(); }, enter() { requestAnimationFrame(resize); } });
     }
   }
   // Compile every shader before the first frame. Browsers that support

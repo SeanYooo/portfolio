@@ -6,6 +6,7 @@
  * everything is original, and text (book titles, today's date) stays sharp
  * and easy to change.
  */
+import { drawShot, pose, seeded } from "../demos/flowers.js";
 import * as THREE from "../vendor/three.bundle.min.js";
 
 let maxAniso = 8;
@@ -66,49 +67,67 @@ export function matTexture() { return matSet().map; }
 
 /* ---------------- screens ---------------- */
 
+/** The photobooth mid-session, with its two test guests. */
 export function laptopScreen() {
-  return canvasTexture(1024, 680, (g, w, h) => {
-    g.fillStyle = "#1E1A24"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#2A2432"; g.fillRect(0, 0, w, 44);
-    ["#E8685A", "#F6B655", "#9BB872"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(28 + i * 26, 22, 8, 0, 7); g.fill(); });
-    g.fillStyle = "#B9A3C2"; g.font = `500 20px ${SANS}`; g.fillText("photobooth.js", 120, 29);
-    const lines = [
-      [["#E8685A", "const "], ["#FFF4E2", "stream = "], ["#E8685A", "await "], ["#F6B655", "navigator.mediaDevices"]],
-      [["#FFF4E2", "  ."], ["#9BB872", "getUserMedia"], ["#FFF4E2", "({ video: "], ["#B9A3C2", "true"], ["#FFF4E2", " });"]],
-      [["#FFF4E2", "video.srcObject = stream;"]],
-      [],
-      [["#E8685A", "function "], ["#9BB872", "snap"], ["#FFF4E2", "(frame) {"]],
-      [["#FFF4E2", "  ctx."], ["#9BB872", "drawImage"], ["#FFF4E2", "(video, 0, 0);"]],
-      [["#FFF4E2", "  ctx."], ["#9BB872", "drawImage"], ["#FFF4E2", "(frame, 0, 0);"]],
-      [["#E8685A", "  return "], ["#FFF4E2", "canvas."], ["#9BB872", "toDataURL"], ["#FFF4E2", "();"]],
-      [["#FFF4E2", "}"]],
-    ];
-    g.font = `500 26px ui-monospace, Menlo, monospace`;
-    lines.forEach((parts, i) => {
-      let x = 70; const y = 100 + i * 44;
-      g.fillStyle = "#5E5468"; g.fillText(String(i + 1).padStart(2, " "), 20, y);
-      for (const [c, t] of parts) { g.fillStyle = c; g.fillText(t, x, y); x += g.measureText(t).width; }
-    });
-    g.fillStyle = "#F6B655"; g.fillRect(70, 100 + 9 * 44 - 22, 14, 28);
+  return canvasTexture(1024, 650, (g, w, h) => {
+    g.fillStyle = "#F4F8F1"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#E4EBDD"; g.fillRect(0, 0, w, 40);
+    ["#E8685A", "#F6B655", "#9BB872"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(26 + i * 24, 20, 7, 0, 7); g.fill(); });
+    g.save(); roundRect(g, 36, 78, 640, 490, 18); g.clip(); drawShot(g, pose(seeded(5), 0), 36, 78, 640, 490); g.restore();
+    g.strokeStyle = "#fff"; g.lineWidth = 9; roundRect(g, 36, 78, 640, 490, 18); g.stroke();
+    g.textAlign = "center"; g.fillStyle = "#0B5A2B";
+    g.font = `800 26px ${SANS}`; g.fillText("SNAP 2 / 6", 848, 150);
+    g.lineWidth = 16; g.strokeStyle = "#DDE7DA"; g.beginPath(); g.arc(848, 300, 92, 0, 7); g.stroke();
+    g.strokeStyle = "#2FA45A"; g.beginPath(); g.arc(848, 300, 92, -Math.PI / 2, Math.PI * 0.6); g.stroke();
+    g.font = `800 104px ${SANS}`; g.fillText("2", 848, 337);
+    g.fillStyle = "#0B5A2B"; roundRect(g, 724, 470, 248, 66, 33); g.fill();
+    g.fillStyle = "#fff"; g.font = `700 24px ${SANS}`; g.fillText("PHOTOSYNTHESIS", 848, 512);
   });
 }
 
+/** The seven real docking scores (content.js), as the bars in Figure 1. */
 export function ipadScreen() {
+  const study = window.CONTENT.projects.find((p) => p.docking) || { docking: [] };
   return canvasTexture(600, 800, (g, w, h) => {
     g.fillStyle = "#FFF8EC"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#5E4A63"; g.font = `700 34px ${SERIF}`; g.fillText("Quercetin docking", 40, 70);
-    g.fillStyle = "#8A7766"; g.font = `500 22px ${SANS}`; g.fillText("S100A8 · −10.1 kcal/mol", 40, 108);
-    // quercetin-ish skeleton: two fused rings plus a pendant ring
-    const hex = (cx, cy, r) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i * Math.PI) / 3; g.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } g.closePath(); g.stroke(); };
-    g.strokeStyle = "#2E2018"; g.lineWidth = 5;
-    hex(200, 360, 70); hex(321, 360, 70); hex(480, 270, 62);
-    g.beginPath(); g.moveTo(381, 325); g.lineTo(425, 300); g.stroke();
-    g.fillStyle = "#C2352B";
-    [[140, 260], [260, 470], [540, 210], [520, 360], [380, 470]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); });
-    // protein ribbon hint
-    g.strokeStyle = "rgba(94,74,99,.35)"; g.lineWidth = 18; g.lineCap = "round";
-    g.beginPath(); g.moveTo(40, 600); g.bezierCurveTo(160, 520, 260, 700, 380, 600); g.bezierCurveTo(470, 530, 520, 640, 570, 600); g.stroke();
-    g.fillStyle = "#D9CBB8"; [660, 690, 720].forEach((y, i) => g.fillRect(40, y, 480 - i * 90, 12));
+    g.fillStyle = "#2E2018"; g.font = `700 46px ${SERIF}`; g.fillText("Quercetin", 40, 80); g.fillText("docking", 40, 130);
+    g.fillStyle = "#6B5446"; g.font = `500 24px ${SANS}`; g.fillText("predicted, kcal/mol", 40, 172);
+    study.docking.forEach((d, i) => {
+      const y = 236 + i * 78, len = (Math.abs(d.value) / 10.1) * 330;
+      g.fillStyle = "#2E2018"; g.font = `700 27px ${SANS}`; g.fillText(d.target, 40, y + 27);
+      g.fillStyle = i ? "#3D6CB0" : "#C2352B"; g.fillRect(160, y, len, 40);
+      g.fillStyle = "#2E2018"; g.font = `600 27px ${SANS}`; g.fillText(d.value.toFixed(1).replace("-", "−"), 160 + len + 12, y + 29);
+    });
+  });
+}
+
+/** The street map from the QuakEscape demo, on graph paper. `d` is the
+ *  detail of its "demo:route" event; null draws a starting sketch. */
+export function drawRoute(g, w, h, d) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = "#FBF7EE"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(80,110,160,.22)"; g.lineWidth = 1;
+  for (let x = 0; x < w; x += 14) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 0; y < h; y += 14) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  const N = d ? d.nodes : { A: [56, 322], B: [56, 196], C: [56, 66], D: [206, 322], E: [206, 196], F: [206, 66], G: [368, 322], H: [368, 196], I: [368, 66], J: [508, 262], K: [508, 122], X: [604, 192] };
+  const P = d ? d.paths : ["AB", "AD", "BC", "BE", "CF", "DE", "DG", "EF", "EH", "FI", "GH", "GJ", "HI", "HJ", "HK", "IK", "JK", "JX", "KX"];
+  const path = d ? d.path : ["A", "B", "E", "H", "K", "X"];
+  const at = (n) => [12 + (N[n][0] / 660) * (w - 24), 34 + (N[n][1] / 384) * (h - 44)];
+  const line = (ns, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = g.lineCap = "round"; g.beginPath(); ns.forEach((n) => g.lineTo(...at(n))); g.stroke(); };
+  for (const p of P) line([...p], "#8A7766", 4);
+  if (d) for (const p of P) if (d.state[p] !== "clear") line([...p], d.state[p] === "smoke" ? "rgba(60,50,48,.75)" : "#E5A22E", 11);
+  line(path, "#C2352B", 7);
+  for (const n in N) { g.fillStyle = n === "X" ? "#4E7A3E" : "#2E2018"; g.beginPath(); g.arc(...at(n), n === "X" || n === "A" ? 10 : 6, 0, 7); g.fill(); }
+  g.fillStyle = "#2E2018"; g.font = `600 25px ${HAND}`; g.textAlign = "left"; g.fillText("QuakEscape", 10, 26);
+}
+
+/** Folded name card at the front of the desk. */
+export function nameCard() {
+  return canvasTexture(900, 280, (g, w, h) => {
+    g.fillStyle = "#FFF9EC"; g.fillRect(0, 0, w, h); paperGrain(g, w, h, 8);
+    g.fillStyle = "#C2352B"; g.fillRect(0, h - 22, w, 22);
+    g.textAlign = "center"; g.fillStyle = "#2E2018";
+    g.font = `600 150px ${HAND}`; g.fillText("Hi, I'm Sean", w / 2, 172);
   });
 }
 
@@ -153,10 +172,10 @@ export function notebookCover({ title, sub, color, ink = "#FFF4E2" }) {
     g.fillStyle = color; g.fillRect(0, 0, w, h);
     g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(0, 0, 36, h);            // binding
     { const r = rng(title.length * 13); g.fillStyle = "rgba(255,255,255,.06)"; for (let i = 0; i < 1200; i++) g.fillRect(r() * w, r() * h, 2, 2); }
-    g.fillStyle = "rgba(255,244,226,.92)"; roundRect(g, 80, 200, w - 140, 190, 10); g.fill();
+    g.fillStyle = "rgba(255,244,226,.92)"; roundRect(g, 58, 190, 342, 200, 10); g.fill();   // stops short of the elastic band
     g.fillStyle = "#2E2018"; g.textAlign = "center";
-    fitText(g, title, (w + 20) / 2, 290, w - 180, 700, SERIF, 54);
-    g.fillStyle = "#6B5446"; g.font = `500 26px ${SANS}`; g.fillText(sub, (w + 20) / 2, 345);
+    fitText(g, title, 229, 288, 312, 700, SERIF, 60);
+    g.fillStyle = "#6B5446"; g.font = `500 29px ${SANS}`; g.fillText(sub, 229, 345);
     g.strokeStyle = ink; g.globalAlpha = 0.5; g.lineWidth = 3; g.strokeRect(60, 40, w - 100, h - 80); g.globalAlpha = 1;
   });
 }
@@ -179,18 +198,13 @@ export function cvPaper(name) {
   });
 }
 
+/** Same proportions as the booth's real strip (1600 x 4800). */
 export function photoStrip() {
-  return canvasTexture(200, 640, (g, w, h) => {
-    g.fillStyle = "#FFFDF7"; g.fillRect(0, 0, w, h); paperGrain(g, w, h, 3);
-    const frames = [["#9BB872", "#5E7A3E"], ["#F6B655", "#FFF4E2"], ["#7FA35E", "#E8F0D6"], ["#E8685A", "#FFF4E2"]];
-    frames.forEach(([bg, fg], i) => {
-      const y = 16 + i * 138;
-      g.fillStyle = bg; g.fillRect(16, y, w - 32, 124);
-      g.fillStyle = fg;
-      if (i % 2 === 0) { g.beginPath(); g.moveTo(50, y + 110); g.bezierCurveTo(50, y + 40, 120, y + 20, 160, y + 14); g.bezierCurveTo(150, y + 70, 110, y + 104, 50, y + 110); g.fill(); }
-      else { g.beginPath(); g.arc(w / 2, y + 62, 34, 0, 7); g.fill(); }
-    });
-    g.fillStyle = "#2E2018"; g.font = `700 17px ${SANS}`; g.textAlign = "center"; g.fillText("PHOTOSYNTHESIS", w / 2, h - 30);
+  return canvasTexture(400, 1200, (g, w, h) => {
+    g.fillStyle = "#FBE3BC"; g.fillRect(0, 0, w, h); paperGrain(g, w, h, 3);
+    g.fillStyle = "#2E2018"; g.textAlign = "center"; g.font = `700 38px ${SERIF}`; g.fillText("PHOTOSYNTHESIS", w / 2, 84);
+    const r = seeded(41);
+    for (let i = 0; i < 4; i++) drawShot(g, pose(r, i), 31, 127.5 + i * 260.5, 337.5, 251.75);
   });
 }
 
@@ -202,8 +216,8 @@ export function setlist() {
     g.strokeStyle = "rgba(220,90,90,.5)"; g.beginPath(); g.moveTo(56, 0); g.lineTo(56, h); g.stroke();
     g.fillStyle = "#2E2018"; g.font = `600 52px ${HAND}`; g.fillText("Setlist", 80, 90);
     g.font = `600 34px ${HAND}`; g.fillStyle = "#2B3A5C";
-    ["1. opener  (G)", "2. slow one  (D)", "3. bridge in Em", "4. closer  (C)"].forEach((t, i) => g.fillText(t, 80, 158 + i * 46));
-    g.fillStyle = "#C2352B"; g.fillText("capo 2!", 230, 400);
+    ["1. church band", "2. rock", "3. post-hardcore", "4. emo", "5. OPM"].forEach((t, i) => g.fillText(t, 80, 158 + i * 46));
+    g.fillStyle = "#C2352B"; g.fillText("new strings!", 170, 440);
   });
 }
 
@@ -213,10 +227,9 @@ export function certificate() {
     g.strokeStyle = "#C9A24B"; g.lineWidth = 10; g.strokeRect(24, 24, w - 48, h - 48);
     g.lineWidth = 2; g.strokeRect(42, 42, w - 84, h - 84);
     g.fillStyle = "#2E2018"; g.textAlign = "center";
-    g.font = `700 52px ${SERIF}`; g.fillText("Certificate", w / 2, 150);
-    g.font = `500 24px ${SANS}`; g.fillStyle = "#6B5446"; g.fillText("Science and Technology Fair", w / 2, 200);
-    g.font = `600 44px ${HAND}`; g.fillStyle = "#2B3A5C"; g.fillText("Sean Michael S. Caguiwa", w / 2, 300);
-    g.fillStyle = "#D2C4B2"; g.fillRect(200, 340, 400, 8); g.fillRect(250, 370, 300, 8);
+    g.font = `700 96px ${SERIF}`; g.fillText("1st Place", w / 2, 180);
+    g.font = `600 34px ${SANS}`; g.fillStyle = "#6B5446"; g.fillText("Division Science and", w / 2, 252); g.fillText("Technology Fair 2025", w / 2, 296);
+    g.font = `600 50px ${HAND}`; g.fillStyle = "#2B3A5C"; g.fillText("Life Science", w / 2, 368);
     g.fillStyle = "#C2352B"; g.beginPath(); g.arc(w / 2, 470, 44, 0, 7); g.fill();
     g.fillStyle = "#F6B655"; g.beginPath(); g.arc(w / 2, 470, 30, 0, 7); g.fill();
   });
@@ -1175,9 +1188,36 @@ export function skyView() {
     const haze = (y0, y1, c0, c1) => { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, y0, w, y1 - y0); };
     skyline(760, 30, 110, "#E2A79C", 0, "rgba(255,225,190,.5)");
     haze(640, 1024, "rgba(255,214,170,0)", "rgba(255,206,160,.55)");
-    skyline(840, 50, 160, "#BF8079", 0.06, "rgba(255,210,170,.45)");
+    // Near layers: a low town in Cavite. Gable roofs, coconut palms, a church
+    // front, and a power pole, because every street there has one.
+    const house = (x, base, bw, bh, fill, rim, lit) => {
+      const roof = bw * 0.32;
+      g.fillStyle = fill; g.fillRect(x, base - bh, bw, h - base + bh);
+      g.beginPath(); g.moveTo(x - 12, base - bh); g.lineTo(x + bw * 0.5, base - bh - roof); g.lineTo(x + bw + 12, base - bh); g.fill();
+      g.strokeStyle = rim; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 12, base - bh); g.lineTo(x + bw * 0.5, base - bh - roof); g.stroke();
+      if (lit) for (let k = 0; k < 2; k++) if (r() < lit) { const wx = x + bw * (0.2 + k * 0.38), wy = base - bh + 20; const gl = g.createRadialGradient(wx + 13, wy + 13, 2, wx + 13, wy + 13, 46); gl.addColorStop(0, "rgba(255,190,100,.5)"); gl.addColorStop(1, "rgba(255,190,100,0)"); g.fillStyle = gl; g.fillRect(wx - 34, wy - 34, 94, 94); g.fillStyle = "#FFCB78"; g.fillRect(wx, wy, 26, 28); g.fillStyle = "rgba(90,45,35,.6)"; g.fillRect(wx + 12, wy, 2.5, 28); g.fillRect(wx, wy + 13, 26, 2.5); }
+    };
+    const palm = (x, base, tall, s, fill) => {
+      const lean = (r() - 0.5) * 60, tx = x + lean, ty = base - tall;
+      g.strokeStyle = fill; g.lineCap = "round"; g.lineWidth = 9 * s; g.beginPath(); g.moveTo(x, base + 60); g.quadraticCurveTo(x, base - tall * 0.5, tx, ty); g.stroke();
+      for (let k = 0; k < 9; k++) {
+        const a = -Math.PI * (0.02 + (k / 8) * 0.96), L = (82 + r() * 26) * s, ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * 0.55 + L * 0.42, mx = tx + Math.cos(a) * L * 0.55, my = ty + Math.sin(a) * L * 0.75;
+        g.lineWidth = 3 * s; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+        g.lineWidth = 2.6 * s;   // leaflets hanging off the frond
+        for (let q = 0.2; q < 1; q += 0.1) { const u = 1 - q, px = u * u * tx + 2 * u * q * mx + q * q * ex, py = u * u * ty + 2 * u * q * my + q * q * ey; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a) * 9 * s, py + 24 * s * (1 - q * 0.55)); g.stroke(); }
+      }
+    };
+    const mid = "#B97A78";
+    for (const [x, t] of [[70, 170], [430, 190], [690, 160]]) palm(x, 850, t, 0.62, mid);
+    for (let x = -20; x < w; x += 118 + r() * 26) house(x, 880, 96 + r() * 26, 34 + r() * 40, mid, "rgba(255,215,175,.6)", 0.15);
+    // church front with a stepped gable and a small bell opening
+    g.fillStyle = mid; g.fillRect(498, 716, 104, 310); g.beginPath(); g.moveTo(488, 720); g.lineTo(514, 676); g.lineTo(550, 640); g.lineTo(586, 676); g.lineTo(612, 720); g.fill(); g.fillRect(547, 600, 6, 46); g.fillRect(537, 612, 26, 6);
+    g.fillStyle = "#F0B98E"; g.beginPath(); g.arc(550, 698, 11, Math.PI, 0); g.lineTo(561, 716); g.lineTo(539, 716); g.fill();
     haze(700, 1024, "rgba(250,190,150,0)", "rgba(244,180,140,.42)");
-    skyline(930, 80, 250, "#5E4250", 0.16, "rgba(255,190,130,.55)");
+    const near = "#553B49";
+    palm(168, 930, 330, 1.05, near); palm(560, 960, 250, 0.9, near); palm(395, 960, 170, 0.8, near);
+    for (const [x, bw, bh] of [[-40, 190, 60], [196, 210, 96], [452, 170, 54], [640, 220, 100], [880, 190, 70]]) house(x, 965, bw, bh, near, "rgba(255,190,130,.7)", 0.8);
+    g.fillStyle = near; g.fillRect(318, 420, 13, 604); g.fillRect(272, 452, 106, 8); g.fillRect(284, 484, 82, 7); g.fillRect(334, 500, 24, 42);
     haze(880, 1024, "rgba(70,45,55,0)", "rgba(70,45,55,.6)");
     // sun bloom burning slightly into the far rooftops
     g.globalCompositeOperation = "lighter";

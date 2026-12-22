@@ -27,6 +27,13 @@ window.CONTENT = {
       "In senior high I wanted to work in a lab. Leading the computational side of a research project changed that. Running molecular docking showed me I could model chemistry and biology with code, and that's the work I want to keep doing.",
       "Outside class I play guitar and bass. I play in a band at church, and on my own I play rock, post-hardcore, emo, and OPM.",
     ],
+    // Three things worth opening first. `route` opens the popup on the desk,
+    // `project` is the matching card in the quick read.
+    proof: [
+      { big: "1st place", text: "division science fair, for a lupus drug-candidate study I did the docking and statistics on", route: "research", project: "quercetin" },
+      { big: "₱2,500 profit", text: "from ₱500 of materials, with a browser photobooth used at school events for two years", route: "project/photosynthesis", project: "photosynthesis" },
+      { big: "63 tests", text: "behind the grade engine in my open-source student tracker", route: "project/tracker", project: "tracker" },
+    ],
     // Each strength points to something on this site that backs it up.
     strengths: [
       {
@@ -51,8 +58,7 @@ window.CONTENT = {
   contact: {
     email: "sean.michael.caguiwa@student.ateneo.edu",
     linkedin: "https://www.linkedin.com/in/sean-caguiwa",
-    // TODO: confirm this is your GitHub username
-    github: "https://github.com/seanyooo",
+    github: "https://github.com/SeanYooo",
     cv: "assets/Caguiwa_CV.pdf",
     cvPreview: "assets/img/cv-preview.webp", // image of page 1, shown before download
   },
@@ -264,6 +270,51 @@ window.CONTENT = {
       ],
     },
     {
+      id: "site",
+      kind: "software",
+      title: "This room",
+      subtitle: "A 3D portfolio with no framework and no build step",
+      when: "2026",
+      summary:
+        "The desk you came in through. Every object is modeled in code, and the site adjusts its rendering to the device it runs on.",
+      role: "I set the direction, picked what to keep or throw out, and reviewed the result. AI coding tools (Claude Code) wrote most of the code.",
+      tools: ["JavaScript", "Three.js", "WebGL", "HTML", "CSS"],
+      links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/portfolio" }],
+      overview:
+        "The desk you came in through. Every object is modeled in code instead of downloaded, and each one opens a part of my work.",
+      motivation:
+        "I wanted a portfolio that feels like my desk. The first version was a flat illustration. I dropped it because it felt weak and had it rebuilt in 3D.",
+      contributions: [
+        "Set the concept: which objects belong on the desk and what each one opens.",
+        "Rejected the first 2D version and moved the project to Three.js.",
+        "Had every research claim checked against my manuscript and signed forms, and toned down the ones that said too much.",
+      ],
+      architecture: [
+        "One file (content.js) holds the write-ups. The quick read and the 3D popups are both built from it, so they can't disagree.",
+        "A raycaster finds the object under the pointer. A list of real buttons mirrors the objects for keyboard and screen reader users.",
+        "The site picks one of three quality levels from the graphics chip, then lowers the resolution if frames run slow.",
+        "Parts that never move are merged into one mesh when the page loads, and shadows are redrawn only when something moves.",
+      ],
+      decisions: [
+        { title: "A quick read for people in a hurry", text: "A 3D room is a bad way to screen forty applicants. The quick read has the same content on one page and doesn't download the 3D code." },
+        { title: "Demos you can touch", text: "Each project has something to try, because a route that changes when you block it explains Dijkstra faster than a paragraph." },
+      ],
+      outcomes: [
+        "Draw calls per frame went from 1,658 to 392 on the lowest quality level after merging parts",
+        "Works without the 3D room, by keyboard, and with reduced motion",
+      ],
+      stack: [
+        { name: "Three.js", use: "Rendering, lights, shadows, and effects" },
+        { name: "Canvas 2D", use: "Every texture: wood, paper, fabric, the view outside" },
+        { name: "Web Audio API", use: "Guitar chords and key clicks, no audio files" },
+      ],
+      facts: [
+        { label: "Role", value: "Solo (AI-directed)" },
+        { label: "Platform", value: "Web browser" },
+        { label: "Status", value: "Live" },
+      ],
+    },
+    {
       id: "quercetin",
       kind: "research",
       title: "Shallot-derived quercetin as a research candidate for lupus",
@@ -297,7 +348,7 @@ window.CONTENT = {
       overview:
         "SLE has no cure, and the drugs that manage it are expensive and have long-term side effects. Shallots (Allium ascalonicum) are grown here in volume and their skins are thrown away, even though that is where the flavonoids concentrate. We asked whether quercetin from that discarded tissue is worth studying further.",
       motivation:
-        "We wanted to pair two kinds of evidence that check each other: computer predictions of how quercetin behaves as a drug, and lab measurements of what the shallot extracts actually do.",
+        "We wanted to pair two kinds of evidence: computer predictions of how quercetin behaves as a drug, and lab measurements of what the shallot extracts actually do.",
       contributions: [
         "Ran the molecular docking: prepared ligands from PubChem, converted them to PDBQT in PyMOL, and docked them in AutoDock Vina against seven SLE-related proteins.",
         "Ran the ADME, drug-likeness, toxicity, and activity predictions (SwissADME, Osiris, PASS) and organized the outputs.",
@@ -316,7 +367,7 @@ window.CONTENT = {
       decisions: [
         {
           title: "Predictions and lab tests, side by side",
-          text: "Docking and ADME predictions can't show that an extract does anything, and one assay can't explain why. Running both let each result check the other. Both pointed to the same tissue: fresh shallot skin.",
+          text: "Docking and ADME predictions can't show that an extract does anything, and one assay can't explain why. The docking looked at the compound, and the lab work looked at which part of the plant to get it from. The HPLC data and the assay both pointed to fresh shallot skin.",
         },
         {
           title: "Compare against a real drug",
@@ -370,7 +421,7 @@ window.CONTENT = {
         { name: "Jamovi", use: "ANOVA with Tukey post-hoc tests, and a t-test" },
       ],
       learned:
-        "Docking is chemistry, physics, and biology at once. Seeing a prediction made on a laptop agree with a number from a spectrophotometer is what moved me from wanting a wet lab to wanting to build the models.",
+        "Docking is chemistry, physics, and biology at once. Working on predictions from a laptop next to readings from a spectrophotometer is what moved me from wanting a wet lab to wanting to build the models.",
       people:
         "Mentored by Dr. Hosea DL. Matel, PhD, Head and Director of the Makapuno Research and Development, Innovation and Resource Center, Cavite State University. Research adviser: Ceejay P. Isaac.",
       facts: [
@@ -526,7 +577,7 @@ window.CONTENT = {
   ],
 
   awards: [
-    "DOST-SEI S&T Undergraduate Scholar",
+    "DOST-SEI S&T Undergraduate Scholar (national science scholarship, Department of Science and Technology)",
     "Jose P. Rizal Academic Scholar",
     "Valedictorian, STEM, Emiliano Tria Tirona Memorial National Integrated High School (Rank 1 of 981)",
     "SDO Cavite Province Excellence Awardee",
