@@ -3,7 +3,7 @@
  * -----------
  * Every texture in the scene is drawn at runtime with the Canvas 2D API,
  * then handed to Three.js as a CanvasTexture. No image files to download,
- * everything is original, and text (book titles, today's date) stays sharp
+ * everything is original, and text (book titles, project names) stays sharp
  * and easy to change.
  */
 import { drawShot, pose, seeded } from "../demos/flowers.js";
@@ -37,51 +37,27 @@ const HAND = "Caveat, 'Comic Sans MS', cursive";
 
 /* ---------------- surfaces ---------------- */
 
-export function woodTexture(base = "#B9773F", dark = "#8E5328", seed = 7) {
-  return canvasTexture(1024, 512, (g, w, h) => {
-    const r = rng(seed);
-    g.fillStyle = base; g.fillRect(0, 0, w, h);
-    // long wavy grain lines
-    for (let i = 0; i < 140; i++) {
-      const y = r() * h, amp = 2 + r() * 6, freq = 0.004 + r() * 0.01;
-      g.strokeStyle = `rgba(${r() < 0.5 ? "90,48,20" : "220,160,100"},${0.05 + r() * 0.12})`;
-      g.lineWidth = 0.6 + r() * 2.2;
-      g.beginPath();
-      for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * freq + i) * amp);
-      g.stroke();
-    }
-    // a few knots
-    for (let i = 0; i < 3; i++) {
-      const x = r() * w, y = r() * h;
-      const grd = g.createRadialGradient(x, y, 1, x, y, 18 + r() * 14);
-      grd.addColorStop(0, dark); grd.addColorStop(1, "rgba(0,0,0,0)");
-      g.fillStyle = grd; g.beginPath(); g.ellipse(x, y, 34, 12, 0, 0, Math.PI * 2); g.fill();
-    }
-  });
-}
-
-// Older single-texture helpers, kept for callers that only want the color.
-export function plankTexture() { return floorSet().map; }
-export function wallTexture() { return plasterSet([4, 2]).map; }
-export function matTexture() { return matSet().map; }
-
 /* ---------------- screens ---------------- */
 
-/** The photobooth mid-session, with its two test guests. */
+/** The laptop's desktop: the project list in big type, because this screen is
+ *  only about 200 px wide in the room, with the photobooth's two test guests
+ *  as the wallpaper. Each dot has the color of that project's notebook. */
+export const PROJECT_COLORS = { photosynthesis: "#5E7A3E", quakescape: "#B5452E", tracker: "#5E4A63", site: "#C98A2B" };
 export function laptopScreen() {
+  const names = window.CONTENT.projects.filter((p) => p.kind !== "research");
   return canvasTexture(1024, 650, (g, w, h) => {
-    g.fillStyle = "#F4F8F1"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#E4EBDD"; g.fillRect(0, 0, w, 40);
-    ["#E8685A", "#F6B655", "#9BB872"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(26 + i * 24, 20, 7, 0, 7); g.fill(); });
-    g.save(); roundRect(g, 36, 78, 640, 490, 18); g.clip(); drawShot(g, pose(seeded(5), 0), 36, 78, 640, 490); g.restore();
-    g.strokeStyle = "#fff"; g.lineWidth = 9; roundRect(g, 36, 78, 640, 490, 18); g.stroke();
-    g.textAlign = "center"; g.fillStyle = "#0B5A2B";
-    g.font = `800 26px ${SANS}`; g.fillText("SNAP 2 / 6", 848, 150);
-    g.lineWidth = 16; g.strokeStyle = "#DDE7DA"; g.beginPath(); g.arc(848, 300, 92, 0, 7); g.stroke();
-    g.strokeStyle = "#2FA45A"; g.beginPath(); g.arc(848, 300, 92, -Math.PI / 2, Math.PI * 0.6); g.stroke();
-    g.font = `800 104px ${SANS}`; g.fillText("2", 848, 337);
-    g.fillStyle = "#0B5A2B"; roundRect(g, 724, 470, 248, 66, 33); g.fill();
-    g.fillStyle = "#fff"; g.font = `700 24px ${SANS}`; g.fillText("PHOTOSYNTHESIS", 848, 512);
+    // Wallpaper: the guests stand right of the list, close together, on a
+    // table that runs the full width of the screen.
+    const guests = { ...pose(seeded(5), 0), bg: "#FFD98F", sun: 0.5, gap: 46 };
+    g.fillStyle = guests.bg; g.fillRect(0, 0, w, h);
+    drawShot(g, guests, 562, 200, 600, 450);
+    g.fillStyle = "#FFEFD2"; g.fillRect(0, 0, 700, h);
+    g.fillStyle = "#C2352B"; g.font = `700 104px ${SERIF}`; g.fillText("Projects", 56, 138);
+    names.forEach((p, i) => {
+      const y = 250 + i * 108;
+      g.fillStyle = PROJECT_COLORS[p.id] || "#6B5446"; g.beginPath(); g.arc(76, y - 24, 20, 0, 7); g.fill();
+      g.fillStyle = "#2E2018"; fitText(g, p.title, 118, y, 560, 700, SANS, 70);
+    });
   });
 }
 
@@ -194,7 +170,6 @@ export function cvPaper(name) {
       for (let i = 0; i < 3; i++) { g.fillStyle = "#D2C4B2"; g.fillRect(64, y, (w - 140) * (0.6 + ((i * 37 + y) % 40) / 100), 8); y += 20; }
       y += 22;
     }
-    g.fillStyle = "#C2352B"; g.font = `700 22px ${SANS}`; g.textAlign = "center"; g.fillText("Click to download", w / 2, h - 40);
   });
 }
 
@@ -205,19 +180,6 @@ export function photoStrip() {
     g.fillStyle = "#2E2018"; g.textAlign = "center"; g.font = `700 38px ${SERIF}`; g.fillText("PHOTOSYNTHESIS", w / 2, 84);
     const r = seeded(41);
     for (let i = 0; i < 4; i++) drawShot(g, pose(r, i), 31, 127.5 + i * 260.5, 337.5, 251.75);
-  });
-}
-
-export function setlist() {
-  return canvasTexture(420, 560, (g, w, h) => {
-    g.fillStyle = "#FFFBEF"; g.fillRect(0, 0, w, h); paperGrain(g, w, h, 4);
-    g.strokeStyle = "rgba(120,160,210,.45)"; g.lineWidth = 2;
-    for (let y = 120; y < h; y += 46) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-    g.strokeStyle = "rgba(220,90,90,.5)"; g.beginPath(); g.moveTo(56, 0); g.lineTo(56, h); g.stroke();
-    g.fillStyle = "#2E2018"; g.font = `600 52px ${HAND}`; g.fillText("Setlist", 80, 90);
-    g.font = `600 34px ${HAND}`; g.fillStyle = "#2B3A5C";
-    ["1. church band", "2. rock", "3. post-hardcore", "4. emo", "5. OPM"].forEach((t, i) => g.fillText(t, 80, 158 + i * 46));
-    g.fillStyle = "#C2352B"; g.fillText("new strings!", 170, 440);
   });
 }
 
@@ -235,25 +197,16 @@ export function certificate() {
   });
 }
 
-export function calendarPage() {
-  const now = new Date();
-  return canvasTexture(400, 420, (g, w, h) => {
-    g.fillStyle = "#FFFDF7"; g.fillRect(0, 0, w, h); paperGrain(g, w, h, 6);
-    g.fillStyle = "#C2352B"; g.fillRect(0, 0, w, 110);
-    g.fillStyle = "#FFF4E2"; g.textAlign = "center"; g.font = `700 54px ${SANS}`;
-    g.fillText(now.toLocaleString("en", { month: "short" }).toUpperCase(), w / 2, 78);
-    g.fillStyle = "#2E2018"; g.font = `800 200px ${SERIF}`; g.fillText(String(now.getDate()), w / 2, 330);
-    g.fillStyle = "#6B5446"; g.font = `600 30px ${SANS}`; g.fillText(now.toLocaleString("en", { weekday: "long" }), w / 2, 390);
-  });
-}
-
+/** Book spine. Anything in brackets is left off, so the title can be bigger.
+ *  An empty title gives a plain book with only the two bands. */
 export function bookSpine(title, color) {
   return canvasTexture(128, 640, (g, w, h) => {
     g.fillStyle = color; g.fillRect(0, 0, w, h);
     g.fillStyle = "rgba(255,244,226,.85)"; g.fillRect(0, 40, w, 6); g.fillRect(0, h - 46, w, 6);
-    g.save(); g.translate(w / 2 + 12, h / 2); g.rotate(-Math.PI / 2);
-    g.fillStyle = "#FFF4E2"; g.textAlign = "center";
-    fitText(g, title, 0, 0, h - 120, 700, SERIF, 40);
+    if (!title) return;
+    g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2);
+    g.fillStyle = "#FFF4E2"; g.textAlign = "center"; g.textBaseline = "middle";
+    fitText(g, title.replace(/ *\(.*\)/, ""), 0, 0, h - 116, 700, SERIF, 64);
     g.restore();
   });
 }
@@ -375,24 +328,6 @@ function fbm(size, cells, octaves, seed, gain = 0.5) {
   }
   for (let i = 0; i < out.length; i++) out[i] /= total;
   return out;
-}
-
-/** Tileable Worley ("cell") noise: distance to the nearest and 2nd nearest random point, in cell units. */
-function worley(size, cells, seed) {
-  const r = rng(seed), px = new Float32Array(cells * cells), py = new Float32Array(cells * cells), cr = new Float32Array(cells * cells);
-  for (let i = 0; i < px.length; i++) { px[i] = r(); py[i] = r(); cr[i] = r(); }
-  const f1 = new Float32Array(size * size), f2 = new Float32Array(size * size), id = new Float32Array(size * size), k = cells / size;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const fx = x * k, fy = y * k, cx = Math.floor(fx), cy = Math.floor(fy);
-    let d1 = 9, d2 = 9, best = 0;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-      const gx = cx + i, gy = cy + j, wi = ((gy + cells) % cells) * cells + ((gx + cells) % cells);
-      const dx = gx + px[wi] - fx, dy = gy + py[wi] - fy, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < d1) { d2 = d1; d1 = d; best = cr[wi]; } else if (d < d2) d2 = d;
-    }
-    const o = y * size + x; f1[o] = d1; f2[o] = d2; id[o] = best;
-  }
-  return { f1, f2, id };
 }
 
 // Per-pixel canvas helpers. fn(x, y, out) writes out[0..2] (rgb) or returns a gray value.
@@ -609,33 +544,6 @@ export function blobShadow() {
     gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(0.6, "rgba(0,0,0,.2)"); gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
-}
-
-/** Soft vertical gradient used for the visible beam of sunlight. */
-export function beamTexture() {
-  return canvasTexture(64, 256, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, "rgba(255,226,170,0.9)"); gr.addColorStop(1, "rgba(255,226,170,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    const sx = g.createLinearGradient(0, 0, w, 0);
-    sx.addColorStop(0, "rgba(0,0,0,1)"); sx.addColorStop(0.2, "rgba(0,0,0,0)"); sx.addColorStop(0.8, "rgba(0,0,0,0)"); sx.addColorStop(1, "rgba(0,0,0,1)");
-    g.globalCompositeOperation = "destination-out"; g.fillStyle = sx; g.fillRect(0, 0, w, h);
-  });
-}
-
-export function stickyNote(text, color = "#FFE07A") {
-  return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = color; g.fillRect(0, 0, w, h); paperGrain(g, w, h, 7, 0.8);
-    g.fillStyle = "rgba(0,0,0,.06)"; g.fillRect(0, 0, w, 30);
-    g.fillStyle = "#2E2018"; g.font = `600 44px ${HAND}`; g.textAlign = "center";
-    text.split("\n").forEach((line, i, a) => g.fillText(line, w / 2, h / 2 + 10 + (i - (a.length - 1) / 2) * 50));
-  });
-}
-
-function shade(hex, amt) {
-  const n = parseInt(hex.slice(1), 16);
-  const f = (v) => Math.max(0, Math.min(255, Math.round(v + 255 * amt)));
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 }
 
 /* ---------------- electric guitar finish ----------------
@@ -895,10 +803,10 @@ export function fabricSet({ color, kind = "linen", repeat = [4, 4] } = {}) {
 
 /** Navy felt desk mat (1:1 color map) with a stitched edge, wrist wear and a ghost mug ring. */
 export function matSet() {
-  const W = 1024, H = 512, r = rng(5), navy = "#2C3B5E";
+  const W = 530, H = 512, r = rng(5), navy = "#5A668C";   // faded, so the darker laptop stands out on it
   const { col, hei } = feltTile(navy, 5);
   const wear = [[W * 0.5, H * 0.84, W * 0.3, H * 0.15], [W * 0.36, H * 0.8, W * 0.1, H * 0.09], [W * 0.64, H * 0.8, W * 0.1, H * 0.09]];
-  const ring = [W * 0.82, H * 0.25, 40];
+  const ring = [W * 0.86, H * 0.16, 40];
   const ellipse = (g, [x, y, rx, ry], c0, c1) => { g.save(); g.translate(x, y); g.scale(1, ry / rx); const gr = g.createRadialGradient(0, 0, 1, 0, 0, rx); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore(); };
   // stitch positions along a rectangle inset 18 px from the edge
   const stitches = [], inset = 18, len = 11, gap = 6;
@@ -937,7 +845,7 @@ export function matSet() {
     g.strokeStyle = "rgb(190,190,190)"; g.lineWidth = 3.5; g.lineCap = "round";
     for (const [x0, y0, x1, y1] of stitches) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
   });
-  const normalMap = heightToNormal(hei, 2.4, [4, 2]);
+  const normalMap = heightToNormal(hei, 2.4, [2, 2]);
   return { map: toTex(color, true), normalMap, roughnessMap: toTex(rough, false) };
 }
 
@@ -1060,17 +968,6 @@ export function corkSet({ repeat = [1, 1] } = {}) {
   gc.globalCompositeOperation = "soft-light"; gc.globalAlpha = 0.5; gc.drawImage(noiseCanvas(256, 5, 3, 809), 0, 0, S, S); gc.globalCompositeOperation = "source-over"; gc.globalAlpha = 1;
   const rough = canvas(256, 256, (g) => { g.fillStyle = "rgb(240,240,240)"; g.fillRect(0, 0, 256, 256); g.globalAlpha = 0.15; g.drawImage(hei, 0, 0, 256, 256); });
   return setRepeat({ map: toTex(col, true), normalMap: heightToNormal(hei, 2.6), roughnessMap: toTex(rough, false) }, repeat);
-}
-
-/** Fine pebbled leather / vinyl (Worley cells = pebbles, cell borders = creases). */
-export function leatherSet({ color = "#3A2A22", repeat = [4, 4] } = {}) {
-  const S = 256, { f1, f2, id } = worley(S, 32, 909), fine = fbm(S, 64, 2, 910, 0.6), low = fbm(S, 4, 3, 911);
-  const H = new Float32Array(S * S);
-  for (let i = 0; i < H.length; i++) { const e = Math.min(1, (f2[i] - f1[i]) / 0.16); H[i] = Math.pow(e * e * (3 - 2 * e), 0.7) * (0.85 + 0.15 * id[i]) * (0.92 + 0.08 * fine[i]); }
-  const [cr, cg, cb] = hexRgb(color);
-  const map = rgbPix(S, S, (x, y, o) => { const k = y * S + x, t = (0.86 + 0.18 * H[k]) * (1 + (id[k] - 0.5) * 0.05) * (1 + (low[k] - 0.5) * 0.08); o[0] = cr * t; o[1] = cg * t; o[2] = cb * t; });
-  const rough = grayPix(S, S, (x, y) => { const k = y * S + x; return 130 + (1 - H[k]) * 45 + (low[k] - 0.5) * 30; });
-  return setRepeat({ map: toTex(map, true), normalMap: heightToNormal(grayPix(S, S, (x, y) => 255 * H[y * S + x]), 2), roughnessMap: toTex(rough, false) }, repeat);
 }
 
 /** Stacked page edges seen from the side (u along the edge, v across the thickness). */
@@ -1260,13 +1157,12 @@ export function skyView() {
  * plasterSet(repeat = [4,2])         -> { map, normalMap, roughnessMap }   warm painted wall
  * fabricSet({ color, kind = "linen" | "felt" | "canvas" | "bookcloth", repeat = [4,4] })
  *     -> { map, normalMap, roughnessMap }   256px tile, tints `color`
- * matSet()                           -> { map, normalMap, roughnessMap }   navy desk mat; map 1:1, normal tiles [4,2]
+ * matSet()                           -> { map, normalMap, roughnessMap }   navy desk mat; map 1:1, normal tiles [2,2]
  * metalSet({ kind = "brushed" | "cast" | "aged", color, repeat = [1,1] })
  *     -> { map, normalMap, roughnessMap }   brushing runs along u
  * ceramicSet({ color, speckle = true, kind = "glaze" | "terracotta" })
  *     -> { map, normalMap, roughnessMap }   lathe UVs (u around, v up), wraps in u only
  * corkSet({ repeat = [1,1] })        -> { map, normalMap, roughnessMap }
- * leatherSet({ color, repeat = [4,4] }) -> { map, normalMap, roughnessMap }
  * pageEdges(w = 256, h = 64)         -> texture (sRGB)  u along the edge, v across the stack
  * skyView()                          -> texture (sRGB, 1024x1024) golden-hour view for the window
  * noiseNormal(kind, repeat, strength) kinds: paper, felt, brushed, plaster, ceramic, wood-end, plastic

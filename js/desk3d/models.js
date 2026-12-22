@@ -7,11 +7,11 @@
  *
  * Building blocks:
  *  - Box / RoundedBoxGeometry for flat things (laptop, notebooks, paper)
- *  - LatheGeometry: spin a 2D outline around an axis (mug, glass, shallot)
- *  - ExtrudeGeometry: push a 2D shape into 3D (guitar body, picks, leaves)
+ *  - LatheGeometry: spin a 2D outline around an axis (mug, pots, shallot)
+ *  - ExtrudeGeometry: push a 2D shape into 3D (guitar body, phone, desk top)
  *
  * Materials are physically based: MeshPhysicalMaterial adds clearcoat
- * (varnish, glaze), sheen (fabric), and transmission (glass) on top of the
+ * (varnish, glaze) and sheen (fabric) on top of the
  * usual color / roughness / metalness. Detail comes from normal maps drawn
  * in textures.js, so surfaces catch light unevenly like real ones.
  *
@@ -133,11 +133,13 @@ const lathe = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new
 // Shared material sets from textures.js, created once on first use.
 const SETS = {};
 const set = (key, make) => SETS[key] || (SETS[key] = make());
+const corkMaps = () => set("cork", () => T.corkSet({ repeat: [2, 1.4] }));   // corkboard and coaster
 
 /* ============================== ROOM ============================== */
 
 export const WINDOW = { x0: -8.5, x1: -2.5, y0: 2.6, y1: 9.6, z: -4.3 };
 export const FLOOR_Y = -7.5;
+export const MAT_H = 0.06;   // thickness of the desk mat: things on it start this high
 
 export function room() {
   const g = new THREE.Group();
@@ -189,12 +191,6 @@ export function room() {
   skyMesh.position.set(cx, cy, W.z - 3.5);
   g.add(skyMesh);
 
-  const floorTex = T.floorSet();
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), phys({ ...floorTex, roughness: 1, normalScale: new THREE.Vector2(0.7, 0.7), clearcoat: 0.25, clearcoatRoughness: 0.4 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -7.5, 8); floor.receiveShadow = true;
-  g.add(floor);
-  g.add(rug());
-
   // Wall shelf: a thick rounded board on two cast-iron L brackets.
   const shelfWood = T.woodSet({ base: "#A9693A", seed: 21, w: 512, h: 128, rings: 40, wear: 0.2 });
   const shelf = new THREE.Mesh(plateGeo(7.6, 1.7, 0.32, 0.08, 0.05), phys({ ...shelfWood, roughness: 0.55, clearcoat: 0.25, normalScale: new THREE.Vector2(0.4, 0.4) }));
@@ -211,6 +207,16 @@ export function room() {
   // Trailing pothos on the shelf: vines spill over the front edge.
   const pl = pothos(); pl.position.set(6.25, 4.66, W.z + 0.95); g.add(pl);
   g.add(poppyPrint());
+  return g;
+}
+
+/** Floorboards and the rug. */
+export function floor() {
+  const g = new THREE.Group();
+  const floorTex = T.floorSet();
+  const boards = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), phys({ ...floorTex, roughness: 1, normalScale: new THREE.Vector2(0.7, 0.7), clearcoat: 0.25, clearcoatRoughness: 0.4 }));
+  boards.rotation.x = -Math.PI / 2; boards.position.set(0, -7.5, 8); boards.receiveShadow = true;
+  g.add(boards, rug());
   return g;
 }
 
@@ -279,7 +285,7 @@ export function curtain() {
   const base = geo.attributes.position.array.slice();
   // Linen: a visible plain weave with uneven (slub) threads, lit with sheen.
   const linen = T.fabricSet({ kind: "linen", color: "#EAD9BD", repeat: [3, 10] });
-  const mat = phys({ ...linen, roughness: 1, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new THREE.Color("#FFF3DE"), side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.6, 0.6), transmission: 0 });
+  const mat = phys({ ...linen, roughness: 1, sheen: 0.7, sheenRoughness: 0.5, sheenColor: new THREE.Color("#FFF3DE"), side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.6, 0.6) });
   const m = new THREE.Mesh(geo, mat);
   m.position.set(W.x1 + 1.25, (W.y0 + W.y1) / 2 + 0.2, W.z + 0.45);
   m.castShadow = true; m.receiveShadow = true;
@@ -308,26 +314,19 @@ export function curtain() {
   return g;
 }
 
-/** A soft visible beam of light from the window, with dust drifting in it. */
-export function sunbeam() {
+/** Dust drifting in the light from the window: a few faint points. */
+export function dust() {
   const g = new THREE.Group();
-  const W = WINDOW;
-  const beamMat = new THREE.MeshBasicMaterial({ map: T.beamTexture(), transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  for (let i = 0; i < 3; i++) {
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(4.6 - i * 1.1, 12), beamMat);
-    beam.position.set((W.x0 + W.x1) / 2 + 3.2 + i * 0.4, 3.6, -1.0 + i * 0.5);
-    beam.rotation.set(deg(-40), deg(30 + i * 6), 0);
-    g.add(beam);
-  }
-  // Dust motes: points drifting slowly. Additive blending makes them glow.
-  const count = 220, pos = new Float32Array(count * 3), seed = new Float32Array(count);
+  // Additive blending makes them glow. They stay left of the laptop, where
+  // they would look like dead pixels on its screen.
+  const count = 60, pos = new Float32Array(count * 3), seed = new Float32Array(count);
   for (let i = 0; i < count; i++) {
-    pos[i * 3] = -6.5 + Math.random() * 9; pos[i * 3 + 1] = 0.6 + Math.random() * 8; pos[i * 3 + 2] = -3.5 + Math.random() * 5;
+    pos[i * 3] = -7 + Math.random() * 5; pos[i * 3 + 1] = 0.6 + Math.random() * 8; pos[i * 3 + 2] = -3.5 + Math.random() * 5;
     seed[i] = Math.random() * 100;
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const dot = T.canvasTexture(32, 32, (c, w, h) => { const gr = c.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,240,210,1)"); gr.addColorStop(1, "rgba(255,240,210,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: dot, size: 0.07, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: dot, size: 0.07, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
   g.add(pts);
   const base = pos.slice();
   g.userData.update = (t) => {
@@ -349,7 +348,7 @@ export function desk() {
   // Top: three glued boards with cathedral grain and softly worn spots,
   // a thick rounded-over edge and rounded corners in plan view.
   const top = T.woodSet({ base: "#B9733C", seed: 7, boards: 3, figure: "cathedral", wear: 0.35 });
-  const wood = phys({ ...top, roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.25, normalScale: new THREE.Vector2(0.45, 0.45) });
+  const wood = phys({ ...top, roughness: 0.75, clearcoat: 0.2, clearcoatRoughness: 0.4, normalScale: new THREE.Vector2(0.35, 0.35) });
   const side = T.woodSet({ base: "#99592B", seed: 9, w: 512, h: 256, rings: 60, wear: 0.15 });
   const darker = phys({ ...side, roughness: 0.6, clearcoat: 0.2, normalScale: new THREE.Vector2(0.4, 0.4) });
   const deskTop = new THREE.Mesh(plateGeo(17, 8.2, 0.55, 0.32, 0.12, 4), wood);
@@ -374,12 +373,13 @@ export function desk() {
     const leg = new THREE.Mesh(legGeo, darker); leg.position.set(x, -7.5, z); g.add(shadows(leg));
     const f = new THREE.Mesh(ferrule, brass); f.position.set(x, -7.5, z); g.add(shadows(f));
   }
-  // Felt desk mat in navy (an Ateneo nod), with a stitched edge.
+  // Felt desk mat in navy (an Ateneo nod), with a stitched edge. It marks the
+  // "start here" group: laptop, CV, phone and name card.
   const felt = T.matSet();
-  const mat = new THREE.Mesh(plateGeo(11.5, 5.6, 0.06, 0.18, 0.025, 2), phys({
-    ...felt, roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color("#4A5C86"), normalScale: new THREE.Vector2(0.45, 0.45),
+  const mat = new THREE.Mesh(plateGeo(6.1, 5.9, MAT_H, 0.18, 0.025, 2), phys({
+    ...felt, roughness: 1, sheen: 1, sheenRoughness: 0.8, sheenColor: new THREE.Color("#6A7290"), normalScale: new THREE.Vector2(0.22, 0.22),
   }));
-  mat.position.set(-0.4, 0, 0.4); mat.receiveShadow = true; g.add(mat);
+  mat.position.set(0.5, 0, 0.25); mat.receiveShadow = true; g.add(mat);
   return g;
 }
 
@@ -391,7 +391,7 @@ const alu = () => phys({ color: "#C3C7CE", metalness: 0.95, roughness: 0.32, nor
  *  metal (it reflects the room), just with a dark, slightly blue base color. */
 // Tuned by eye under this scene's warm light: a darker or more metallic
 // version reads as plain black, because the warm sun cancels the blue.
-const midnight = () => phys({ color: "#3C485C", metalness: 0.55, roughness: 0.36, clearcoat: 0.15, clearcoatRoughness: 0.4, normalMap: maps().brushed, normalScale: new THREE.Vector2(0.05, 0.05) });
+const midnight = () => phys({ color: "#51668C", metalness: 0.4, roughness: 0.36, clearcoat: 0.15, clearcoatRoughness: 0.4, normalMap: maps().brushed, normalScale: new THREE.Vector2(0.05, 0.05) });
 
 export function laptop() {
   const g = new THREE.Group();
@@ -399,7 +399,7 @@ export function laptop() {
   const base = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.14, 2.35, 4, 0.06), body);
   base.position.y = 0.07; g.add(shadows(base));
   const keys = T.canvasTexture(1024, 400, (c, w, h) => {
-    c.fillStyle = "#222A36"; c.fillRect(0, 0, w, h);          // keyboard well, same midnight tone
+    c.fillStyle = "#303A49"; c.fillRect(0, 0, w, h);          // keyboard well, same midnight tone
     const kw = 66, gap = 6;
     for (let r = 0; r < 6; r++) for (let k = 0; k < 14; k++) {
       const x = 12 + k * (kw + gap), y = 12 + r * 64;
@@ -412,9 +412,10 @@ export function laptop() {
   // the keyboard reflects it toward the camera, and full-strength glare
   // made the black keys look orange.
   const kb = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 1.12), phys({ map: keys, roughness: 0.75, specularIntensity: 0.2 }));
-  kb.rotation.x = -Math.PI / 2; kb.position.set(0, 0.142, -0.32); g.add(kb);
-  const pad = new THREE.Mesh(new RoundedBoxGeometry(1.35, 0.01, 0.8, 2, 0.004), phys({ color: "#334052", metalness: 0.5, roughness: 0.22, clearcoat: 0.6 }));
-  pad.position.set(0, 0.142, 0.6); g.add(pad);
+  kb.rotation.x = -Math.PI / 2; kb.position.set(0, 0.142, -0.32); kb.receiveShadow = true; g.add(kb);   // the lid shades it
+  const padMat = midnight(); padMat.color.set("#435472");
+  const pad = new THREE.Mesh(new RoundedBoxGeometry(1.35, 0.01, 0.8, 2, 0.004), padMat);
+  pad.position.set(0, 0.142, 0.6); pad.receiveShadow = true; g.add(pad);
 
   // The lid pivots on its back edge: put it in a group whose origin is the
   // hinge, then rotate the group (same idea as a door on its hinges).
@@ -424,15 +425,10 @@ export function laptop() {
   const bezel = new THREE.Mesh(new RoundedBoxGeometry(3.3, 2.16, 0.01, 2, 0.004), std({ color: "#0D0D10", roughness: 0.4 }));
   bezel.position.set(0, 1.12, 0.036); hinge.add(bezel);
   const tex = T.laptopScreen();
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 1.98), phys({ color: "#141414", map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.95, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 }));
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 1.98), phys({ color: "#141414", map: tex, emissive: "#FFF1DC", emissiveMap: tex, emissiveIntensity: 1.15, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 }));
   screen.position.set(0, 1.14, 0.043); hinge.add(screen);
   hinge.rotation.x = deg(-14);
 
-  // Charging cable curving off the back edge of the desk and hanging down
-  // between the desk and the wall (laptop sits at z = -1.3, wall at -4.3).
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-1.7, 0.07, -0.6), new THREE.Vector3(-2.3, 0.03, -0.9), new THREE.Vector3(-2.45, -0.025, -2.2), new THREE.Vector3(-2.1, -0.025, -2.65), new THREE.Vector3(-2.12, -0.03, -2.9), new THREE.Vector3(-2.15, -0.5, -2.96), new THREE.Vector3(-2.15, -1.2, -2.96)]);   // off the mat the desk is 0.06 lower
-  const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.035, 8), std({ color: "#F3F1EC", roughness: 0.5 }));
-  g.add(shadows(cable));
   g.add(blob(4.2, 3.2));
   return g;
 }
@@ -512,6 +508,7 @@ export function photoStrip() {
   const g = new THREE.Group();
   const tex = T.photoStrip();
   g.add(paperSheet(0.75, 2.25, phys({ map: tex, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), std({ color: "#FFFDF7" }), { curl: 0.04, corner: 0.02, seed: 5 }));
+  g.userData.stripCanvas = tex.image;   // the popup shows this same picture
   // A strip made in the booth demo replaces the printed one.
   g.userData.setStrip = (canvas) => { const c = tex.image; c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height); tex.needsUpdate = true; };
   return g;
@@ -614,15 +611,17 @@ export function shallotResearch() {
   const shell = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), skin);
   shell.scale.set(1, 1, 1.35); shell.rotation.x = Math.PI; shell.position.y = 0.36; half.add(shadows(shell));
   const rings = T.canvasTexture(256, 256, (c, w, h) => {
-    c.fillStyle = "#F3E3EC"; c.fillRect(0, 0, w, h);
-    for (let r = 120, i = 0; r > 6; r -= 14, i++) { c.strokeStyle = i % 2 ? "#E7C6D8" : "#B77D9B"; c.lineWidth = 5; c.beginPath(); c.ellipse(w / 2, h / 2, r, r * 0.74, 0, 0, 7); c.stroke(); }
+    c.fillStyle = "#EBCBDD"; c.fillRect(0, 0, w, h);
+    for (let r = 120, i = 0; r > 6; r -= 14, i++) { c.strokeStyle = i % 2 ? "#D9A9C4" : "#8E4A72"; c.lineWidth = 5; c.beginPath(); c.ellipse(w / 2, h / 2, r, r * 0.74, 0, 0, 7); c.stroke(); }
   });
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.36, 40), phys({ map: rings, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.2 }));
   face.scale.set(1, 1.35, 1); face.rotation.x = -Math.PI / 2; face.position.y = 0.361; half.add(face);
   half.position.set(0.9, 0, 0.6); half.rotation.y = deg(30); g.add(half);
 
-  // Petri dish: real glass via transmission (it refracts what's behind it).
-  const glass = phys({ color: "#ffffff", transmission: 1, roughness: 0.04, ior: 1.5, thickness: 0.05, side: THREE.DoubleSide });
+  // Petri dish: thin glass mostly shows what's behind it plus reflections, so
+  // it is nearly transparent. (Real refraction would make three.js draw the
+  // whole scene a second time, for one small dish.)
+  const glass = phys({ color: "#DCE8E4", transparent: true, opacity: 0.16, roughness: 0.04, depthWrite: false, side: THREE.DoubleSide });
   const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.12, 48, 1, true), glass);
   dish.position.set(-0.6, 0.06, 1.05); dish.userData.isGlass = true; g.add(dish);
   const floorDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.015, 48), glass); floorDisc.position.set(-0.6, 0.008, 1.05); floorDisc.userData.isGlass = true; g.add(floorDisc);
@@ -636,7 +635,8 @@ export function shallotResearch() {
   });
   const sample = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.012, 40), phys({ map: extract, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 }));
   sample.position.set(-0.6, 0.022, 1.05); g.add(sample);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.012, 6, 48), glass); lip.rotation.x = Math.PI / 2; lip.position.set(-0.6, 0.12, 1.05); lip.userData.isGlass = true; g.add(lip);
+  // The rim catches the light, which is what makes thin glass visible at all.
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.016, 8, 64), phys({ color: "#F4F8F6", transparent: true, opacity: 0.55, roughness: 0.05, clearcoat: 1, depthWrite: false })); lip.rotation.x = Math.PI / 2; lip.position.set(-0.6, 0.12, 1.05); lip.userData.isGlass = true; g.add(lip);
   g.add(blob(2.4, 2.4));
   return g;
 }
@@ -653,19 +653,6 @@ export function nameCard() {
     leaf.rotation.x = -sign * lean; g.add(shadows(leaf));
   }
   g.add(blob(2.8, 1.1));
-  return g;
-}
-
-export function setlistWithPicks() {
-  const g = new THREE.Group();
-  g.add(paperSheet(1.6, 2.1, paperMat(T.setlist()), paperMat(null, { color: "#FFFBEF" }), { curl: 0.06, corner: 0.04, seed: 4 }));
-  const pickShape = new THREE.Shape();
-  pickShape.moveTo(0, -0.17); pickShape.quadraticCurveTo(0.2, 0.0, 0.14, 0.12); pickShape.quadraticCurveTo(0, 0.2, -0.14, 0.12); pickShape.quadraticCurveTo(-0.2, 0.0, 0, -0.17);
-  const pickGeo = new THREE.ExtrudeGeometry(pickShape, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 2 });
-  [["#C2352B", 0.5, 0.75, 20], ["#2E2018", 0.85, 0.5, -35]].forEach(([c, x, z, r]) => {
-    const p = new THREE.Mesh(pickGeo, phys({ color: c, roughness: 0.25, clearcoat: 1 }));
-    p.rotation.set(-Math.PI / 2, 0, deg(r)); p.position.set(x, 0.02, z); g.add(shadows(p));
-  });
   return g;
 }
 
@@ -1017,15 +1004,22 @@ function hardcover(th, h, D, color, spineTex, seed = 0) {
   return g;
 }
 
-/** Shelf books, one per skill group. Clicking any of them opens Skills. */
+/** Shelf books: one per skill group, with plain books mixed in until the row is
+ *  full, however many groups there are. Clicking any of them opens Skills. */
 export function skillBooks(titles) {
   const g = new THREE.Group();
   const colors = ["#2B3A5C", "#B5452E", "#5E7A3E", "#5E4A63", "#B5832E", "#3E5A7A"];
+  const plain = ["#C9B38C", "#6B4A35", "#8A9A7B"];
+  // A plain book after every second title, then more at the end up to nine.
+  const row = [];
+  titles.forEach((t, i) => { row.push(t); if (i % 2 && row.length + titles.length - i - 1 < 9) row.push(""); });
+  while (row.length < 9) row.push("");
   let x = 0.2, prevH = 0;
-  titles.forEach((title, i) => {
-    const h = 2.2 + ((i * 37) % 7) / 10, color = colors[i % colors.length], th = 0.5 + ((i * 13) % 3) / 10;
+  row.forEach((title, i) => {
+    const h = 2.2 + ((i * 37) % 7) / 10, color = title ? colors[titles.indexOf(title) % colors.length] : plain[(i >> 1) % plain.length];
+    const th = title ? 0.56 + ((i * 13) % 3) / 10 : 0.34;
     const b = hardcover(th, h, 1.4, color, T.bookSpine(title, color), i);
-    if (i === titles.length - 1) {
+    if (i === row.length - 1) {
       // The last book leans back against its neighbour. It stands on its
       // bottom-left corner; its left side touches the neighbour's top corner
       // (or its own top corner touches the neighbour's side if it's shorter).
@@ -1062,7 +1056,7 @@ export function mug() {
   const hc = new THREE.CatmullRomCurve3([v3(0.43, 0.8), v3(0.62, 0.82), v3(0.74, 0.66), v3(0.73, 0.4), v3(0.6, 0.24), v3(0.44, 0.22)]);
   const handle = new THREE.Mesh(new THREE.TubeGeometry(hc, 32, 0.055, 12), glaze); handle.scale.z = 0.8; g.add(shadows(handle));
   // Cork coaster with a rounded edge.
-  const cork = set("cork", () => T.corkSet({ repeat: [1, 1] }));
+  const cork = corkMaps();   // the same cork as the corkboard
   const coaster = new THREE.Mesh(lathe([[0, -0.05], [0.6, -0.05], [0.62, -0.03], [0.62, -0.01], [0.6, 0], [0, 0]], 48), std({ ...cork, roughness: 1, normalScale: new THREE.Vector2(0.7, 0.7) }));
   g.add(shadows(coaster));
   // Steam: soft sprites that rise, drift, and fade.
@@ -1084,17 +1078,6 @@ export function mug() {
     }
   };
   g.add(blob(1.3, 1.3));
-  return g;
-}
-
-export function waterGlass() {
-  const g = new THREE.Group();
-  const prof = [[0, 0], [0.34, 0], [0.36, 0.02], [0.4, 1.3], [0.37, 1.3], [0.33, 0.06], [0, 0.06]].map(([x, y]) => new THREE.Vector2(x, y));
-  const glass = phys({ color: "#ffffff", transmission: 1, roughness: 0.03, ior: 1.5, thickness: 0.15, attenuationColor: new THREE.Color("#EEF8F4"), attenuationDistance: 2, side: THREE.DoubleSide });
-  const cup = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), glass); cup.userData.isGlass = true; g.add(cup);
-  const water = new THREE.Mesh(new THREE.CylinderGeometry(0.355, 0.33, 0.8, 40), phys({ color: "#DDEFF2", transmission: 1, roughness: 0.02, ior: 1.33, thickness: 0.6 }));
-  water.position.y = 0.46; water.userData.isGlass = true; g.add(water);
-  g.add(blob(1.1, 1.1));
   return g;
 }
 
@@ -1281,7 +1264,7 @@ function pothos() {
 
 export function pencilCup() {
   const g = new THREE.Group();
-  const glazeSet = set("glaze-navy", () => T.ceramicSet({ color: "#4A5C86" }));
+  const glazeSet = set("glaze-navy", () => T.ceramicSet({ color: "#4A5C86", speckle: false }));
   const glaze = phys({ ...glazeSet, roughness: 1, clearcoat: 0.6, clearcoatRoughness: 0.15, normalScale: new THREE.Vector2(0.3, 0.3) });
   const cup = new THREE.Mesh(lathe([[0, 0.01], [0.32, 0.01], [0.35, 0.0], [0.36, 0.04], [0.39, 0.97], [0.385, 1.01], [0.36, 1.01], [0.355, 0.97], [0.32, 0.09], [0, 0.08]], 48), glaze);
   g.add(shadows(cup));
@@ -1298,34 +1281,19 @@ export function pencilCup() {
       const er = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.06, 3, 8), eraser); er.position.y = -0.96;
       p.add(fe, er); p.rotation.x = Math.PI;
     }
+    // Six slots round the inside of the cup (the ruler has the last one). Each
+    // pencil stands on the bottom and leans outward onto the rim.
+    const a = deg(i * 60 - 80), dir = v3(Math.cos(a) * 0.1, 0.9, Math.sin(a) * 0.1).normalize();
     const wrap = new THREE.Group(); wrap.add(p);
-    wrap.position.set(Math.cos(i * 1.3) * 0.15, 1.0, Math.sin(i * 1.3) * 0.15); wrap.rotation.set(Math.sin(i) * 0.25, 0, Math.cos(i * 2) * 0.25);
+    wrap.position.set(Math.cos(a) * 0.18, 0.1, Math.sin(a) * 0.18).addScaledVector(dir, 1.02 + (i % 3) * 0.05);
+    wrap.quaternion.setFromUnitVectors(UP, dir);
     g.add(shadows(wrap));
   });
   // a steel ruler standing in the cup
-  const ruler = new THREE.Mesh(new RoundedBoxGeometry(0.16, 1.7, 0.012, 1, 0.005), phys({ color: "#C8CCD2", metalness: 1, roughness: 1, ...metal("brushed") }));
+  const ruler = new THREE.Mesh(new RoundedBoxGeometry(0.16, 1.7, 0.012, 1, 0.005), phys({ color: "#C8CCD2", metalness: 0.4, roughness: 1, ...metal("brushed") }));
   ruler.position.set(-0.12, 1.1, -0.1); ruler.rotation.set(0.12, 0.4, 0.15); g.add(shadows(ruler));
   g.add(blob(1.1, 1.1));
   return g;
-}
-
-export function calendar() {
-  const g = new THREE.Group();
-  const page = paperMat(T.calendarPage());
-  const back = phys({ color: "#3A2A22", roughness: 0.6, clearcoat: 0.3 });
-  const front = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.3, 0.04), [back, back, back, back, page, back]);
-  front.position.set(0, 0.6, 0.22); front.rotation.x = deg(-18); g.add(shadows(front));
-  const stand = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.3, 0.04), back);
-  stand.position.set(0, 0.6, -0.22); stand.rotation.x = deg(18); g.add(shadows(stand));
-  const rings = phys({ color: "#C9C9CC", metalness: 1, roughness: 0.3 });
-  for (const x of [-0.3, 0.3]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 8, 16), rings); r.position.set(x, 1.24, 0); r.rotation.y = Math.PI / 2; g.add(r); }
-  return g;
-}
-
-/** Sticky note with handwriting. */
-export function sticky(text, color) {
-  const side = paperMat(null, { color });
-  return shadows(new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.006, 0.8), [side, side, paperMat(T.stickyNote(text, color)), side, side, side]));
 }
 
 /* ============================== ROOM DETAILS ============================== */
@@ -1341,7 +1309,7 @@ function pinned(w, h, draw, pinColor, rot = 0) {
   paper.castShadow = true; paper.receiveShadow = true;
   g.add(paper);
   const pin = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), phys({ color: pinColor, roughness: 0.25, clearcoat: 1 }));
-  pin.position.set(0, h / 2 - 0.14, 0.06); pin.castShadow = true; g.add(pin);
+  pin.position.set(0, h / 2 - 0.08, 0.06); pin.castShadow = true; g.add(pin);
   g.rotation.z = deg(rot);
   return g;
 }
@@ -1352,7 +1320,7 @@ export function corkboard() {
   const g = new THREE.Group();
   const W = 3.3, H = 2.3;
   // Cork granules with real height detail, in a rounded oak frame.
-  const cork = set("cork-board", () => T.corkSet({ repeat: [2, 1.4] }));
+  const cork = corkMaps();
   const back = std({ color: "#8E6440", roughness: 0.9 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.08), [back, back, back, back, std({ ...cork, roughness: 1, normalScale: new THREE.Vector2(0.8, 0.8) }), back]);
   g.add(shadows(board));
@@ -1436,7 +1404,7 @@ export function wallClock() {
   const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 48), phys({ color: "#C2352B", roughness: 0.35, clearcoat: 0.8 }));
   rim.rotation.x = Math.PI / 2; g.add(shadows(rim));
   const dial = new THREE.Mesh(new THREE.CircleGeometry(0.86, 48), std({ map: face, roughness: 0.7 })); dial.position.z = 0.081; g.add(dial);
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.87, 48), phys({ transmission: 1, roughness: 0.05, thickness: 0.05, ior: 1.5, transparent: true, opacity: 0.25 }));
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(0.87, 48), phys({ color: "#737373", roughness: 0.05, transparent: true, opacity: 0.1, depthWrite: false }));
   glass.position.z = 0.1; glass.userData.isGlass = true; g.add(glass);
   const hand = (len, wid, z, color) => { const p = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(wid, len, 0.015), std({ color })); m.position.y = len / 2 - 0.08; p.add(m); p.position.z = z; g.add(p); return p; };
   const hh = hand(0.5, 0.07, 0.09, "#2E2018"), mm = hand(0.72, 0.045, 0.092, "#2E2018"), ss = hand(0.75, 0.018, 0.094, "#C2352B");

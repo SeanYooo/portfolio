@@ -1,8 +1,8 @@
 /*
  * boot.js
  * -------
- * Owns everything the two views share: the view switch, the index menu, the
- * "already opened" marks, and #/ links. It also loads the 3D room, and only
+ * Owns everything the two views share: the view switch, the section links in
+ * the header, number keys, and #/ links. It also loads the 3D room, and only
  * when the visitor is actually in it.
  *
  * If the room can't start for any reason (old browser, blocked file, a bug),
@@ -15,38 +15,23 @@
   const { h } = window.Render;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // One order for the index menu, the arrows in popups, and the number keys.
-  // `anchor` is where the section sits in the quick read.
+  // One order for the arrows in popups and the number keys. `anchor` is where
+  // the section sits in the quick read. Music is an aside: it has a number key
+  // and the guitars, but no place in the header or the previous/next order.
   const SECTIONS = [
-    { key: "about", label: "About", anchor: "about" },
-    { key: "research", label: "Research", anchor: "research" },
     { key: "projects", label: "Projects", anchor: "projects" },
+    { key: "research", label: "Research", anchor: "research" },
     { key: "skills", label: "Skills", anchor: "skills" },
-    { key: "awards", label: "Awards & orgs", anchor: "awards" },
+    { key: "awards", label: "Awards", anchor: "awards" },
+    { key: "about", label: "About", anchor: "about" },
     { key: "cv", label: "CV", anchor: "contact" },
-    { key: "music", label: "Music", anchor: "about" },
     { key: "contact", label: "Contact", anchor: "contact" },
+    { key: "music", label: "Music", anchor: "about", aside: true },
   ];
 
   let desk = null;      // what main.js hands back once the room is running
   let loading = null;
-
-  /* ---------- what has been opened this visit ---------- */
-  const seen = new Set();
-  try { JSON.parse(sessionStorage.getItem("seen") || "[]").forEach((k) => seen.add(k)); } catch (_) {}
-  function paintSeen() {
-    document.querySelectorAll("[data-section]").forEach((el) => {
-      const on = seen.has(el.dataset.section);
-      el.classList.toggle("is-seen", on);
-      const note = el.querySelector(".seen-note");
-      if (note) note.textContent = on ? " (opened)" : "";
-    });
-  }
-  function markSeen(key) {
-    seen.add(key);
-    try { sessionStorage.setItem("seen", JSON.stringify([...seen])); } catch (_) {}
-    paintSeen();
-  }
+  const pageUrl = () => location.pathname + location.search;
 
   /* ---------- going places ---------- */
   function scrollToId(id, behavior) {
@@ -55,32 +40,51 @@
     t.scrollIntoView({ behavior: behavior || (reduce.matches ? "auto" : "smooth") });
     if (t.hasAttribute("tabindex")) t.focus({ preventScroll: true });
   }
-  function openSection(key) {
-    if (root.dataset.view === "desk") { if (desk) desk.openSection(key); }
-    else { const s = SECTIONS.find((x) => x.key === key); if (s) scrollToId(s.anchor); }
+  /** "#/research" or "#/project/tracker" as { id, project }, or null. */
+  function readHash(hash) {
+    const m = hash.match(/^#\/(project\/)?([\w-]+)$/);
+    return m && { project: !!m[1], id: m[2] };
   }
-  /* #/research or #/project/tracker, in whichever view is showing. */
-  function followHash(how) {
-    const behavior = how === "auto" ? "instant" : undefined;   // also called with an event
-    const m = location.hash.match(/^#\/(project\/)?([\w-]+)$/);
-    if (!m) return;
-    if (root.dataset.view === "desk") { if (desk) desk.openRoute(m[1] ? "project:" + m[2] : m[2]); return; }
-    if (m[1]) scrollToId("project-" + m[2], behavior);
-    else { const s = SECTIONS.find((x) => x.key === m[2]); if (s) scrollToId(s.anchor, behavior); }
+  /** Open a #/ link in whichever view is showing. In the room a popup adds one
+   *  history entry (see main.js), so nothing here touches the history. */
+  function follow(hash, { opener, added, behavior } = {}) {
+    const to = readHash(hash);
+    if (root.dataset.view === "desk") {
+      // Still loading: note where to go. loadDesk() follows it when ready.
+      if (!desk) { history.replaceState(null, "", hash); return; }
+      const ok = to && desk.openRoute(to.project ? "project:" + to.id : to.id, { opener, added });
+      if (!ok && hash.startsWith("#/")) history.replaceState(null, "", pageUrl());   // a link to nothing
+      return;
+    }
+    if (!to) return;
+    if (to.project) scrollToId("project-" + to.id, behavior);
+    else { const s = SECTIONS.find((x) => x.key === to.id); if (s) scrollToId(s.anchor, behavior); }
   }
-  window.addEventListener("hashchange", followHash);
+  // Back, Forward, or an address typed by hand.
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) follow(location.hash, { added: true }); });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const hash = a.getAttribute("href");
+    if (root.dataset.view === "desk") { e.preventDefault(); follow(hash, { opener: a }); }
+    else if (hash === location.hash) follow(hash);   // same link again: no hashchange, but still scroll
+  });
 
   /* ---------- view switch ---------- */
   const toggle = document.getElementById("view-toggle");
   function setView(v, remember = true) {
     if (desk && v !== "desk") desk.leave();
     root.dataset.view = v;
-    toggle.replaceChildren(v === "desk" ? "Quick read" : h("span", null, "3D", h("span", { class: "wide-only" }, " room")));
-    toggle.setAttribute("aria-label", v === "desk" ? "Switch to the quick read, everything on one page" : "Switch to the 3D room");
+    toggle.textContent = v === "desk" ? "Quick read" : "3D room";
     if (remember) try { localStorage.setItem("view", v); } catch (_) {}
     if (v === "desk") loadDesk();
   }
-  function go(v) { setView(v); window.scrollTo(0, 0); }
+  function go(v) {
+    // The new view starts at its beginning, not at the last section's link.
+    if (location.hash) history.replaceState(null, "", pageUrl());
+    setView(v);
+    window.scrollTo(0, 0);
+  }
   toggle.addEventListener("click", () => go(root.dataset.view === "desk" ? "simple" : "desk"));
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-open-quick]")) go("simple");
@@ -95,7 +99,7 @@
     setView("simple", false);   // not remembered: it may work next time
     document.querySelectorAll("#view-toggle, [data-open-desk], [data-desk-only]").forEach((e) => e.remove());
     document.querySelector("#desk")?.remove();
-    followHash();
+    follow(location.hash);
   }
   let slow = 0;
   function loadDesk() {
@@ -105,52 +109,29 @@
       const l = document.querySelector(".d3__loader");
       if (l) l.append(h("button", { type: "button", class: "btn btn--small", "data-open-quick": "" }, "Taking a while? Open the quick read"));
     }, 7000);
-    loading = import(`./desk3d/main.js`)
-      .then((m) => m.start({ SECTIONS, markSeen, fallback }))
-      .then((api) => { clearTimeout(slow); desk = api; paintSeen(); if (root.dataset.view === "desk") followHash(); })
+    loading = import("./desk3d/main.js")
+      .then((m) => m.start({ SECTIONS, fallback }))
+      .then((api) => { clearTimeout(slow); desk = api; if (root.dataset.view === "desk") follow(location.hash); })
       .catch(fallback);
   }
-
-  /* ---------- index menu ---------- */
-  const btn = document.getElementById("index-btn");
-  const menu = document.getElementById("index-menu");
-  SECTIONS.forEach((s, i) => {
-    const b = h("button", { type: "button", role: "menuitem", class: "index__item", "data-section": s.key },
-      h("span", { class: "index__num" }, String(i + 1)), s.label, h("span", { class: "sr-only seen-note" }));
-    b.addEventListener("click", () => { closeMenu(); openSection(s.key); });
-    menu.append(b);
-  });
-  function closeMenu() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
-  btn.addEventListener("click", () => {
-    const open = menu.hidden;
-    menu.hidden = !open;
-    btn.setAttribute("aria-expanded", String(open));
-    if (open) menu.querySelector("button").focus();
-  });
-  menu.addEventListener("keydown", (e) => {
-    const items = [...menu.querySelectorAll("button")];
-    const i = items.indexOf(document.activeElement);
-    if (e.key === "Escape") { closeMenu(); btn.focus(); }
-    if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-    if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
-  });
-  document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest("#index-menu, #index-btn")) closeMenu(); });
 
   // Number keys jump to a section when nothing else is using the keyboard.
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
     if (e.target.closest && e.target.closest("input, textarea, select")) return;
     const s = SECTIONS[parseInt(e.key, 10) - 1];
-    if (s && root.dataset.view === "desk") openSection(s.key);
+    if (s && root.dataset.view === "desk") follow("#/" + s.key);
   });
 
   setView(root.dataset.view === "simple" ? "simple" : "desk", false);
-  paintSeen();
   if (root.dataset.view === "simple" && location.hash.startsWith("#/")) {
-    // Fonts and demos settle just after load and push things around, so line
-    // the target up again, unless the visitor has already started scrolling.
+    // Fonts arrive just after load and can push things around, so line the
+    // target up again then, unless the visitor has already started scrolling.
     let mine = true;
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => window.addEventListener(t, () => { mine = false; }, { once: true, passive: true }));
-    [0, 500, 1300].forEach((ms) => setTimeout(() => { if (mine) followHash("auto"); }, ms));
+    const land = () => { if (mine) follow(location.hash, { behavior: "instant" }); };
+    land();
+    document.fonts.ready.then(land);
+    window.addEventListener("load", () => setTimeout(land));   // after the browser restores its own scroll position
   }
 })();

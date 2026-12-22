@@ -7,8 +7,9 @@
  * 4. Picking: a Raycaster finds which object is under the mouse or finger.
  * 5. Inspect: clicking an object moves the camera toward it and opens a
  *    centered popup whose look depends on the object (inspect.js).
- * 6. Navigation: index menu, deep links (#/projects), number keys,
- *    prev/next arrows, and a chip row on phones.
+ * 6. Navigation: openRoute() opens what a #/ link names (boot.js calls it
+ *    for header links, number keys and Back/Forward). A popup adds exactly
+ *    one history entry, and closing it takes that entry away again.
  * 7. Accessibility: a list of real buttons mirrors the 3D objects, so
  *    keyboard and screen reader users get the same actions.
  *
@@ -31,33 +32,43 @@ const deg = THREE.MathUtils.degToRad;
 
 /* ---------------- what each object does ----------------
  * key:   which popup to open (see inspect.build)
- * place: [x, z, rotationY degrees] on the desk top
- * react: a small reaction when clicked (sound, animation) */
+ * place: [x, y, z, turn in degrees]. The desk top is y = 0 and the mat is a
+ *        little higher, so things lying on the mat start at MAT.
+ * react: a small reaction when clicked (sound, animation)
+ * tag:   the paper label it wears until the visitor's first click
+ *
+ * The desk has three groups. On the mat, "start here": laptop, CV, phone and
+ * name card. Left: the research and its award. Right: the project notebooks. */
+const MAT = M.MAT_H, SHELF = M.WINDOW.z + 0.85;
+const notebook = (id, title, sub) => () => M.notebook({ title, sub, color: T.PROJECT_COLORS[id] });
 const OBJECTS = [
-  { id: "laptop", key: "projects", label: "Projects", aria: "MacBook: projects", make: M.laptop, place: [0.3, -1.3, 0], react: () => A.typing(8) },
-  { id: "ipad", key: "research", label: "Research", aria: "iPad: research", make: M.ipad, place: [-3.9, -1.9, 14], react: A.tap },
-  { id: "shallot", key: "research", label: "Research: the shallot study", aria: "Shallots and petri dish: research", make: M.shallotResearch, place: [-3.7, 1.75, 30], react: A.tap },
-  { id: "nb-photo", key: "project:photosynthesis", label: "PHOTOSYNTHESIS", aria: "Notebook: PHOTOSYNTHESIS project", make: () => M.notebook({ title: "PHOTOSYNTHESIS", sub: "photobooth", color: "#5E7A3E" }), place: [2.95, 1.6, -5], scale: 0.9, react: A.page },
-  { id: "nb-quake", key: "project:quakescape", label: "QuakEscape", aria: "Notebook: QuakEscape project", make: () => M.notebook({ title: "QuakEscape", sub: "evacuation routes", color: "#B5452E" }), place: [5.3, 1.45, 6], scale: 0.9, react: () => { A.page(); tremor(0.6); } },
-  { id: "nb-tracker", key: "project:tracker", label: "Student tracker", aria: "Notebook: student tracker project", make: () => M.notebook({ title: "Student Tracker", sub: "Obsidian plugin", color: "#5E4A63" }), place: [4.5, -2.15, -4], scale: 0.9, react: A.page },
-  { id: "cork", key: "project:quakescape", label: "QuakEscape: the route map", aria: "Corkboard: QuakEscape route map", make: M.corkboard, react: A.paper },
-  { id: "strip", key: "project:photosynthesis", photo: true, label: "Photo strip", aria: "Photo strip: PHOTOSYNTHESIS photobooth", make: M.photoStrip, place: [0.95, 2.0, 18], react: () => { flash(); A.click(); } },
-  { id: "cv", key: "cv", label: "CV", aria: "Printed CV: preview and download", make: () => M.paperStack(T.cvPaper(C.profile.name)), place: [-6.75, 1.2, 8], react: A.paper },
-  { id: "phone", key: "contact", label: "Contact", aria: "Phone: contact me", make: M.phone, place: [7.55, 2.0, -14], react: A.tap },
-  { id: "cert", key: "awards", label: "Awards & orgs", aria: "Certificate and medal: awards and organizations", make: M.certificateWithMedal, place: [7.1, -2.3, -5], react: A.paper },
-  { id: "namecard", key: "about", label: "About me", aria: "Name card: about me", make: M.nameCard, place: [-1.0, 3.45, -3], react: A.paper },
-  { id: "setlist", key: "music", label: "Music", aria: "Setlist: music", make: M.setlistWithPicks, place: [-1.0, 1.75, -6], react: A.paper },
-  { id: "guitar", key: "music", label: "Music", aria: "Acoustic guitar: music", make: M.guitar, react: (o) => { A.chord(); o.obj.userData.strum(clock.elapsedTime); } },
-  { id: "books", key: "skills", label: "Skills", aria: "Books on the shelf: skills", make: () => M.skillBooks(C.skills.map((s) => s.group)), react: A.page },
-  { id: "strat", key: "music", label: "Music", aria: "Electric guitar: music", make: M.strat, react: (o) => { A.chord(); o.obj.userData.strum(clock.elapsedTime); } },
+  { id: "laptop", key: "projects", label: "Projects", aria: "MacBook: projects", make: M.laptop, place: [0.4, MAT, -1.25, 0], scale: 1.2, react: () => A.typing(8) },
+  { id: "ipad", key: "research", label: "Research", tag: "Research", aria: "iPad: research", make: M.ipad, place: [-4.1, 0, -1.8, 14], react: A.tap },
+  { id: "shallot", key: "research", label: "Research: the shallot study", aria: "Shallots and petri dish: research", make: M.shallotResearch, place: [-4.2, 0, 1.4, 30], scale: 0.92, react: A.tap },
+  { id: "nb-photo", key: "project:photosynthesis", label: "PHOTOSYNTHESIS", aria: "Notebook: PHOTOSYNTHESIS project", make: notebook("photosynthesis", "PHOTOSYNTHESIS", "photobooth"), place: [4.75, 0, 1.6, -4], scale: 0.9, react: A.page },
+  { id: "nb-quake", key: "project:quakescape", label: "QuakEscape", aria: "Notebook: QuakEscape project", make: notebook("quakescape", "QuakEscape", "evacuation routes"), place: [7.15, 0, -1.65, 5], scale: 0.9, react: () => { A.page(); tremor(0.6); } },
+  { id: "nb-tracker", key: "project:tracker", label: "Student tracker", aria: "Notebook: student tracker project", make: notebook("tracker", "Student Tracker", "Obsidian plugin"), place: [7.15, 0, 1.65, 4], scale: 0.9, react: A.page },
+  { id: "cork", key: "project:quakescape", label: "QuakEscape: the route map", aria: "Corkboard: QuakEscape route map", make: M.corkboard, place: [6.3, 1.27, -4.12, 0], react: A.paper },
+  { id: "strip", key: "project:photosynthesis", photo: true, label: "Photo strip", aria: "Photo strip: PHOTOSYNTHESIS photobooth", make: M.photoStrip, place: [4.75, 0, -1.35, 10], scale: 0.9, react: () => { flash(); A.click(); } },
+  { id: "cv", key: "cv", label: "CV", tag: "CV", aria: "Printed CV: preview and download", make: () => M.paperStack(T.cvPaper(C.profile.name)), place: [1.4, MAT, 1.8, -4], scale: 0.85, react: A.paper },
+  { id: "phone", key: "contact", label: "Contact", tag: "Contact", aria: "Phone: contact me", make: M.phone, place: [-1.5, MAT, 1.4, 8], scale: 1.15, react: A.tap },
+  { id: "cert", key: "awards", label: "Awards", aria: "Certificate and medal: awards and organizations", make: M.certificateWithMedal, place: [-7.05, 0, 1.2, 6], scale: 0.9, react: A.paper },
+  { id: "namecard", key: "about", label: "About me", aria: "Name card: about me", make: M.nameCard, place: [-0.6, 0, 3.57, -2], scale: 0.9, react: A.paper },
+  { id: "guitar", key: "music", label: "Music", aria: "Acoustic guitar: music", make: M.guitar, place: [10.9, M.FLOOR_Y, 0.2, -24], react: strum },
+  { id: "books", key: "skills", label: "Skills", aria: "Books on the shelf: skills", make: () => M.skillBooks(C.skills.map((s) => s.group)), place: [0.6, 4.66, SHELF, 0], scale: 0.74, react: A.page },
+  { id: "strat", key: "music", label: "Music", aria: "Electric guitar: music", make: M.strat, place: [-10.6, M.FLOOR_Y, -1.8, 4], react: strum },
 ];
-// Which object the camera flies to for each section (used by the index menu).
+function strum(o) { A.chord(); o.obj.userData.strum(time); }
+/** One short fact for the hover label. Only projects have one (content.js). */
+const factOf = (o) => (C.projects.find((p) => "project:" + p.id === o.key) || {}).short || "";
+// Which object the camera flies to for each section.
 const SECTION_OBJECT = { about: "namecard", projects: "laptop", research: "ipad", skills: "books", awards: "cert", cv: "cv", contact: "phone", music: "guitar" };
+const firstWith = (key) => OBJECTS.find((o) => o.key === key);
 const sectionOf = (key) => (key.startsWith("project:") ? "projects" : key);
 
 /* ---------------- quality tier ----------------
- * high: full AO + bloom, refracting glass, both shadow maps.
- * mid: half-res AO, no bloom, cheaper glass, both shadow maps.
+ * high: ambient occlusion (AO) at half resolution, bloom, both shadow maps.
+ * mid: the same without bloom, at a lower resolution.
  * low: no AO (fake blob shadows instead), smaller buffers, sun shadow only,
  *      frame rate capped at 30 when nothing is moving.
  * The starting tier comes from the graphics chip the browser reports, the
@@ -85,9 +96,9 @@ const TIERS_KEYS = { high: 1, mid: 1, low: 1 };
 // shadowHz: how often shadows of idly swaying things (curtain, leaves, the
 // drifting sun) are redrawn. Anything the visitor moves redraws them at once.
 const TIERS = {
-  high: { dpr: 2, minDpr: 1.25, ao: true, aoHalf: false, bloom: true, shadow: 2048, lampShadow: true, glass: true, shadowHz: 30, fpsCap: 0 },
-  mid: { dpr: 1.5, minDpr: 1, ao: true, aoHalf: true, bloom: false, shadow: 2048, lampShadow: true, glass: false, shadowHz: 20, fpsCap: 0 },
-  low: { dpr: 1.25, minDpr: 0.85, ao: false, aoHalf: false, bloom: false, shadow: 1024, lampShadow: false, glass: false, shadowHz: 10, fpsCap: 30 },
+  high: { dpr: 1.75, minDpr: 1.2, ao: true, bloom: true, shadow: 2048, lampShadow: true, shadowHz: 30, fpsCap: 0 },
+  mid: { dpr: 1.5, minDpr: 1, ao: true, bloom: false, shadow: 2048, lampShadow: true, shadowHz: 20, fpsCap: 0 },
+  low: { dpr: 1.25, minDpr: 0.85, ao: false, bloom: false, shadow: 1024, lampShadow: false, shadowHz: 10, fpsCap: 30 },
 };
 
 /* ---------------- color grade (runs in linear light, before tone mapping) */
@@ -98,7 +109,7 @@ const GradeShader = {
     gamma: { value: new THREE.Vector3(1.0, 1.0, 1.02) },
     gain: { value: new THREE.Vector3(1.03, 1.0, 0.96) },
     sat: { value: 1.06 },
-    vig: { value: 0.42 },
+    vig: { value: 0.34 },
   },
   vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
   fragmentShader: `
@@ -131,7 +142,7 @@ function warmEnvironment() {
 
 /* ======================= setup ======================= */
 const deskEl = document.getElementById("desk");
-const clock = new THREE.Clock();
+let time = 0;   // seconds of animation shown so far; stands still while the room is hidden
 let tremor = () => {}, flash = () => {};
 
 function webglAvailable() {
@@ -149,11 +160,11 @@ export async function start(boot) {
   const fonts = Promise.allSettled(["700 40px Fraunces", "500 20px Inter", "600 40px Caveat"].map((f) => document.fonts.load(f)));
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 2500))]);
   return new Promise((ready, failed) => {
-    try { init(boot, ready, failed); } catch (err) { failed(err); }
+    init(boot, ready, failed).catch(failed);
   });
 }
 
-function init(boot, ready, failed) {
+async function init(boot, ready, failed) {
   const SECTIONS = boot.SECTIONS;
   let tierName = pickTier();
   let tier = TIERS[tierName];
@@ -162,18 +173,9 @@ function init(boot, ready, failed) {
   const canvasWrap = h("div", { class: "d3__canvas" });
   const label = h("div", { class: "d3__label", "aria-hidden": "true" });
   const loader = deskEl.querySelector(".d3__loader") || h("div", { class: "d3__loader", role: "status" }, h("span", { class: "d3__spinner" }), "Setting up the desk…");
-  const hint = h("p", { class: "desk__hint" },
-    h("span", { class: "hint--fine" }, "Click things on my desk. The notebooks and the shallots have something to try."),
-    h("span", { class: "hint--coarse" }, "Drag to look around. Tap things to pick them up."));
   const list = h("ul", { class: "d3__a11y", "aria-label": "Objects on the desk" });
   const flashEl = h("div", { class: "d3__flash", "aria-hidden": "true" });
-  const chips = h("nav", { class: "d3__chips", "aria-label": "Sections" },
-    ...SECTIONS.map((s) => {
-      const b = h("button", { type: "button", class: "chip", "data-section": s.key }, s.label, h("span", { class: "sr-only seen-note" }));
-      b.addEventListener("click", () => openSection(s.key));
-      return b;
-    }));
-  deskEl.append(canvasWrap, label, loader, hint, chips, list, flashEl);
+  deskEl.append(canvasWrap, label, loader, list, flashEl);
 
   /* ----- renderer ----- */
   // outputBufferType: render into a half-float buffer so the effects work on
@@ -192,7 +194,6 @@ function init(boot, ready, failed) {
   // redrawing both shadow maps every frame was a third of all draw calls.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  renderer.transmissionResolutionScale = 0.5;
   canvasWrap.append(renderer.domElement);
   renderer.domElement.setAttribute("aria-hidden", "true");
   T.setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
@@ -216,8 +217,10 @@ function init(boot, ready, failed) {
   sun.position.set(-13, 13, -18);
   sun.target.position.set(1, 0, 1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(tier.shadow, tier.shadow);
-  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
+  // Wide enough for the floor at the far left and right: whatever lies outside
+  // the shadow map counts as sunlit and would glow orange.
+  sun.shadow.mapSize.set(tier.shadow * 1.5, tier.shadow);
+  Object.assign(sun.shadow.camera, { left: -30, right: 26, top: 16, bottom: -16, near: 1, far: 70 });
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 3;
@@ -226,67 +229,73 @@ function init(boot, ready, failed) {
   // muddy brown, which is what real golden-hour shadows look like.
   // Kept fairly low so the sun patch and the lamp pool read as the key
   // lights, with real falloff into the corners (the warm still-life look).
-  scene.add(new THREE.HemisphereLight("#BFC9DA", "#7A4A2E", 0.68));
-  const fill = new THREE.DirectionalLight("#FFE2C0", 0.35); fill.position.set(6, 10, 14); scene.add(fill);
-  // Faint bounce light off the warm desk onto the wall (cheap stand-in for
-  // global illumination).
-  const bounce = new THREE.PointLight("#FFB27A", 3, 18, 2); bounce.position.set(-3, 1.2, 1.5); scene.add(bounce);
+  scene.add(new THREE.HemisphereLight("#BFC9DA", "#7A4A2E", 0.7));
+  // Fill light from the room behind the camera. The sun is behind the laptop,
+  // so this is what lights its front, and the right side of the desk.
+  const fill = new THREE.DirectionalLight("#FFE2C0", 0.75); fill.position.set(3, 10, 14); scene.add(fill);
 
   /* ----- models ----- */
-  scene.add(M.room(), M.desk(), M.curtain(), M.sunbeam());
+  // Building everything takes about half a second. After every 25 ms of it,
+  // hand control back to the browser so the loading spinner keeps turning and
+  // the page still reacts. If anything throws, start() rejects as usual.
+  let sliceStart = performance.now();
+  async function breathe() {
+    if (performance.now() - sliceStart < 25) return;
+    await new Promise((r) => setTimeout(r));
+    sliceStart = performance.now();
+  }
+  for (const make of [M.room, M.floor, M.desk, M.curtain, M.dust]) { scene.add(make()); await breathe(); }
   const decor = {};
   const placeDecor = (name, obj, x, y, z, r = 0, s = 1) => { obj.position.set(x, y, z); obj.rotation.y = deg(r); obj.scale.setScalar(s); scene.add(obj); decor[name] = obj; return obj; };
-  // Every item has its own footprint on the desk; checked with ?debug
-  // (bounding boxes) so nothing clips into anything else.
-  placeDecor("mug", M.mug(), 2.62, 0.06, -3.15);
+  // Every item has its own footprint on the desk, so nothing clips into
+  // anything else (checked with ?debug, mesh by mesh).
+  placeDecor("mug", M.mug(), 3.4, 0.05, -3.35);
   // Lamp in the back-left corner. Its arm points along its local +x, so a
   // -40 degree turn aims it toward the front-right: the shade hangs over the
   // back-left of the desk, clear of the window sill, the wall and the iPad.
-  placeDecor("lamp", M.lamp(), -7.75, 0, -3.45, -40, 0.8);
+  placeDecor("lamp", M.lamp(), -7.75, 0, -3.3, -40, 0.8);
   const lampLight = decor.lamp.userData.light;
-  placeDecor("pencils", M.pencilCup(), -7.5, 0, -1.25);
-  placeDecor("glass", M.waterGlass(), -4.5, 0.06, -0.3);
-  // Off the desk: calendar on the shelf, plant on the sunny window sill.
-  placeDecor("calendar", M.calendar(), 4.95, 4.66, M.WINDOW.z + 0.85, -10, 0.85);
-  placeDecor("plant", M.plant(), -3.4, 2.59, -3.8, 0, 0.7);
-  // Room details: fairy lights under
-  // the shelf, and a wall clock that shows the visitor's real time.
+  placeDecor("pencils", M.pencilCup(), -7.6, 0, -1.1);
+  // Off the desk: a plant on the sunny window sill.
+  placeDecor("plant", M.plant(), -3.4, 2.59, -3.76, 0, 0.66);
+  // Room details: fairy lights under the shelf, and a wall clock that shows
+  // the visitor's real time.
   scene.add(M.stringLights(-0.1, 7.3, 4.28, M.WINDOW.z + 1.72));
   placeDecor("clock", M.wallClock(), 9.4, 6.0, -4.2);
+  await breathe();
   // Bake static parts of the room and decor into fewer meshes (perf.js).
   let mergedAway = 0;
-  for (const c of [...scene.children]) if (!c.isLight) mergedAway += P.mergeStatic(c);
+  for (const c of [...scene.children]) if (!c.isLight) { mergedAway += P.mergeStatic(c); await breathe(); }
 
   const pickables = [];
   const byId = {};
+  const box = new THREE.Box3(), tmp = new THREE.Vector3();
+  /** Where an object's label hangs: just above its far edge, so the label
+   *  doesn't cover the object itself. */
+  const labelSpot = (obj) => { box.setFromObject(obj); return new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y + 0.06, box.min.z); };
   for (const o of OBJECTS) {
     const obj = o.make();
+    const [x, y, z, turn] = o.place;
     if (o.id === "guitar" || o.id === "strat") {
       // Both guitars sit on floor stands: the acoustic right of the desk, the
       // electric left of it, under the window. Each stand is built to fit its
       // guitar and reports where the guitar goes (mount.pos, in stand space)
       // and how far it leans back. "YXZ" order = lean back first, then turn
       // the whole guitar + stand to face the room.
-      const [x, z, turn] = o.id === "guitar" ? [10.9, 0.2, -24] : [-10.6, -2.0, 4];
       const stand = M.guitarStand(obj.userData.standFit);
-      stand.position.set(x, M.FLOOR_Y, z); stand.rotation.y = deg(turn);
-      scene.add(stand); decor[o.id + "Stand"] = stand;
+      stand.position.set(x, y, z); stand.rotation.y = deg(turn);
+      scene.add(stand);
       const { pos, lean } = stand.userData.mount;
       obj.position.copy(pos).applyAxisAngle(new THREE.Vector3(0, 1, 0), deg(turn)).add(stand.position);
       obj.rotation.order = "YXZ"; obj.rotation.set(-lean, deg(turn), 0);
-    } else if (o.id === "cork") {
-      obj.position.set(6.3, 1.27, -4.12); obj.rotation.x = deg(-6);   // bottom edge on the desk, top on the wall
-    } else if (o.id === "books") {
-      // on the wall shelf, left of the shelf plant
-      obj.position.set(0.6, 4.66, M.WINDOW.z + 0.85); obj.scale.setScalar(0.74);
     } else {
-      // 0.06 = the desk mat's thickness, so paper doesn't sink into it
-      obj.position.set(o.place[0], 0.06, o.place[1]);
-      obj.rotation.y = deg(o.place[2]);
+      obj.position.set(x, y, z);
+      obj.rotation.y = deg(turn);
+      if (o.id === "cork") obj.rotation.x = deg(-6);   // bottom edge on the desk, top on the wall
       if (o.scale) obj.scale.setScalar(o.scale);
     }
     mergedAway += P.mergeStatic(obj);
-    o.obj = obj; o.baseY = obj.position.y; o.hover = 0; o.mats = new Set();
+    o.obj = obj; o.home = { pos: obj.position.clone(), turn: obj.rotation.y }; o.spot = labelSpot(obj); o.hover = 0; o.mats = new Set();
     obj.traverse((m) => {
       if (!m.isMesh || m.userData.isBlob) return;
       m.userData.owner = o; pickables.push(m);
@@ -294,6 +303,7 @@ function init(boot, ready, failed) {
     });
     byId[o.id] = o;
     scene.add(obj);
+    await breathe();
   }
   // Hidden toys: no popup, just a reaction.
   const TOYS = [
@@ -302,12 +312,13 @@ function init(boot, ready, failed) {
     { obj: decor.plant, label: "Plant", act: () => { decor.plant.userData.rustle(); A.paper(); } },
     { obj: decor.pencils, label: "Pencils", act: A.tap },
   ];
+  for (const t of TOYS) t.spot = labelSpot(t.obj);
   for (const t of TOYS) t.obj.traverse((m) => { if (m.isMesh && !m.userData.isBlob) { m.userData.toy = t; pickables.push(m); } });
 
   // Everything that animates by itself registers userData.update.
   const updaters = [];
   scene.traverse((o) => { if (o.userData.update) updaters.push(o.userData.update); });
-  // Things the AO pass must not see: glass, additive beams, steam.
+  // Things the AO pass must not see: glass, glowing dust, steam.
   const aoHidden = [];
   scene.traverse((o) => {
     const mat = o.material;
@@ -317,7 +328,7 @@ function init(boot, ready, failed) {
   scene.traverse((o) => { if (o.userData.isBlob) blobs.push(o); });
 
   // ?debug exposes the scene for layout checks from the dev tools console.
-  if (new URLSearchParams(location.search).has("debug")) window.__desk = { THREE, scene, OBJECTS, decor, camera, renderer, gpu: GPU, gpuKind, get tier() { return tierName; }, get dpr() { return renderer.getPixelRatio(); }, get mergedAway() { return mergedAway; }, get loop() { return { busy, focusAmt, drag: !!drag, pan: panX - smPan, quake, sm: [smX, smY], shown: shownFocus === focusTarget, rendered: renders }; } };
+  if (new URLSearchParams(location.search).has("debug")) window.__desk = { THREE, scene, OBJECTS, decor, camera, renderer, gpu: GPU, gpuKind, get tier() { return tierName; }, get dpr() { return renderer.getPixelRatio(); }, get mergedAway() { return mergedAway; }, get loop() { return { busy, ao: gtao.enabled, focusAmt, drag: !!drag, pan: panX - smPan, quake, sm: [smX, smY], shown: shownFocus === focusTarget, rendered: renders }; } };
 
   /* ----- post-processing ----- */
   // Plain objects work as passes: setEffects calls render() on each in order.
@@ -331,36 +342,15 @@ function init(boot, ready, failed) {
   const grade = new ShaderPass(GradeShader);
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.16, 0.4, 1.6);
 
-  // Refracting glass (petri dish, water glass) makes three.js draw the whole
-  // scene a second time each frame. Below the high tier the glass becomes
-  // plain see-through glass with the same reflections instead.
-  const glassMats = new Set();
-  scene.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.transmission > 0) glassMats.add(m); });
-  for (const m of glassMats) m.userData.real = { transmission: m.transmission, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, color: m.color.clone() };
-  function setGlass(real) {
-    for (const m of glassMats) {
-      const r = m.userData.real;
-      const water = m.ior < 1.4;
-      m.transmission = real ? r.transmission : 0;
-      m.transparent = real ? r.transparent : true;
-      // Thin glass mostly shows what's behind it plus reflections: keep its
-      // own (lit) color faint, or it reads as frosted plastic in the sun.
-      m.opacity = real ? r.opacity : Math.min(r.opacity, water ? 0.22 : 0.1);
-      m.color.copy(r.color); if (!real) m.color.multiplyScalar(water ? 0.6 : 0.45);
-      m.depthWrite = real ? r.depthWrite : false;
-      m.needsUpdate = true;
-    }
-  }
-
   let dprScale = 1;   // adaptive resolution, 1 = the tier's full sharpness
   const targetDpr = () => Math.max(Math.min(window.devicePixelRatio, tier.dpr) * dprScale, Math.min(window.devicePixelRatio, tier.minDpr));
   function applyTier() {
     tier = TIERS[tierName];
     dprScale = 1;
     renderer.setPixelRatio(targetDpr());
-    setGlass(tier.glass);
     renderer.shadowMap.needsUpdate = true;
-    gtao.enabled = hideForAO.enabled = showAfterAO.enabled = tier.ao;
+    // During X-ray the ambient occlusion stays off, whatever the new tier is.
+    gtao.enabled = hideForAO.enabled = showAfterAO.enabled = tier.ao && !scene.overrideMaterial;
     bloom.enabled = tier.bloom;
     for (const b of blobs) b.visible = !tier.ao;
     // The lamp's soft shadows cost a second shadow map: mid and high only.
@@ -376,12 +366,17 @@ function init(boot, ready, failed) {
 
   /* ----- camera framing ----- */
   // Look at the desk from the front and above. Distance comes from the
-  // screen's aspect ratio so the desk always fits. Portrait phones get a
-  // steeper angle and can drag sideways to look around.
+  // screen's aspect ratio so the desk always fits. Phones and tablets held
+  // upright come closer, to the laptop and the tablet with the window and the
+  // shelf behind them, and can drag sideways to look around.
   const VIEWS = {
     wide: { lookAt: new THREE.Vector3(0.4, 1.4, -0.8), dir: new THREE.Vector3(0, 0.6, 0.8).normalize() },
-    tall: { lookAt: new THREE.Vector3(0.4, 0, 0.2), dir: new THREE.Vector3(0, 0.88, 0.48).normalize() },
+    tall: { lookAt: new THREE.Vector3(-0.1, 1.45, -0.8), dir: new THREE.Vector3(0, 0.64, 0.77).normalize() },
   };
+  // Asked of the window, not the canvas: with the header and the intro taking
+  // their share, a phone's canvas is often wider than it is tall. The same
+  // question as in desk.css, where such screens leave dragging to us.
+  const upright = window.matchMedia("(max-width: 900px) and (orientation: portrait)");
   let lookAt = VIEWS.wide.lookAt, viewDir = VIEWS.wide.dir;
   let baseDist = 20, panX = 0, panLimit = 0, portrait = false;
 
@@ -390,15 +385,15 @@ function init(boot, ready, failed) {
     if (!w || !hh) return;
     renderer.setSize(w, hh, false);
     const pr = renderer.getPixelRatio();
-    if (tier.aoHalf) gtao.setSize((w * pr) / 2, (hh * pr) / 2);
+    gtao.setSize((w * pr) / 2, (hh * pr) / 2);   // half resolution looks the same and costs a third
     camera.aspect = w / hh;
-    portrait = camera.aspect < 0.9;
+    portrait = upright.matches || camera.aspect < 0.9;
     ({ lookAt, dir: viewDir } = portrait ? VIEWS.tall : VIEWS.wide);
     camera.fov = portrait ? 44 : 30;
-    const halfWidth = portrait ? 4.2 : 11.6;
+    const halfWidth = portrait ? 5.3 : 11.6;
     const tanHalf = Math.tan(deg(camera.fov / 2));
     // Wide, short windows are limited by height: the shelf and clock must fit.
-    baseDist = Math.max(halfWidth / (tanHalf * camera.aspect), portrait ? 10 : 6.75 / tanHalf);
+    baseDist = Math.max(halfWidth / (tanHalf * camera.aspect), portrait ? 7.2 : 6.75 / tanHalf);
     panLimit = portrait ? 6.2 : 0;
     panX = THREE.MathUtils.clamp(panX, -panLimit, panLimit);
     camera.updateProjectionMatrix();
@@ -428,7 +423,7 @@ function init(boot, ready, failed) {
     if (drag) {
       const dx = e.clientX - drag.x;
       if (Math.abs(dx) > 6) drag.moved = true;
-      panX = THREE.MathUtils.clamp(drag.pan - (dx / r.width) * 9, -panLimit, panLimit);
+      panX = THREE.MathUtils.clamp(drag.pan - (dx / r.width) * 11, -panLimit, panLimit);
       return;
     }
     if (e.pointerType === "mouse") setHovered(pick(e.clientX, e.clientY));
@@ -446,7 +441,7 @@ function init(boot, ready, failed) {
   // Opening the popup on pointerup put the popup's backdrop under the finger,
   // and that click closed it again straight away.
   el.addEventListener("click", (e) => {
-    if (dragged) { dragged = false; return; }
+    if (dragged) { dragged = false; e.stopPropagation(); return; }   // looking around isn't a click
     const o = pick(e.clientX, e.clientY);
     if (!o) return;
     if (o.act) o.act(); else activate(o);
@@ -467,82 +462,119 @@ function init(boot, ready, failed) {
     flashEl.classList.remove("is-on"); void flashEl.offsetWidth; flashEl.classList.add("is-on");
   };
 
-  const box = new THREE.Box3(), tmp = new THREE.Vector3();
-
   /* ======================= inspect popup ======================= */
   const dialog = document.getElementById("panel");
   const dTitle = document.getElementById("panel-title");
-  const dKicker = dialog.querySelector(".inspect__kicker");
+  const dBar = dialog.querySelector(".inspect__bar");
   const dBody = dialog.querySelector(".inspect__body");
-  const dCount = dialog.querySelector(".hud__count");
   const dCard = dialog.querySelector(".inspect__card");
-  const dPrev = dialog.querySelector("[data-prev]");
-  const dNext = dialog.querySelector("[data-next]");
-  let current = null, returnFocus = null, focusTarget = null, closing = false;
-  let stripImage = null, closeTimer = 0;
+  const dFoot = dialog.querySelector(".inspect__foot");
   const dLive = document.getElementById("panel-live");
+  // Previous/next goes round these. Music is an aside (see boot.js).
+  const ORDER = SECTIONS.filter((s) => !s.aside);
+  let current = null, returnFocus = null, focusTarget = null, closing = false, closeTimer = 0;
 
-  function activate(o, opts = {}) {
-    hint.classList.add("is-done");   // they got the idea
+  function activate(o, opts) {
     o.react && o.react(o);
     openKey(o.key, o, opts);
   }
 
-  function openSection(sectionKey) {
-    const o = Object.hasOwn(SECTION_OBJECT, sectionKey) && byId[SECTION_OBJECT[sectionKey]];
-    if (o) activate(o);
-  }
-  /** "projects", "research", ... or "project:quakescape", from a link. */
-  function openRoute(key) {
-    if (!key.startsWith("project:")) { const o = Object.hasOwn(SECTION_OBJECT, key) && byId[SECTION_OBJECT[key]]; if (o) openKey(o.key, o); return; }
-    const o = OBJECTS.find((x) => x.key === key && x.id !== "cork" && x.id !== "strip");
-    if (o) openKey(key, o);
+  /** "research" or "project:quakescape", from a link. False if there's no such thing. */
+  function openRoute(key, opts = {}) {
+    const p = key.startsWith("project:") && C.projects.find((x) => "project:" + x.id === key);
+    if (p && p.kind === "research") key = "research";
+    const o = Object.hasOwn(SECTION_OBJECT, key) ? byId[SECTION_OBJECT[key]] : p && firstWith(key);
+    if (o) activate(o, opts);
     // A project without its own object on the desk opens in the laptop.
-    else if (C.projects.some((p) => "project:" + p.id === key)) openKey("projects", byId.laptop, { select: key.slice(8) });
+    else if (p) activate(byId.laptop, { ...opts, select: p.id });
+    return !!(o || p);
   }
 
+  /* ----- history -----
+   * `entries` is how many history entries the open popup stands on. Opening
+   * adds one, so Back closes the popup and stays on the site. Closing with the
+   * button goes back over it, so it never lies around as a dead step. Each
+   * entry remembers its own number, which is how Forward and a reload find
+   * their way. */
+  let entries = 0;
+  const bareUrl = () => location.pathname + location.search;
+  function enterHistory(url, added) {
+    const known = history.state && history.state.popup;
+    if (known) entries = known;                  // stepping between popups, Forward, or a reload
+    else if (added) entries += 1;                // the browser made the entry: a typed address
+    else {
+      // A deep link sits on the visitor's first entry. Make that one the room.
+      if (location.hash.startsWith("#/")) history.replaceState(null, "", bareUrl());
+      history.pushState({ popup: 1 }, "", url);
+      entries = 1;
+      return;
+    }
+    history.replaceState({ popup: entries }, "", url);
+  }
+  function leaveHistory() {
+    const n = entries;
+    entries = 0;
+    if (n && location.hash.startsWith("#/")) history.go(-n);
+  }
+
+  /** Show a popup. opts: opener (gets the focus back), added (see above),
+   *  select (which project the laptop shows). */
   function openKey(key, o, opts = {}) {
-    if (o.photo && !stripImage) stripImage = T.photoStrip().image.toDataURL("image/png");
+    hideTags();
     clearTimeout(closeTimer); closing = false; dialog.classList.remove("is-closing");
-    const built = I.build(key, { photo: !!o.photo, stripImage, select: opts.select, onSelect: (id) => history.replaceState(history.state, "", "#/project/" + id), xray });
+    enterHistory("#/" + (opts.select ? "project/" + opts.select : key.replace("project:", "project/")), opts.added);
+    const built = I.build(key, {
+      strip: o.photo ? o.obj.userData.stripCanvas : null,   // the strip on the desk, maybe the visitor's own
+      select: opts.select,
+      onSelect: (id) => history.replaceState(history.state, "", "#/project/" + id),
+      xray,
+    });
+    const wasOpen = dialog.open;
+    const hadFocus = wasOpen && (dBody.contains(document.activeElement) || dBar.contains(document.activeElement));
     dialog.dataset.skin = built.skin;
     dTitle.textContent = built.title;
-    const idx = SECTIONS.findIndex((s) => s.key === sectionOf(key));
-    // "02 · MacBook": section number plus the object you picked up.
-    dKicker.textContent = `${String(idx + 1).padStart(2, "0")} · ${o.aria.split(":")[0]}`;
+    dBar.replaceChildren(...[built.bar].filter(Boolean));
     dBody.replaceChildren(built.node);
-    dCount.textContent = `${idx + 1} / ${SECTIONS.length}`;
-    const near = (d) => SECTIONS[(idx + d + SECTIONS.length) % SECTIONS.length].label;
-    dPrev.querySelector("[data-label]").textContent = near(-1); dPrev.setAttribute("aria-label", "Previous: " + near(-1));
-    dNext.querySelector("[data-label]").textContent = near(1); dNext.setAttribute("aria-label", "Next: " + near(1));
-    boot.markSeen(sectionOf(key));
-    const wasOpen = dialog.open;
-    current = { key, o, idx };
+    current = { key, idx: ORDER.findIndex((s) => s.key === sectionOf(key)), o };
+    dFoot.hidden = current.idx < 0;
+    if (!dFoot.hidden) {
+      dPrev.textContent = "Previous: " + beside(-1).label;
+      dNext.textContent = "Next: " + beside(1).label;
+    }
     focusTarget = o;
     // The card flies out of (and later back into) the object on screen.
     setOrigin(o);
     if (wasOpen) {
       // Switching sections inside the popup: a quick swap animation.
       dCard.classList.remove("is-swap"); void dCard.offsetWidth; dCard.classList.add("is-swap");
+      // What had the focus may just have been replaced: hand it to the title.
+      if (hadFocus || document.activeElement === document.body) dTitle.focus({ preventScroll: true });
+      else dLive.textContent = built.title;
     } else {
-      returnFocus = document.activeElement;
+      returnFocus = opts.opener || document.activeElement;
+      dCard.classList.remove("is-swap");
       dialog.showModal();
+      dTitle.focus({ preventScroll: true });
       A.open();
     }
+    // Start at the top. Only now: a closed dialog ignores this, and gets its
+    // old scroll position back when it opens.
     dBody.scrollTop = 0;
-    if (wasOpen) dLive.textContent = `${built.title}, ${idx + 1} of ${SECTIONS.length}`;
-    // The first popup adds a history entry, so the phone's Back button closes
-    // it instead of leaving the site. Flipping between popups reuses it.
-    const url = "#/" + (opts.select ? "project/" + opts.select : key.replace("project:", "project/"));
-    if (wasOpen || location.hash.startsWith("#/")) history.replaceState(history.state, "", url);
-    else history.pushState({ popup: true }, "", url);
   }
 
+  const dPrev = dialog.querySelector("[data-prev]"), dNext = dialog.querySelector("[data-next]");
+  /** The popup before (-1) or after (1) this one, as { label, o }. Notebooks go
+   *  to the next notebook first, and past the last one to the next section. */
+  const NOTEBOOKS = C.projects.map((p) => ({ label: p.title, o: firstWith("project:" + p.id) })).filter((n) => n.o);
+  function beside(dir) {
+    const at = NOTEBOOKS.findIndex((n) => n.o.key === current.key);
+    if (at >= 0 && NOTEBOOKS[at + dir]) return NOTEBOOKS[at + dir];
+    const s = ORDER[(current.idx + dir + ORDER.length) % ORDER.length];
+    return { label: s.label, o: byId[SECTION_OBJECT[s.key]] };
+  }
   function step(dir) {
-    if (!current) return;
-    const n = SECTIONS.length;
-    const s = SECTIONS[(current.idx + dir + n) % n];
-    const o = byId[SECTION_OBJECT[s.key]];
+    if (closing || !current || current.idx < 0) return;
+    const { o } = beside(dir);
     A.page();
     openKey(o.key, o);
   }
@@ -564,28 +596,39 @@ function init(boot, ready, failed) {
   function closeDialog() {
     if (!dialog.open || closing) return;
     closing = true;
+    leaveHistory();
     if (current) setOrigin(current.o);
     dialog.classList.add("is-closing");
     closeTimer = setTimeout(() => { dialog.close(); dialog.classList.remove("is-closing"); closing = false; }, reduceMotion.matches ? 0 : 230);
   }
-  dialog.querySelector("[data-back]").addEventListener("click", closeDialog);
   dialog.querySelector(".inspect__close").addEventListener("click", closeDialog);
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeDialog(); });   // Esc
-  // A click on the backdrop lands on the <dialog> itself, outside its card.
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog(); });
-  dialog.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, [role=tabpanel]")) return;
+  // A click on the backdrop lands on the <dialog> itself, outside its card. It
+  // has to start there too: selecting text and letting go outside isn't one.
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", (e) => { pressedOutside = e.target === dialog; });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog && pressedOutside) closeDialog(); });
+  // On the document, because a click on plain text leaves the focus on the page
+  // itself. Alt or Cmd with an arrow is the browser's own Back and Forward.
+  document.addEventListener("keydown", (e) => {
+    if (!dialog.open || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [role=tablist]")) return;
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    // The focus starts on the title, which doesn't scroll, so pass these on.
+    const page = dBody.clientHeight * 0.85;
+    const by = { ArrowDown: 60, ArrowUp: -60, PageDown: page, PageUp: -page, " ": page }[e.key];
+    if (by && (e.target === dTitle || e.target === document.body)) {
+      e.preventDefault();
+      const box = [dBody.querySelector(".os__pane"), dBody].find((x) => x && x.scrollHeight > x.clientHeight + 1);
+      if (box) box.scrollBy({ top: by });
+    }
   });
   dialog.addEventListener("close", () => {
+    leaveHistory();
     focusTarget = null; current = null;
-    dBody.replaceChildren();
-    if (location.hash.startsWith("#/")) {
-      if (history.state && history.state.popup) history.back();
-      else history.replaceState(null, "", location.pathname + location.search);
-    }
-    if (returnFocus && returnFocus !== document.body && document.contains(returnFocus)) returnFocus.focus();
+    dBody.replaceChildren(); dBar.replaceChildren();
+    if (returnFocus && returnFocus !== document.body && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
   });
 
   // Browser Back while a popup is open: put the object back.
@@ -595,7 +638,8 @@ function init(boot, ready, failed) {
   document.addEventListener("demo:route", (e) => { byId.cork.obj.userData.setRoute(e.detail); wake(); });
   document.addEventListener("demo:booth", (e) => {
     byId.strip.obj.userData.setStrip(e.detail.canvas);
-    stripImage = null;
+    const clipped = dBody.querySelector(".nb__strip canvas");   // the copy in the open notebook
+    if (clipped) clipped.getContext("2d").drawImage(e.detail.canvas, 0, 0, clipped.width, clipped.height);
     wake();
   });
 
@@ -622,8 +666,22 @@ function init(boot, ready, failed) {
     wake();
   }
 
+  /* ----- paper tags: what the main things are -----
+   * They show until the first click, tap or key press, then leave for good.
+   * Decoration only: the buttons below say the same to screen readers. */
+  const tags = OBJECTS.filter((o) => o.tag).map((o) => ({ o, el: h("div", { class: "d3__tag", "aria-hidden": "true" }, h("span", null, o.tag)) }));
+  deskEl.append(...tags.map((t) => t.el));
+  function hideTags() {
+    for (const { el: tag } of tags) tag.classList.remove("is-on");
+    tags.length = 0;
+  }
+  document.addEventListener("click", hideTags, { once: true });
+  document.addEventListener("keydown", hideTags, { once: true });
+
   /* ----- keyboard / screen reader mirror ----- */
-  for (const o of OBJECTS) {
+  // One button per popup: the shallot opens the same one as the iPad, so it
+  // would only be a second stop for the Tab key.
+  for (const o of OBJECTS.filter((x) => x === firstWith(x.key))) {
     const b = h("button", { type: "button", class: "d3__btn" }, o.aria);
     b.addEventListener("focus", () => { focused = o; });
     b.addEventListener("blur", () => { if (focused === o) focused = null; });
@@ -637,13 +695,16 @@ function init(boot, ready, failed) {
   }
   soundBtn.addEventListener("click", () => { A.setOn(!A.isOn()); if (A.isOn()) A.chord(); paintSound(); });
   // Browsers only allow audio after a click, so a saved "on" waits for one.
-  if (A.savedPreference()) document.addEventListener("pointerdown", () => { if (!A.isOn()) { A.setOn(true); paintSound(); } }, { once: true });
+  // A first click on the sound button itself is left to the button.
+  if (A.savedPreference()) document.addEventListener("pointerdown", (e) => { if (!A.isOn() && !e.target.closest("#sound-btn")) { A.setOn(true); paintSound(); } }, { once: true });
   paintSound();
 
   /* ----- a lost graphics context (driver reset, too many tabs) ----- */
   renderer.domElement.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
+    entries = 0;   // keep the #/ address, so the quick read opens at the same section
     if (dialog.open) dialog.close();
+    A.pause();
     boot.fallback(new Error("WebGL context lost"));
   });
 
@@ -651,7 +712,7 @@ function init(boot, ready, failed) {
   const camPos = new THREE.Vector3(), camTarget = new THREE.Vector3();
   const focusPos = new THREE.Vector3(), focusLook = new THREE.Vector3();
   const hoverColor = new THREE.Color("#FFB070");
-  let smX = 0, smY = 0, smPan = 0, focusAmt = 0, first = true;
+  let smX = 0, smY = 0, smPan = 0, focusAmt = 0, first = true, nextStill = 0;
   const adapt = !Object.hasOwn(TIERS_KEYS, forcedTier);
   let renders = 0, awake = false;
   function wake() { awake = true; }   // something changed: draw at least one more frame
@@ -659,47 +720,73 @@ function init(boot, ready, failed) {
   let winTime = 0, winFrames = 0, lastAdapt = 0, downSteps = 0;
 
   /** Adaptive quality: every ~2 s of rendering, compare the average frame
-   *  interval with this tier's budget. Too slow: render fewer pixels, then
-   *  drop a tier. Comfortably fast again: win the pixels back. */
+   *  interval with what this tier should reach: 60 fps, or the screen's own
+   *  rate if that is slower. Too slow: render fewer pixels, then drop a tier.
+   *  Steady again: win the pixels back. A frame can never be shorter than the
+   *  screen's interval, so "steady" is the best sign of spare power there is.
+   *  If winning back turns out too slow it steps down again, and after four
+   *  steps down it stays put instead of going back and forth. */
   function adaptQuality(now) {
-    // Gaps over a second are pauses (tab switch, popup), not slow frames.
-    if (prevDrawn && now - prevDrawn < 1000) { winTime += now - prevDrawn; winFrames++; }
+    // Gaps over a second are pauses (tab switch, popup), not slow frames. A
+    // shorter hitch counts for 100 ms at most, so one of them can't make the
+    // whole average look slow and cost sharpness.
+    if (prevDrawn && now - prevDrawn < 1000) { winTime += Math.min(now - prevDrawn, 100); winFrames++; }
     prevDrawn = now;
     if (!adapt || winFrames < 8 || winTime < 2500) return;
     const avg = winTime / winFrames;
     winTime = 0; winFrames = 0;
-    const budget = tier.fpsCap ? 1000 / tier.fpsCap * 1.3 : 23;
-    if (avg > budget) {
+    const goal = Math.max(1000 / (tier.fpsCap || 60), Math.min(screenInterval, 34));
+    if (avg > goal * (tier.fpsCap ? 1.3 : 1.11)) {
       downSteps++;
       const minScale = tier.minDpr / Math.min(window.devicePixelRatio, tier.dpr);
       if (dprScale - 0.15 >= minScale - 0.001) setDprScale(dprScale - 0.15);
       else if (tierName !== "low") { tierName = tierName === "high" ? "mid" : "low"; applyTier(); }
       deskEl.dataset.tier = tierName;
       lastAdapt = now;
-    } else if (avg < budget * 0.62 && dprScale < 1 && downSteps < 4 && now - lastAdapt > 4000) {
+    } else if (avg < goal * 1.05 && dprScale < 1 && downSteps < 4 && now - lastAdapt > 4000) {
       setDprScale(Math.min(1, dprScale + 0.1));
       lastAdapt = now;
     }
   }
 
+  let lastTime = 0, lastFrame = 0, restFrames = 0, screenInterval = Infinity;
+  /** Seconds since the previous call, at most 0.1 so nothing jumps after a pause. */
+  function secondsPassed(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+    return dt;
+  }
+
+  /** Put a label's bottom edge at a point in the room. True if it's in frame. */
+  function hang(node, spot) {
+    tmp.copy(spot).project(camera);
+    const y = Math.max(34, ((1 - tmp.y) / 2) * deskEl.clientHeight);   // stay below the top bar
+    node.style.transform = `translate(${((tmp.x + 1) / 2) * deskEl.clientWidth}px, ${y}px) translate(-50%, -100%)`;
+    return Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.95;
+  }
+
   function frame(now) {
     if (!deskEl.isConnected) return;   // boot.js gave up on the room
     requestAnimationFrame(frame);
+    // Right after the first picture, let six frames pass undrawn and only watch
+    // the clock. The shortest gap is the screen's own rhythm: 16.7 ms at 60 Hz,
+    // 33 ms on a laptop saving battery. adaptQuality() can't ask for more.
+    if (!first && restFrames < 6) { screenInterval = Math.min(screenInterval, now - lastFrame); lastFrame = now; restFrames++; return; }
+    lastFrame = now;
     try { draw(now); } catch (err) { if (first) { deskEl.remove(); failed(err); } else throw err; }
   }
   function draw(now) {
-    if (document.hidden || root.dataset.view !== "desk") { clock.getDelta(); prevDrawn = 0; return; }
-    // Behind an open popup the desk is dimmed and blurred. Once the camera
+    if (document.hidden || root.dataset.view !== "desk") { lastTime = now; prevDrawn = 0; return; }
+    // Behind an open popup the desk is dimmed. Once the camera
     // has settled there, stop drawing it: the frozen frame looks the same and
-    // the GPU (and the blur on top) gets to rest.
-    if (!first && !awake && dialog.open && !busy && focusAmt > 0.995 && shownFocus === focusTarget) { clock.getDelta(); prevDrawn = 0; return; }
+    // the GPU gets to rest.
+    if (!first && !awake && dialog.open && !busy && focusAmt > 0.995 && shownFocus === focusTarget) { lastTime = now; prevDrawn = 0; return; }
     // Low tier: when nothing is moving under the visitor's hand, 30 fps is
     // plenty for the idle animations (curtain, dust, steam) and halves the work.
     if (!first && tier.fpsCap && !busy && now - lastRender < 1000 / tier.fpsCap - 2) return;
     lastRender = now;
     if (awake) { awake = false; renderer.shadowMap.needsUpdate = true; }
-    const dt = Math.min(clock.getDelta(), 0.1);
-    const t = clock.elapsedTime;
+    const dt = secondsPassed(now), t = (time += dt);
     const still = reduceMotion.matches;
     const ease = (rate) => (still ? 1 : 1 - Math.exp(-rate * dt));   // frame-rate independent lerp
 
@@ -739,46 +826,40 @@ function init(boot, ready, failed) {
       const target = o === active || o === focusTarget ? 1 : 0;
       const prev = o.hover;
       o.hover += (target - o.hover) * ease(12);
-      o.obj.position.y = o.baseY + o.hover * (o.id === "guitar" ? 0.15 : 0.22);
+      o.obj.position.y = o.home.pos.y + o.hover * (o.id === "guitar" ? 0.15 : 0.22);
       if (Math.abs(prev - o.hover) > 0.0005) { moved = true; for (const m of o.mats) m.emissive.copy(m.userData.baseEmissive).lerp(hoverColor, o.hover * 0.12); }
     }
 
-    // Idle life: curtain, dust, steam, guitar strings, phone glow. These are
-    // slow and small, so they keep running with "reduce motion" on; what that
-    // setting turns off is the camera sway and glides, the desk shaking and
-    // the camera flash.
-    for (const u of updaters) u(t, dt);
+    // Idle life: curtain, dust, steam, guitar strings, phone glow. With
+    // "reduce motion" on they run every 20 s, always for the same moment (long
+    // after any strum or puff of steam), so only the wall clock changes.
+    if (!still) { nextStill = 0; for (const u of updaters) u(t, dt); }
+    else if (now >= nextStill) { nextStill = now + 20000; for (const u of updaters) u(1e5, 10); }
     if (!still) {
       if (quake > 0) {
         quake = Math.max(0, quake - dt * 1.2);
-        const q = quake * quake * 0.035;
-        const nb = byId["nb-quake"].obj, pc = decor.pencils;
-        nb.rotation.y = deg(6) + Math.sin(t * 50) * q;
-        nb.position.x = 5.3 + Math.sin(t * 43) * q;
-        pc.rotation.z = Math.sin(t * 38) * q * 1.5;
-        decor.glass.position.x = -4.5 + Math.sin(t * 47) * q * 0.5;
+        const q = quake * quake * 0.035, { obj, home } = byId["nb-quake"];
+        obj.rotation.y = home.turn + Math.sin(t * 50) * q;
+        obj.position.x = home.pos.x + Math.sin(t * 43) * q;
+        decor.pencils.rotation.z = Math.sin(t * 38) * q * 1.5;
       }
       // the sun drifts very slowly, so shadows breathe
       sun.position.x = -13 + Math.sin(t * 0.05) * 0.8;
     }
 
-    // Floating label above the hovered object
+    // Floating label above the hovered object, and the paper tags
     const lab = hovered || focused;
     if (lab && !dialog.open) {
-      box.setFromObject(lab.obj);
-      tmp.set((box.min.x + box.max.x) / 2, box.max.y + 0.2, (box.min.z + box.max.z) / 2).project(camera);
-      const r = el.getBoundingClientRect();
       if (label.dataset.for !== lab.label) {
         label.dataset.for = lab.label;
-        const verb = lab.act ? "click it" : "click to inspect";
-        label.replaceChildren(h("span", null, lab.label), h("small", null, verb));
+        const fact = lab.act ? "" : factOf(lab);
+        label.replaceChildren(h("span", null, lab.label), fact ? h("small", null, fact) : "");
       }
-      label.style.transform = `translate(${((tmp.x + 1) / 2) * r.width}px, ${((1 - tmp.y) / 2) * r.height}px) translate(-50%, -120%)`;
-      label.classList.add("is-on");
+      hang(label, lab.spot);
       label.classList.toggle("is-focus", lab === focused);
-    } else {
-      label.classList.remove("is-on");
     }
+    label.classList.toggle("is-on", !!lab && !dialog.open);
+    for (const { o, el: tag } of tags) tag.classList.toggle("is-on", hang(tag, o.spot) && o !== lab);
 
     busy = moved || shownFocus !== focusTarget;
     shownFocus = focusTarget;
@@ -791,7 +872,7 @@ function init(boot, ready, failed) {
     if (first) {
       first = false; loader.remove(); deskEl.classList.add("is-ready");
       deskEl.dataset.tier = tierName;
-      ready({ openSection, openRoute, leave() { if (scene.overrideMaterial) xray(false); if (dialog.open) dialog.close(); }, enter() { requestAnimationFrame(resize); } });
+      ready({ openRoute, leave() { A.pause(); if (scene.overrideMaterial) xray(false); if (dialog.open) dialog.close(); }, enter() { A.resume(); requestAnimationFrame(resize); } });
     }
   }
   // Compile every shader before the first frame. Browsers that support
@@ -807,5 +888,8 @@ function init(boot, ready, failed) {
   const compiled = renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => {}) : Promise.resolve();
   renderer.setRenderTarget(null);
   compiled.then(() => rt.dispose());
+  // Send the work to the graphics card now. Without this, the browser can sit
+  // on it for almost a second, because nothing is being drawn yet.
+  renderer.getContext().flush();
   Promise.race([compiled, new Promise((r) => setTimeout(r, 8000))]).then(() => requestAnimationFrame(frame));
 }

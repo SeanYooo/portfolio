@@ -186,20 +186,3 @@ function mergeLevel(root, hookRoot) {
   }
   return removed;
 }
-
-/** Debug helper (?debug): why meshes under `root` were not merged. */
-export function explain(root) {
-  const animated = findAnimated(root);
-  const out = { animated: 0, kids: 0, userData: 0, other: 0, lonely: 0 };
-  const sigs = new Map();
-  root.traverse((m) => {
-    if (!m.isMesh) return;
-    if (animated.has(m)) out.animated++;
-    else if (m.children.length) out.kids++;
-    else if (Object.keys(m.userData).length) out.userData++;
-    else if (!mergeable(m, animated)) out.other++;
-    else { const k = signature(m); sigs.set(k, (sigs.get(k) || 0) + 1); }
-  });
-  for (const n of sigs.values()) if (n === 1) out.lonely++;
-  return out;
-}

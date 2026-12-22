@@ -31,6 +31,11 @@ export function savedPreference() {
   try { return localStorage.getItem("sound") === "on"; } catch (_) { return false; }
 }
 
+/** Go quiet while the visitor is outside the room, without changing their
+ *  saved choice. */
+export function pause() { if (ctx) ctx.suspend(); }
+export function resume() { if (ctx && enabled) ctx.resume(); }
+
 function ensure() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -140,7 +145,7 @@ function stopAmbient() {
 }
 
 function bird() {
-  if (!enabled) return;
+  if (!enabled || ctx.state !== "running") return;
   let t = ctx.currentTime + 0.05;
   const chirps = 2 + Math.floor(Math.random() * 3), base = 2600 + Math.random() * 1400;
   for (let i = 0; i < chirps; i++) {

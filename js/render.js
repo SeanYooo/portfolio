@@ -8,9 +8,10 @@
  * can't break the page or inject markup. That's the same reason you'd use
  * parameterized queries instead of string-building SQL.
  *
- * The section builders (buildProject, buildSkills, ...) return DOM nodes
- * instead of writing into the page directly, so the desk's popups can reuse
- * them (inspect.js), including the hands-on demos.
+ * The builders return DOM nodes instead of writing into the page directly.
+ * The ones that look the same in both views (the short version, the write-up,
+ * the docking chart, the poster, the awards, the demos) are shared with the
+ * desk's popups through window.Render at the bottom.
  */
 
 (function () {
@@ -51,27 +52,27 @@
 
   /* ---------- hands-on demos ----------
    * Each work has a small interactive demo in js/demos/. A demo is an ES
-   * module that exports mount(host, tools). It is only downloaded when its
-   * box is about to be seen, and it only uses listeners on its own elements,
-   * so throwing the box away is all the cleanup it needs.
+   * module that exports mount(host, tools). It is only downloaded when someone
+   * opens it, and it only uses listeners on its own elements, so throwing the
+   * box away is all the cleanup it needs. (index.html adds the version number
+   * to every module's address.)
    * If the download fails (offline, or opened from file://), the box says so
    * and the write-up around it still tells the whole story. */
   const DEMOS = {
-    quakescape: { file: "route", title: "Block the short way", note: "A small rebuild made for this site. The map and penalties are made up; the original 2024 files aren't online." },
+    quakescape: { file: "route", title: "Block the short way", note: "A small rebuild made for this site. The map and penalties are made up." },
     photosynthesis: { file: "booth", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
     tracker: { file: "grade", title: "What do I need on the final?", note: "This runs the plugin's actual calculation file on a made-up course." },
     quercetin: { file: "shallot", title: "Guess the best part", note: null },
   };
-  const VERSION = "2";   // change on each release so browsers don't mix old and new files
 
-  function buildDemo(id, eager) {
+  function buildDemo(id) {
     const d = DEMOS[id];
     if (!d) return null;
     const host = h("div", { class: "demo__host" }, h("p", { class: "demo__say" }, "Loading…"));
     const box = h("section", { class: "demo demo--" + d.file, "aria-label": "Try it: " + d.title },
       h("p", { class: "demo__title" }, h("span", null, "Try it"), d.title), host,
       d.note ? h("p", { class: "demo__fine" }, d.note) : null);
-    const load = () => import(`./demos/${d.file}.js?v=${VERSION}`)
+    import(`./demos/${d.file}.js`)
       .then((m) => m.mount(host, {
         h,
         still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -82,181 +83,128 @@
         console.warn("Demo failed to load", err);
         host.replaceChildren(h("p", { class: "demo__say" }, "This demo couldn't load here. The write-up covers the same idea."));
       });
-    if (eager || !("IntersectionObserver" in window)) load();
-    else {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "300px" });
-      io.observe(box);
-    }
     return box;
   }
 
   /* ---------- section builders ---------- */
 
-  /* A labeled block: small uppercase label, then a list. Skipped if empty. */
-  function block(label, items, cls) {
-    if (!has(items)) return null;
-    return h("div", { class: cls || null },
-      h("p", { class: "label" }, label),
-      h("ul", { class: "list" }, items.map((i) => h("li", null, i))));
+  /* "My part / Outcome / Built with": the short version of any project. */
+  function buildFacts(p) {
+    const row = (label, text, cls) => text ? h("div", { class: cls }, h("dt", null, label), h("dd", null, text)) : null;
+    return h("dl", { class: "facts" }, row("My part", p.part), row("Outcome", p.outcome, "facts__outcome"), row(p.kind === "research" ? "Tools" : "Built with", p.built), row("Note", p.note));
   }
 
-  /* "Role: Lead programmer · Team: 5 · ..." on one line. */
-  function buildFacts(facts) {
-    if (!has(facts)) return null;
-    return h("dl", { class: "card__facts" },
-      facts.map((f) => h("div", { class: "card__fact" }, h("dt", null, f.label), h("dd", null, f.value))));
+  const ul = (list) => has(list) ? h("ul", { class: "list" }, list.map((t) => h("li", null, t))) : null;
+
+  /* The short version, the same in both views: what it is, my part, what came
+   * of it, what it's built with, and where to see it. */
+  function buildShort(p) {
+    return h("div", { class: "short" },
+      h("p", { class: "short__pitch" }, p.pitch),
+      buildFacts(p),
+      has(p.links) ? h("p", { class: "ilinks" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "ibtn"))) : null);
   }
 
-  /* Tools with what each one did. Falls back to plain tags from `tools`. */
-  function buildStack(p) {
-    if (has(p.stack)) {
-      return h("div", { class: "card__stack" },
-        h("p", { class: "label" }, "Stack"),
-        h("ul", { class: "stack" },
-          p.stack.map((s) => h("li", { class: "stack__item" },
-            h("strong", { class: "stack__name" }, s.name),
-            s.use ? h("span", { class: "stack__use" }, s.use) : null))));
-    }
-    return has(p.tools) ? h("ul", { class: "tags", "aria-label": "Tools used" }, p.tools.map((t) => h("li", { class: "tag" }, t))) : null;
+  /* What kind of project and when, in one quiet line (the desk's popups). */
+  function buildWhen(p) {
+    return h("p", { class: "when" }, [p.subtitle, p.when].filter(Boolean).join(" · "));
   }
 
-  /* Everything an interviewer might dig into. It sits in a <details>, so the
-   * page stays short for a quick scan. */
-  function buildDepth(p) {
-    const pairs = (list, a, b) => has(list) ? h("ul", { class: "list" }, list.map((d) => h("li", null, a(d), b(d)))) : null;
-    const part = (label, node) => (node ? h("div", null, h("p", { class: "label" }, label), node) : null);
-    const kids = [
-      p.motivation ? part("Why", h("p", null, p.motivation)) : null,
-      has(p.contributions) && p.contributions.length > 3 ? block("More of what I did", p.contributions.slice(3)) : null,
-      has(p.results) && has(p.outcomes) ? block("Results in full", p.outcomes) : null,
-      block("How it works", p.architecture),
-      part("Decisions", pairs(p.decisions, (d) => h("strong", null, d.title + ". "), (d) => d.text)),
-      part("Challenges", pairs(p.challenges, (c) => [h("strong", null, "Problem: "), c.problem, " "], (c) => [h("strong", null, "Fix: "), c.approach])),
-      p.poster && p.poster.full ? h("figure", { class: "card__poster" },
-        h("a", { href: p.poster.full, target: "_blank", rel: "noopener" },
-          h("img", { src: p.poster.thumb || p.poster.full, alt: p.poster.alt || "Research poster", loading: "lazy", width: "900", height: "1675" })),
-        h("figcaption", null, p.poster.caption || "", p.poster.pdf ? [" ", h("a", { href: p.poster.pdf, download: "" }, "Download PDF")] : null)) : null,
-      p.people ? part("Mentors", h("p", null, p.people)) : null,
-      p.learned ? part("What I learned", h("p", null, p.learned)) : null,
-      buildStack(p),
-    ].filter(Boolean);
-    return kids.length ? h("details", { class: "card__more" }, h("summary", null, "How it works, decisions, and stack"), kids) : null;
+  /* Everything an interviewer might dig into, as { heading: node }. A field
+   * that isn't in content.js gives null, and buildDepth() leaves it out. */
+  function parts(p) {
+    return {
+      why: p.motivation ? h("p", null, p.motivation) : null,
+      did: ul(p.contributions),
+      how: ul(p.architecture),
+      decisions: has(p.decisions) ? h("dl", { class: "pairs" }, p.decisions.map((d) => h("div", null, h("dt", null, d.title), h("dd", null, d.text)))) : null,
+      challenges: has(p.challenges) ? h("dl", { class: "pairs" }, p.challenges.map((c) => h("div", null, h("dt", null, c.problem), h("dd", null, c.approach)))) : null,
+      learned: p.learned ? h("p", null, p.learned) : null,
+      stack: has(p.stack) ? h("dl", { class: "pairs pairs--side" }, p.stack.map((s) => h("div", null, h("dt", null, s.name), h("dd", null, s.use)))) : null,
+    };
+  }
+
+  const titled = (H, label, node) => h("section", null, h(H, { class: "depth__h" }, label), node);
+
+  /* "How I built it": the parts above in reading order, each with a heading. */
+  function buildDepth(p, H = "h3") {
+    const x = parts(p);
+    const rows = [["Why", x.why], ["What I did", x.did], ["How it works", x.how], ["Decisions", x.decisions], ["Challenges", x.challenges], ["What I learned", x.learned], ["Stack", x.stack]];
+    return h("div", { class: "depth" }, rows.filter((r) => r[1]).map(([label, node]) => titled(H, label, node)));
+  }
+
+  function buildPoster(p) {
+    const x = p.poster;
+    if (!x) return null;
+    return h("figure", { class: "poster" },
+      h("a", { href: x.full, target: "_blank", rel: "noopener" }, h("img", { src: x.thumb, alt: x.alt, loading: "lazy", width: "900", height: "1675" })),
+      h("figcaption", null, h("p", null, x.caption),
+        h("p", { class: "poster__links" }, extLink(x.full, "Open full size ↗"), h("a", { href: x.pdf, download: "" }, "Download PDF"))));
   }
 
   /* The seven docking scores as bars from zero. */
   function buildDocking(p) {
+    if (!has(p.docking)) return null;
     const max = Math.max(...p.docking.map((d) => Math.abs(d.value)));
     return h("figure", { class: "dock" },
-      h("figcaption", null, h("strong", null, "My docking runs"), " Predicted binding of quercetin to seven lupus-related proteins, in kcal/mol. More negative means stronger. These are predictions from AutoDock Vina, not measurements."),
-      h("ul", null, p.docking.map((d) => h("li", { title: d.why || null },
+      h("figcaption", null, h("strong", null, "Figure 1. Predicted binding of quercetin to seven lupus-related proteins"), "AutoDock Vina, best pose, in kcal/mol. More negative means stronger. These are predictions, not measurements."),
+      h("ul", null, p.docking.map((d) => h("li", null,
         h("b", null, d.target),
-        h("span", { class: "dock__track" }, h("i", { style: `width:${(Math.abs(d.value) / max) * 100}%` })),
-        h("span", { class: "dock__v" }, d.value.toFixed(1).replace("-", "−"))))));
+        h("span", { class: "dock__track", "aria-hidden": "true" }, h("i", { style: `width:${(Math.abs(d.value) / max) * 100}%` })),
+        h("span", { class: "dock__v" }, d.value.toFixed(1).replace("-", "−")),
+        h("span", { class: "dock__why" }, d.why)))));
   }
 
-  function buildProject(p, headingLevel) {
-    const H = "h" + (headingLevel || 3);
-    // Short results here; the longer version is in the fold below.
-    const short = (has(p.results) ? p.results : p.outcomes || []).filter((x) => !(p.recognition || []).includes(x));
-    const demo = buildDemo(p.id);
-    return h("article", { class: "card" + (demo ? " card--demo" : ""), id: "project-" + p.id, tabindex: "-1" },
-      h("div", { class: "card__text" },
-        h("header", { class: "card__head" },
-          h(H, { class: "card__title" }, p.title),
-          h("p", { class: "card__meta" }, [p.subtitle, p.when].filter(Boolean).join(" · "),
-            p.status ? h("span", { class: "tag tag--status" }, p.status) : null)),
-        h("p", { class: "card__sum" }, p.summary),
-        buildFacts(p.facts),
-        has(short) ? block("Results", short, "card__results") : null,
-        block("What I did", (p.contributions || p.details || []).slice(0, 3)),
-        has(p.recognition) ? block("Recognition", p.recognition) : null,
-        has(p.links) ? h("p", { class: "card__links" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "btn btn--small"))) : null),
-      demo && has(p.docking) ? h("div", { class: "card__side" }, demo, buildDocking(p)) : demo,
-      has(p.limits) ? h("div", { class: "card__limits" }, block("What it does not show", p.limits)) : null,
-      buildDepth(p));
+  /* Awards and organizations: a name, then what it is. */
+  function buildAwards() {
+    return h("ul", { class: "entries" }, C.awards.map((a) => h("li", null, h("strong", null, a.name), a.text ? h("span", null, a.text) : null)));
+  }
+  function buildOrgs() {
+    return h("ul", { class: "entries" }, C.experience.map((e) => h("li", null,
+      h("strong", null, e.role), h("em", null, [e.org, e.when].filter(Boolean).join(" · ")), h("span", null, e.line))));
   }
 
-  /* Strengths, each with the evidence that backs it. */
-  function buildStrengths() {
-    const list = C.profile.strengths;
-    if (!has(list)) return null;
-    return h("ul", { class: "strengths" },
-      list.map((s) => h("li", { class: "strengths__item" },
-        h("strong", { class: "strengths__title" }, s.title),
-        h("span", { class: "strengths__evidence" }, s.evidence))));
+  /* ---------- quick read only ---------- */
+
+  /* A row that opens. The demo behind "Try it" is only built (and its code
+   * only downloaded) the first time the row is opened. */
+  function buildTry(id) {
+    if (!DEMOS[id]) return null;
+    const row = h("details", { class: "more" }, h("summary", null, "Try it: " + DEMOS[id].title));
+    row.addEventListener("toggle", () => row.append(buildDemo(id)), { once: true });
+    return row;
   }
 
-  function buildMusic() {
-    const m = C.music;
-    if (!m) return null;
-    return h("div", { class: "music" },
-      h("h3", { class: "music__title" }, m.title),
-      m.intro ? h("p", null, m.intro) : null,
-      has(m.items)
-        ? h("dl", { class: "card__facts music__items" },
-            m.items.map((i) => h("div", { class: "card__fact" }, h("dt", null, i.label), h("dd", null, i.text))))
-        : null);
+  /* One project: its name in the margin, the short version beside it. */
+  function buildProject(p) {
+    const research = p.kind === "research";
+    return h("article", { class: "work", id: "project-" + p.id, tabindex: "-1" },
+      h("header", null,
+        h("h3", { class: "work__title" }, p.title),
+        h("p", { class: "work__meta" }, h("span", null, p.subtitle), h("span", null, p.when))),
+      h("div", null,
+        buildShort(p),
+        buildDocking(p),
+        has(p.limits) ? titled("h4", "What it does not show", ul(p.limits)) : null,
+        h("div", { class: "work__more" },
+          buildTry(p.id),
+          h("details", { class: "more" }, h("summary", null, research ? "Methods, results, and poster" : "How I built it"),
+            has(p.outcomes) ? titled("h4", "Results in full", ul(p.outcomes)) : null,
+            buildDepth(p, "h4"), buildPoster(p),
+            p.people ? h("p", null, p.people) : null))));
   }
+
+  const projects = (kind) => C.projects.filter((p) => p.kind === kind).map(buildProject);
 
   function buildAbout() {
     return h("div", { class: "prose" }, C.profile.about.map((para) => h("p", null, para)));
   }
 
-  function buildProjectList(kind) {
-    return h("div", { class: "cards" }, C.projects.filter((p) => p.kind === kind).map((p) => buildProject(p)));
-  }
-
-  // A skill item is { name, level, note } or a plain string ("applied").
-  // Levels are defined in C.skillLevels; an unknown level falls back to "applied".
-  function skillItem(i) {
-    const it = typeof i === "string" ? { name: i } : i;
-    const lv = (C.skillLevels || []).find((l) => l.key === it.level) ||
-      (C.skillLevels || []).find((l) => l.key === "applied") || { key: "applied", label: "" };
-    return { name: it.name, note: it.note || null, level: lv.key, label: lv.label };
-  }
-  // Three-dot mark: filled dots = level. Text label for screen readers.
-  function skillMark(level, label) {
-    const n = { deep: 3, applied: 2, course: 1 }[level] || 2;
-    return h("span", { class: "lv lv--" + level, role: "img", "aria-label": label || level },
-      [0, 1, 2].map((k) => h("i", { class: k < n ? "on" : null })));
-  }
-
   function buildSkills() {
-    const levels = C.skillLevels || [];
-    return h("div", null,
-      levels.length ? h("ul", { class: "skills__key" }, levels.map((l) =>
-        h("li", null, skillMark(l.key, l.label), h("b", null, l.label), " " + l.text))) : null,
-      h(
-        "dl",
-        { class: "skills" },
-        C.skills.map((s) =>
-          h("div", { class: "skills__row" },
-            h("dt", null, s.group, h("span", { class: "skills__from" }, s.from)),
-            h("dd", null, h("ul", { class: "tags" }, s.items.map((raw) => {
-              const i = skillItem(raw);
-              return h("li", { class: "tag tag--" + i.level, title: i.label }, skillMark(i.level, i.label), i.name, i.note ? " (" + i.note + ")" : null);
-            }))))
-        )
-      ));
-  }
-
-  function buildExperience() {
-    return h(
-      "ul",
-      { class: "timeline" },
-      C.experience.map((e) =>
-        h("li", { class: "timeline__item" },
-          h("p", { class: "timeline__role" }, h("strong", null, e.role), ", ", e.org),
-          e.when ? h("p", { class: "timeline__when" }, e.when) : null,
-          has(e.details) ? h("ul", { class: "list" }, e.details.map((d) => h("li", null, d))) : null,
-          e.learned ? h("p", { class: "timeline__learned" }, e.learned) : null,
-          has(e.skills) ? h("ul", { class: "tags", "aria-label": "Skills used" }, e.skills.map((k) => h("li", { class: "tag" }, k))) : null)
-      )
-    );
-  }
-
-  function buildAwards() {
-    return h("ul", { class: "list" }, C.awards.map((a) => h("li", null, a)));
+    return h("dl", { class: "skills" }, C.skills.map((s) =>
+      h("div", { class: "skills__row" },
+        h("dt", null, s.group, s.note ? h("span", { class: "skills__from" }, s.note) : null),
+        h("dd", null, s.text || s.items.join(" · ")))));
   }
 
   function buildContact() {
@@ -273,47 +221,50 @@
         c.linkedin ? extLink(c.linkedin, "LinkedIn ↗", "btn") : null,
         c.github ? extLink(c.github, "GitHub ↗", "btn") : null
       ),
-      h("p", { class: "contact__email" }, c.email)
+      h("p", { class: "contact__email" }, h("a", { href: mailto() }, c.email))
     );
   }
 
   /* ---------- page assembly ---------- */
 
-  function section(id, title, ...body) {
-    return h("section", { id, class: "section", "aria-labelledby": id + "-title" },
+  function section(id, title, cls, ...body) {
+    return h("section", { id, class: "section " + cls, "aria-labelledby": id + "-title", tabindex: "-1" },
       h("h2", { id: id + "-title", class: "section__title" }, title), body);
   }
 
-  function renderSimpleView() {
-    const root = document.getElementById("simple");
-    const p = C.profile;
-    const nav = [["research", "Research"], ["projects", "Projects"], ["skills", "Skills"], ["awards", "Awards"], ["experience", "Orgs"], ["about", "About"], ["contact", "Contact"]];
+  /* The three things worth opening first, in both views. */
+  function proofLinks(href) {
+    return C.profile.proof.map((x) => h("li", null, h("a", { href: href(x) }, h("strong", null, x.big),
+      h("span", { class: "proof__long" }, x.text), h("span", { class: "proof__short" }, x.short))));
+  }
+  const smallLine = () => C.profile.heroSmall.map((t) => h("span", null, t));
 
-    root.append(
+  function renderSimpleView() {
+    const p = C.profile, c = C.contact;
+    const fair = C.projects.flatMap((x) => x.recognition || []);
+    document.getElementById("simple").append(
       h("header", { class: "hero" },
         h("div", { class: "hero__text" },
           h("h1", { class: "hero__name" }, p.name),
-          h("p", { class: "hero__headline" }, p.headline),
-          h("p", { class: "hero__intro" }, p.intro),
+          h("p", { class: "hero__line" }, p.hero),
+          h("p", { class: "hero__more" }, p.heroMore),
+          h("p", { class: "hero__small dots" }, smallLine().slice(1)),   // heroMore says the first one
           h("p", { class: "hero__cta" },
-            h("a", { href: mailto(), class: "btn btn--primary" }, "Email me"),
-            C.contact.cv ? h("a", { href: C.contact.cv, class: "btn", download: "" }, "Download CV") : null,
-            C.contact.github ? extLink(C.contact.github, "GitHub ↗", "btn btn--ghost") : null,
-            C.contact.linkedin ? extLink(C.contact.linkedin, "LinkedIn ↗", "btn btn--ghost") : null)),
+            // Email and CV are in the top bar, right above this.
+            c.github ? extLink(c.github, "GitHub ↗", "hero__link") : null,
+            c.linkedin ? extLink(c.linkedin, "LinkedIn ↗", "hero__link") : null)),
+        h("ul", { class: "proof" }, proofLinks((x) => "#project-" + x.project)),
         h("button", { type: "button", class: "hero__room", "data-open-desk": "" },
           h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }),
           h("span", null, "Step into the room"))),
-      has(p.proof) ? h("ul", { class: "proof" }, p.proof.map((x) => h("li", null, h("a", { href: "#project-" + x.project }, h("strong", null, x.big), h("span", null, x.text))))) : null,
-      h("nav", { class: "jump", "aria-label": "Sections" }, nav.map(([id, label]) => h("a", { href: "#" + id }, label))),
-      section("research", "Research", buildProjectList("research")),
-      section("projects", "Projects",
-        C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null,
-        buildProjectList("software")),
-      section("skills", "Skills", buildSkills()),
-      section("awards", "Awards and scholarships", buildAwards()),
-      section("experience", "Organizations", buildExperience()),
-      section("about", "About", buildAbout(), buildMusic()),
-      section("contact", "Contact", buildContact())
+      section("projects", "Projects", "", C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null, projects("software")),
+      section("research", "Research", "", projects("research")),
+      section("skills", "Skills", "section--side", buildSkills()),
+      section("awards", "Awards and scholarships", "section--side", h("div", null,
+        h("ul", { class: "entries" }, fair.map((t) => h("li", null, h("strong", null, t)))), buildAwards())),
+      section("experience", "Organizations", "section--side", buildOrgs()),
+      section("about", "About", "section--side", buildAbout()),
+      section("contact", "Contact", "section--side", buildContact())
     );
   }
 
@@ -329,16 +280,18 @@
     document.getElementById("year").textContent = new Date().getFullYear();
   }
 
-  // Shared with the desk popups (js/desk3d/inspect.js).
-  window.Render = { h, buildDemo, buildProject, buildStrengths, buildMusic, buildAbout, buildProjectList, buildSkills, skillItem, skillMark, buildExperience, buildAwards, buildContact };
-
   /* The strip under the 3D room: who this is and three things worth opening.
-   * The name and pitch are static HTML; the proof links come from content.js. */
+   * index.html has the first line too, for the first paint and for search
+   * engines; setting it again here keeps the two from drifting apart. */
   function renderIntro() {
-    const slot = document.getElementById("intro-proof");
-    if (slot && has(C.profile.proof)) slot.append(...C.profile.proof.map((x) =>
-      h("li", null, h("a", { href: "#/" + x.route }, h("strong", null, x.big), h("span", null, x.text)))));
+    const p = C.profile;
+    document.getElementById("intro-hero").textContent = p.hero;
+    document.getElementById("intro-small").append(...smallLine());
+    document.getElementById("intro-proof").append(...proofLinks((x) => "#/" + x.route));
   }
+
+  // Shared with the desk popups (js/desk3d/inspect.js).
+  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildPoster, buildAwards, buildOrgs, parts, ul };
 
   wireTopBar();
   renderIntro();
