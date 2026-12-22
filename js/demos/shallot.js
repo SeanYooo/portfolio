@@ -1,20 +1,14 @@
 /*
  * shallot.js: the research demo.
  * Guess which part of the shallot did best in the lab assay, then see all
- * eight measured values (manuscript Table 18). Bars start at zero so the
+ * eight measured values (`assay` in content.js). Bars start at zero so the
  * differences look as small as they are.
  */
-const PARTS = [
-  { id: "skin", name: "Skin", fresh: 92.78, dried: 89.5 },
-  { id: "flesh", name: "Flesh", fresh: 83.95, dried: 87.15 },
-  { id: "roots", name: "Roots", fresh: 78.84, dried: 80.1 },
-  { id: "shoots", name: "Shoots", fresh: 75.89, dried: 81.19 },
-];
-const CONTROL = { name: "Diclofenac sodium", value: 89.0 };
+const { parts: PARTS, control: CONTROL } = window.CONTENT.projects.find((p) => p.assay).assay;
 const NS = "http://www.w3.org/2000/svg";
 const s = (tag, attrs, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; };
 
-export function mount(host, { h }) {
+export function mount(host, { h, known }) {
   const say = h("p", { class: "demo__say", "aria-live": "polite" });
   const buttons = {};
   // One shallot, drawn as four shapes that light up with their buttons.
@@ -50,6 +44,8 @@ export function mount(host, { h }) {
       ? "Right. The skin, the part people throw away, scored highest: 92.78% fresh."
       : `${p.name} reached ${Math.max(p.fresh, p.dried).toFixed(2)}% at best. The skin, the part people throw away, scored highest: 92.78% fresh.`;
   }
+  // On the front page the visitor has already peeled it, so skip the guessing.
+  if (known) { reveal(PARTS[0]); host.replaceChildren(chart); return; }
   host.replaceChildren(h("div", { class: "sh" }, svg,
     h("div", { class: "sh__side" },
       h("p", { class: "demo__ask" }, "We tested four parts of the shallot in the lab. Which one do you think worked best?"),

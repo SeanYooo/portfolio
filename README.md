@@ -3,11 +3,11 @@
 Plain HTML, CSS, and JavaScript. No build step.
 
 ## Edit content
-Everything you'd change is in `js/content.js`. To add a project, copy one object in `projects` and edit it. It shows up in the quick read and in the laptop's list. A notebook of its own on the desk also needs an entry in `OBJECTS` in `js/desk3d/main.js`.
+Everything you'd change is in `js/content.js`. To add a project, copy one object in `projects` and edit it. It shows up on the front page and in the laptop's list. A notebook of its own on the desk also needs an entry in `OBJECTS` in `js/desk3d/main.js`.
 
 ## Two views, one source
-- **3D room** (default): `js/desk3d/`. Objects open popups.
-- **Quick read**: everything on one page, built by `js/render.js`. It never downloads three.js, and a demo's code only when someone opens it. Link straight to it with `?view=quick`, for example in an application form.
+- **Front page, or quick read** (default): everything on one page, built by `js/render.js` and styled in `css/front.css`. It opens with a shallot to peel, then quercetin dropping into seven wells (`js/peel.js`, plain Canvas 2D). It never downloads three.js, and loads a demo's code only when it's needed. `?view=quick` always opens it.
+- **3D room**: `js/desk3d/`, one click away. Objects open popups. `?view=room` links straight to it.
 - `js/boot.js` switches between them, and handles the header links and number keys (1 to 8). If the room can't start (no WebGL, blocked file, crash, lost graphics context) it shows the quick read.
 
 Links like `#/projects` or `#/project/quakescape` work in both views.
@@ -16,10 +16,10 @@ The short version of a project, its write-up, the docking chart, the poster and 
 
 ## Demos
 Each one is a small module in `js/demos/` that exports `mount(host, tools)`. The list is in `DEMOS` in `js/render.js`.
-- `route.js`: Dijkstra with smoke and crowd penalties. A rebuild with a made-up map, not the 2024 code.
+- `route.js`: Dijkstra with smoke and crowd penalties, on a made-up map. New for this site; the 2024 QuakEscape code only estimates an evacuation time.
 - `booth.js` and `flowers.js`: the photo strip compositor, with the booth's illustrated test guests.
 - `grade.js`: runs `tracker-core.js`, an unchanged copy of the Student Tracker's `core.js`. Copy it again when the plugin changes.
-- `shallot.js`: the eight assay values from the manuscript's Table 18.
+- `shallot.js`: the eight assay values from the manuscript's Table 18 (`assay` in `js/content.js`, which the peel uses too).
 
 The route and booth demos send `demo:route` and `demo:booth` events, and the room redraws its corkboard and photo strip from them.
 
@@ -29,14 +29,14 @@ Browsers block modules on pages opened straight from disk, so serve the folder:
 ```
 python3 -m http.server 8000
 ```
-then go to http://localhost:8000. Opening `index.html` directly still shows the quick read, without the demos.
+then go to http://localhost:8000. Opening `index.html` directly still shows the front page, without the demos.
 
 ## Deploy (GitHub Pages)
 Pages serves the `master` branch.
 
-**On every release, change the version number.** In `index.html`, replace every `?v=4` with `?v=5`, and so on. Browsers keep old files for a while, and this makes them fetch the new ones. The number is on the stylesheets and scripts, and a small script in the head passes it on to every module through an import map. If you add a module file, add it to the list in that script.
+**On every release, change the version number.** In `index.html`, replace every `?v=5` with `?v=6`, and so on. Browsers keep old files for a while, and this makes them fetch the new ones. The number is on the stylesheets and scripts, and a small script in the head passes it on to every module through an import map. If you add a module file, add it to the list in that script.
 
-If you change how the room looks, retake `assets/img/room.webp` (quick read) and `assets/img/og.jpg` (link previews, 1200x630).
+If you change how the room looks, retake `assets/img/room.webp` (1200x750, on the front page). `assets/img/og.jpg` (link previews, 1200x630) shows the peel. `assets/img/strip-*.webp` are cropped from the booth repo's `docs/strips.jpg`.
 
 ## How the 3D desk is organized
 - `js/desk3d/main.js`: quality tiers, renderer + post-processing (GTAO, color grade, bloom), lights, clicking (raycasting), camera focus, popups and their Back button behavior, previous/next, paper tags, X-ray, keyboard mirror

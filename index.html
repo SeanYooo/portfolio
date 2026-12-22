@@ -4,38 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sean Caguiwa · CS student, Ateneo</title>
-  <meta name="description" content="Sean Caguiwa is a first-year Computer Science student at Ateneo de Manila University, open to internships. Web apps, an open-source student tracker, and molecular docking for a lupus study.">
-  <meta name="theme-color" content="#FFF4E2">
+  <meta name="description" content="Sean Caguiwa is a first-year CS student at Ateneo working toward bioinformatics. Docking and statistics for a lupus study on shallot skin, a school photobooth, and an open-source student tracker.">
+  <meta name="theme-color" content="#38102A">
   <link rel="canonical" href="https://seanyooo.github.io/portfolio/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://seanyooo.github.io/portfolio/">
   <meta property="og:title" content="Sean Caguiwa · CS student, Ateneo">
-  <meta property="og:description" content="First-year Computer Science student, open to internships. A browser photobooth, an open-source student tracker, and molecular docking, all on one desk.">
+  <meta property="og:description" content="This is the part people throw away. Peel a shallot, see what my team found, and look at what I build.">
   <meta property="og:image" content="https://seanyooo.github.io/portfolio/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A 3D desk by a sunset window with a laptop, notebooks, a shallot, and two guitars.">
+  <meta property="og:image:alt" content="A shallot being peeled, beside the words: This is the part people throw away.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C2352B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23FFF4E2'%3ESC%3C/text%3E%3C/svg%3E">
 
-  <!-- Preload the two fonts so text doesn't flash in a fallback font. -->
+  <!-- Preload the main font so text doesn't flash in a fallback font. -->
   <link rel="preload" href="assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Caveat (handwriting) is mostly drawn into 3D textures, so the page
        wouldn't request it early by itself; the desk waits for it before painting them. -->
   <link rel="preload" href="assets/fonts/caveat-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?v=4">
-  <link rel="stylesheet" href="css/desk.css?v=4">
-  <link rel="stylesheet" href="css/inspect.css?v=4">
-  <link rel="stylesheet" href="css/demos.css?v=4">
+  <link rel="stylesheet" href="css/base.css?v=5">
+  <link rel="stylesheet" href="css/desk.css?v=5">
+  <link rel="stylesheet" href="css/inspect.css?v=5">
+  <link rel="stylesheet" href="css/demos.css?v=5">
+  <link rel="stylesheet" href="css/front.css?v=5">
   <!-- Two jobs, both before anything else loads.
        1. Versions. Browsers keep old files for a while, and a new page with an
-          old script breaks. So every file is asked for as name?v=4: change
+          old script breaks. So every file is asked for as name?v=5: change
           that number everywhere in this file on each release. The import map
           passes the same number on to the modules, which import each other by
           plain name.
        2. Pick the view before the page paints, so there's no flash of the
-          wrong one. ?view=quick in a link always opens the quick read. Only
+          wrong one. ?view=quick in a link always opens the front page (the
+          quick read), ?view=room the 3D room. Only
           the 3D view downloads three.js, so its preloads are added here too. -->
   <script>
     (function () {
@@ -46,9 +47,10 @@
       room.concat(demos).forEach(function (f) { map.imports["./js/" + f] = "./js/" + f + "?" + version; });
       var tag = document.createElement("script"); tag.type = "importmap"; tag.textContent = JSON.stringify(map); document.head.append(tag);
 
-      var v = "desk";
-      try { if (localStorage.getItem("view") === "simple") v = "simple"; } catch (e) {}
+      var v = "simple";   // the front page; a reload stays in the view you were in
+      try { if (sessionStorage.getItem("view") === "desk") v = "desk"; } catch (e) {}
       if (/[?&]view=quick\b/.test(location.search)) v = "simple";
+      if (/[?&]view=room\b/.test(location.search)) v = "desk";
       document.documentElement.dataset.view = v;
       if (v === "desk") room.forEach(function (f) {
         var l = document.createElement("link"); l.rel = "modulepreload"; l.href = map.imports["./js/" + f]; document.head.append(l);
@@ -65,8 +67,8 @@
     <!-- The one navigation, in both views. boot.js opens the section in the
          room, or scrolls to it in the quick read. -->
     <nav class="topbar__nav" aria-label="Sections">
-      <a href="#/projects">Projects</a>
       <a href="#/research">Research</a>
+      <a href="#/projects">Projects</a>
       <a href="#/skills">Skills</a>
       <a href="#/awards">Awards</a>
       <a href="#/about">About</a>
@@ -96,7 +98,7 @@
          the rest from content.js. -->
     <section class="intro" data-desk-only aria-label="Introduction">
       <div class="intro__who">
-        <h1 class="intro__name"><span class="sr-only">Sean Caguiwa. </span><span id="intro-hero">First-year BS Computer Science student at Ateneo de Manila University, open to internships.</span></h1>
+        <h1 class="intro__name"><span class="sr-only">Sean Caguiwa. </span><span id="intro-hero">I'm a first-year CS student at Ateneo working toward bioinformatics, looking for an internship or a lab to learn in.</span></h1>
         <p class="intro__small dots" id="intro-small"></p>
       </div>
       <ul class="proof" id="intro-proof"></ul>
@@ -108,7 +110,7 @@
     <noscript>
       <div class="simple">
         <h1>Sean Michael S. Caguiwa</h1>
-        <p>First-year BS Computer Science student at Ateneo de Manila University, open to internships. This site needs JavaScript to show my projects.</p>
+        <p>I'm a first-year CS student at Ateneo working toward bioinformatics, looking for an internship or a lab to learn in. This site needs JavaScript to show my projects.</p>
         <p>Email: sean.michael.caguiwa@student.ateneo.edu ·
            <a href="https://www.linkedin.com/in/sean-caguiwa">LinkedIn</a> ·
            <a href="assets/Caguiwa_CV.pdf">Download my CV</a></p>
@@ -141,9 +143,10 @@
 
   <!-- Order matters: content first, then the code that reads it.
        `defer` downloads in parallel but runs in order after the HTML is parsed. -->
-  <script src="js/content.js?v=4" defer></script>
-  <script src="js/render.js?v=4" defer></script>
+  <script src="js/content.js?v=5" defer></script>
+  <script src="js/peel.js?v=5" defer></script>
+  <script src="js/render.js?v=5" defer></script>
   <!-- boot.js owns the view switch and loads the 3D room when it's needed. -->
-  <script src="js/boot.js?v=4" defer></script>
+  <script src="js/boot.js?v=5" defer></script>
 </body>
 </html>

@@ -165,6 +165,8 @@
   font: 650 1rem/1.4 var(--font-body); text-align: left; cursor: pointer;
 }
 .os__item small { display: block; font-size: 0.875rem; font-weight: 400; line-height: 1.4; color: #5C4636; }
+.nb__ai { margin: 16px 0 0; color: var(--ink-soft); }
+.os__note { margin: auto 0 0; padding: 12px 12px 4px; font-size: 0.875rem; line-height: 1.45; color: #5C4636; }
 .os__item:hover { background: rgb(46 32 24 / 0.07); }
 /* selected row: the deep navy highlight of an old file manager */
 .os__item[aria-current="true"] { background: #2B3A5C; color: #FFF4E2; }
@@ -378,6 +380,7 @@
   .inspect[data-skin="os"] .inspect__body { overflow-y: auto; }
   .os { display: block; height: auto; }
   .os__side { display: grid; grid-template-columns: 1fr 1fr; padding: 8px; border-right: 0; border-bottom: 1px solid rgb(46 32 24 / 0.2); }
+  .os__note { grid-column: 1 / -1; padding: 6px 12px; }
   .os__item { min-height: 44px; padding: 6px 12px; font-size: 0.9375rem; }
   .os__item small { display: none; }
   .os__pane { overflow: visible; padding: 20px 18px 26px; }

@@ -2,7 +2,8 @@
  * boot.js
  * -------
  * Owns everything the two views share: the view switch, the section links in
- * the header, number keys, and #/ links. It also loads the 3D room, and only
+ * the header, number keys, and #/ links. The front page (the quick read) is
+ * the default; the room is one click away. It also loads the 3D room, and only
  * when the visitor is actually in it.
  *
  * If the room can't start for any reason (old browser, blocked file, a bug),
@@ -19,8 +20,8 @@
   // the section sits in the quick read. Music is an aside: it has a number key
   // and the guitars, but no place in the header or the previous/next order.
   const SECTIONS = [
-    { key: "projects", label: "Projects", anchor: "projects" },
     { key: "research", label: "Research", anchor: "research" },
+    { key: "projects", label: "Projects", anchor: "projects" },
     { key: "skills", label: "Skills", anchor: "skills" },
     { key: "awards", label: "Awards", anchor: "awards" },
     { key: "about", label: "About", anchor: "about" },
@@ -76,7 +77,8 @@
     if (desk && v !== "desk") desk.leave();
     root.dataset.view = v;
     toggle.textContent = v === "desk" ? "Quick read" : "3D room";
-    if (remember) try { localStorage.setItem("view", v); } catch (_) {}
+    if (remember) try { sessionStorage.setItem("view", v); } catch (_) {}
+    document.querySelector('meta[name="theme-color"]').content = v === "desk" ? "#FFF4E2" : "#38102A";
     if (v === "desk") loadDesk();
   }
   function go(v) {
