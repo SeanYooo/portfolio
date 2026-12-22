@@ -19,39 +19,24 @@ window.CONTENT = {
   profile: {
     name: "Sean Michael S. Caguiwa",
     shortName: "Sean Caguiwa",
-    headline: "Computer Science student at Ateneo de Manila University",
-    intro:
-      "I'm working toward bioinformatics, data science, and quantitative analysis. I like using code to model problems from biology and chemistry.",
+    // The first lines a visitor reads, in the room and in the quick read.
+    hero: "First-year BS Computer Science student at Ateneo de Manila University, open to internships.",
+    heroMore:
+      "I'm working toward bioinformatics and data science. I build web apps with AI coding tools, and I did the docking and statistics for a lupus study that won 1st place at our division science fair.",
+    // The first item only shows in the room: heroMore already says it in the quick read.
+    heroSmall: ["Working toward bioinformatics and data science", "DOST-SEI Scholar", "Valedictorian, Rank 1 of 981"],
     about: [
       "I'm a first-year Computer Science student at Ateneo, from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
-      "In senior high I wanted to work in a lab. Leading the computational side of a research project changed that. Running molecular docking showed me I could model chemistry and biology with code, and that's the work I want to keep doing.",
+      "In senior high I wanted to work in a lab. Then I ran molecular docking for a research project and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
       "Outside class I play guitar and bass. I play in a band at church, and on my own I play rock, post-hardcore, emo, and OPM.",
     ],
     // Three things worth opening first. `route` opens the popup on the desk,
-    // `project` is the matching card in the quick read.
+    // `project` is the matching card in the quick read, `short` is the
+    // one-line version for phones.
     proof: [
-      { big: "1st place", text: "division science fair, for a lupus drug-candidate study I did the docking and statistics on", route: "research", project: "quercetin" },
-      { big: "₱2,500 profit", text: "from ₱500 of materials, with a browser photobooth used at school events for two years", route: "project/photosynthesis", project: "photosynthesis" },
-      { big: "63 tests", text: "behind the grade engine in my open-source student tracker", route: "project/tracker", project: "tracker" },
-    ],
-    // Each strength points to something on this site that backs it up.
-    strengths: [
-      {
-        title: "Shipping things people use",
-        evidence: "PHOTOSYNTHESIS turned ₱500 of materials into ₱2,500 in profit and was used at school events for two years, then a school club adopted it.",
-      },
-      {
-        title: "Computational modeling",
-        evidence: "Docked quercetin against seven lupus-related proteins in AutoDock Vina; the strongest predicted binding was S100A8 at −10.1 kcal/mol.",
-      },
-      {
-        title: "Leading the technical work on a team",
-        evidence: "Team leader on QuakEscape, and did the computational work and statistics on a 5-person research study.",
-      },
-      {
-        title: "Explaining research to others",
-        evidence: "Ran statistical support sessions for student researchers, and was invited back to lead a research ethics workshop.",
-      },
+      { big: "₱2,500 profit", text: "from ₱500 of materials, with a browser photobooth used at school events for two years", short: "with a browser photobooth", route: "project/photosynthesis", project: "photosynthesis" },
+      { big: "63 tests", text: "on the calculations in my open-source student tracker", short: "on my open-source student tracker", route: "project/tracker", project: "tracker" },
+      { big: "1st place", text: "at the division science fair, for a lupus research study where I did the docking and statistics", short: "at the division science fair", route: "research", project: "quercetin" },
     ],
   },
 
@@ -63,10 +48,19 @@ window.CONTENT = {
     cvPreview: "assets/img/cv-preview.webp", // image of page 1, shown before download
   },
 
-  // Shown once at the top of the Projects section.
+  // Shown once at the top of the Projects section in the quick read.
   projectsNote: "I build my projects with the help of AI coding tools.",
 
   // kind: "software" shows under Projects, "research" under Research.
+  // Every project starts with the short version, the same in both views:
+  //   pitch    what it is, in a sentence or two
+  //   part     what I did
+  //   outcome  what came of it (leave out if there is nothing to claim)
+  //   built    the main tools
+  //   note     something a reader should know, set apart from the outcome
+  //   short    one fact for the label on the desk
+  //   why      a line or two from `motivation`, for the notebook's left page
+  // The fields after `links` fill "How I built it".
   projects: [
     {
       id: "photosynthesis",
@@ -74,26 +68,21 @@ window.CONTENT = {
       title: "PHOTOSYNTHESIS",
       subtitle: "Browser photobooth for school events",
       when: "2025, rebuilt 2026",
-      summary:
-        "A photobooth that runs in a browser. Guests take six shots, keep four, pick a frame, and get a print-ready strip, plus a moving version on their phone through a QR code.",
-      role: "Lead developer on a team of 5. A groupmate designed the frames. I built it with AI coding tools: I decided what it needed to do, prompted the changes, read and tested the output, and fixed what broke.",
-      details: [
-        "Made for an entrepreneurship class, then adopted by P-VALUE Club.",
-        "The next batch at my school ran it at the school's Caravan.",
-      ],
-      results: ["Turned ₱500 of materials into ₱2,500 in profit, a 500% return", "Used at school events for two years"],
-      tools: ["JavaScript", "HTML Canvas", "getUserMedia", "MediaRecorder"],
+      short: "₱2,500 profit from ₱500",
+      pitch: "A browser photobooth: take six shots, keep four, pick a frame, and get a strip to print or save by QR code.",
+      part: "Led development on a team of 5. I set the features, directed AI coding tools, and tested the result. A groupmate designed the frames; another added printing, upload consent, and the idle reset.",
+      outcome: "₱500 of materials into ₱2,500 in profit. Used at school events for two years and adopted by P-VALUE Club.",
+      built: "JavaScript, Canvas, getUserMedia, MediaRecorder",
       links: [
         { label: "Try the live booth", url: "https://seanyooo.github.io/photosynthesisbooth/" },
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/photosynthesisbooth" },
       ],
 
-      // Deeper fields, shown in the popup and the simple view.
+      why: "We'd used commercial photobooths and wanted one with our own frames and customization.",
+
       // Architecture details below come from the live site's app.js.
-      overview:
-        "A photobooth that needs only a laptop, a webcam, and a browser. Guests take a burst of photos, pick their favorites, choose a frame, and leave with a printable photo strip.",
       motivation:
-        "We'd used commercial photobooths and wanted one with our own frames and customization. A browser app meant all we needed was a laptop and a webcam. We first built it for an entrepreneurship class as something we could sell.",
+        "We'd used commercial photobooths and wanted one with our own frames and customization. A browser app meant all we needed was a laptop and a webcam. We first built it for an entrepreneurship class as something we could sell. It was used at school events for two years, adopted by P-VALUE Club, and run by the next batch at the school's Caravan.",
       contributions: [
         "Defined the features and the guest flow, from countdown to print, based on how people use booths at events.",
         "Directed the implementation with AI coding tools (Claude Code) and reviewed each change before keeping it. I didn't write most of the code by hand.",
@@ -112,20 +101,12 @@ window.CONTENT = {
       ],
       decisions: [
         {
-          title: "Upload only with consent",
-          text: "Nothing leaves the laptop until the guest taps to get a QR code. The page tells them anyone with the link can view it.",
-        },
-        {
           title: "Save the freeze-frame, not a new capture",
           text: "The saved photo comes from the same mirrored frame the guest saw on screen, so it matches the preview exactly.",
         },
         {
           title: "MP4 first, WebM as fallback",
           text: "The recorder prefers H.264 MP4 so the video plays on iPhones, and falls back to WebM elsewhere. Browsers without MediaRecorder still get the photo booth.",
-        },
-        {
-          title: "Built for an unattended booth",
-          text: "The result screen resets itself after 60 seconds of no input, with a warning first, and pauses while an upload runs. A clicker or the space bar can trigger the shutter.",
         },
       ],
       challenges: [
@@ -146,11 +127,6 @@ window.CONTENT = {
           approach: "The replay renders by wall-clock time, since captureStream records in real time.",
         },
       ],
-      outcomes: [
-        "Turned ₱500 of materials into ₱2,500 in profit, a 500% return",
-        "Used at school events for two years",
-        "Adopted by P-VALUE Club and run by the next batch at the school's Caravan",
-      ],
       learned:
         "My job was knowing what it should do, catching what the AI got wrong, and testing it until it held up at a real event. No automated tests yet; that's the next thing I'd add.",
       stack: [
@@ -163,60 +139,6 @@ window.CONTENT = {
         { name: "qrcodejs", use: "Drawing the QR code" },
         { name: "GitHub Pages", use: "Hosting" },
       ],
-      facts: [
-        { label: "Role", value: "Lead developer (AI-directed)" },
-        { label: "Team", value: "5" },
-        { label: "Platform", value: "Web browser" },
-        { label: "Status", value: "Live" },
-      ],
-    },
-    {
-      id: "quakescape",
-      kind: "software",
-      title: "QuakEscape",
-      subtitle: "Disaster evacuation route planner",
-      when: "2024",
-      summary:
-        "An HTML-based app that suggests safer evacuation routes during a disaster, not just the shortest ones.",
-      role: "Team leader and lead programmer, on a team of 5.",
-      details: [
-        "Routes with a modified Dijkstra's algorithm that weighs disaster conditions instead of distance alone.",
-        "Another student later borrowed it for the Cavite division science and technology fair, where it placed 2nd. My team didn't enter it ourselves.",
-      ],
-      results: [],
-      tools: ["HTML", "Dijkstra's algorithm"],
-      links: [],
-
-      overview:
-        "In a disaster, the shortest way out is not always the safest. QuakEscape treats an area as a graph and picks routes that avoid dangerous or crowded paths.",
-      motivation:
-        "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people find safer evacuation routes.",
-      contributions: [
-        "Led the team of 5 as team leader and lead programmer.",
-        "Worked on the routing logic: a modified Dijkstra's algorithm with disaster-specific costs.",
-      ],
-      architecture: [
-        "The area is modeled as a graph of paths. Map and path data are entered by the user, with the option of using prebuilt evacuation paths from local government units (LGUs).",
-        "Dijkstra's algorithm finds the lowest-cost route, where a path's cost includes conditions such as smoke and how many people are in an area, not only its length.",
-        // TODO(Sean): exact weighting of the smoke and crowd factors, if the project documents turn up
-      ],
-      decisions: [
-        { title: "Safest path over shortest path", text: "Plain Dijkstra minimizes distance. We changed the edge costs so the algorithm avoids smoke-filled or crowded routes even when they are shorter." },
-      ],
-      challenges: [],
-      outcomes: [
-        "Another student later borrowed it for the Cavite division science and technology fair, where it placed 2nd. My team didn't enter it ourselves.",
-      ],
-      stack: [
-        { name: "HTML (web-based)", use: "The app itself" },
-        { name: "Dijkstra's algorithm (modified)", use: "Finding the lowest-cost evacuation route with disaster-specific edge costs" },
-      ],
-      facts: [
-        { label: "Role", value: "Team leader, lead programmer" },
-        { label: "Team", value: "5" },
-        { label: "When", value: "2024" },
-        { label: "Platform", value: "Web (HTML)" },
-      ],
     },
     {
       id: "tracker",
@@ -224,24 +146,21 @@ window.CONTENT = {
       title: "Student tracker",
       subtitle: "Obsidian plugin for grades, deadlines, and money",
       when: "2026",
-      status: "Early release (v0.1.0)",
-      summary:
-        "A plugin and vault I built for my own semester. It works out my grades, tells me what I need on the final, puts every deadline on one calendar, and shows how much of my allowance I can still spend.",
-      role: "Solo project, built with AI coding tools (Claude Code).",
-      details: [],
-      results: [],
-      tools: ["JavaScript", "Obsidian plugin API", "Obsidian Bases", "Node (tests)"],
+      short: "63 calculation tests",
+      pitch: "An Obsidian plugin that tracks grades, deadlines, and money, and tells me what I need on the final.",
+      part: "Solo, built with AI coding tools. I designed the data model, set the grade rules, and kept the formulas separate so they could be tested.",
+      outcome: "v0.1.0, open source (MIT), 63 calculation tests",
+      built: "JavaScript, Obsidian API, Node",
       links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" }],
+      why: "A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
 
-      overview:
-        "A tool for my own academic workflow: grades, deadlines, and money in one place, stored as plain Markdown notes on my own device.",
       motivation:
         "For a while I stopped keeping up. Deadlines slipped, I found out my grades when they were already final, and my allowance disappeared. A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
       contributions: [
         "Designed the data model: every course, assessment, account, and transaction is a Markdown note with properties, so the data stays readable without the plugin.",
         "Specified the grade rules real syllabi need: earned, projected, and official grades kept apart, and a blank score never counted as zero.",
         "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs.",
-        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and checked it with 63 calculation tests and a smoke test that renders every page.",
+        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and checked it with 63 calculation tests and a 316-check smoke test that renders every page.",
         "Removed my own data and released it as open source (MIT).",
       ],
       architecture: [
@@ -255,18 +174,43 @@ window.CONTENT = {
         { title: "Plain notes as the database", text: "Storing records as Markdown with properties means nothing is locked inside the plugin. If it breaks, the data is still readable." },
         { title: "Engine separate from the UI", text: "Keeping the formulas out of Obsidian code made them testable on their own, which matters when the output is someone's grade." },
       ],
-      outcomes: ["63 calculation tests and a 316-check smoke test, all passing", "Public on GitHub under the MIT license"],
       stack: [
         { name: "JavaScript", use: "The whole plugin, no dependencies" },
         { name: "Obsidian plugin API", use: "Pages, commands, and modals" },
         { name: "Obsidian Bases", use: "Tables over the Markdown records" },
         { name: "Node", use: "Running the unit and smoke tests" },
       ],
-      facts: [
-        { label: "Role", value: "Solo" },
-        { label: "Status", value: "v0.1.0, public" },
-        { label: "Language", value: "JavaScript" },
-        { label: "Tests", value: "63 + smoke test" },
+    },
+    {
+      id: "quakescape",
+      kind: "software",
+      title: "QuakEscape",
+      subtitle: "Evacuation route planner",
+      when: "2024",
+      short: "Routes around smoke and crowds",
+      pitch: "An evacuation route planner that avoids smoke and crowds, even when the safer way is longer.",
+      part: "Team leader and lead programmer on a team of 5, AI-assisted. I worked on the routing logic.",
+      built: "HTML, modified Dijkstra's algorithm",
+      note: "The original 2024 files aren't available, so the demo is a rebuild. Another student later borrowed the project and placed 2nd at the division fair. My team didn't enter it.",
+      links: [],
+      why: "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people find safer evacuation routes.",
+
+      motivation:
+        "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people find safer evacuation routes.",
+      contributions: [
+        "Led the team of 5 as team leader and lead programmer.",
+        "Worked on the routing logic: a modified Dijkstra's algorithm with disaster-specific costs.",
+      ],
+      architecture: [
+        "The area is modeled as a graph of paths. Map and path data are entered by the user, with the option of using prebuilt evacuation paths from local government units (LGUs).",
+        "Dijkstra's algorithm finds the lowest-cost route, where a path's cost includes conditions such as smoke and how many people are in an area, not only its length.",
+      ],
+      decisions: [
+        { title: "Safest path over shortest path", text: "Plain Dijkstra minimizes distance. We changed the edge costs so the algorithm avoids smoke-filled or crowded routes even when they are shorter." },
+      ],
+      stack: [
+        { name: "HTML (web-based)", use: "The app itself" },
+        { name: "Dijkstra's algorithm (modified)", use: "Finding the lowest-cost evacuation route with disaster-specific edge costs" },
       ],
     },
     {
@@ -275,13 +219,12 @@ window.CONTENT = {
       title: "This room",
       subtitle: "A 3D portfolio with no framework and no build step",
       when: "2026",
-      summary:
-        "The desk you came in through. Every object is modeled in code, and the site adjusts its rendering to the device it runs on.",
-      role: "I set the direction, picked what to keep or throw out, and reviewed the result. AI coding tools (Claude Code) wrote most of the code.",
-      tools: ["JavaScript", "Three.js", "WebGL", "HTML", "CSS"],
+      short: "3D, no framework",
+      pitch: "This portfolio: a 3D desk modeled in code, with a one-page version for quick reading.",
+      part: "Solo. I set the direction and reviewed the result. AI coding tools wrote most of the code.",
+      outcome: "Draw calls per frame cut from 1,658 to 392 on the lowest quality level",
+      built: "JavaScript, Three.js",
       links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/portfolio" }],
-      overview:
-        "The desk you came in through. Every object is modeled in code instead of downloaded, and each one opens a part of my work.",
       motivation:
         "I wanted a portfolio that feels like my desk. The first version was a flat illustration. I dropped it because it felt weak and had it rebuilt in 3D.",
       contributions: [
@@ -299,19 +242,10 @@ window.CONTENT = {
         { title: "A quick read for people in a hurry", text: "A 3D room is a bad way to screen forty applicants. The quick read has the same content on one page and doesn't download the 3D code." },
         { title: "Demos you can touch", text: "Each project has something to try, because a route that changes when you block it explains Dijkstra faster than a paragraph." },
       ],
-      outcomes: [
-        "Draw calls per frame went from 1,658 to 392 on the lowest quality level after merging parts",
-        "Works without the 3D room, by keyboard, and with reduced motion",
-      ],
       stack: [
         { name: "Three.js", use: "Rendering, lights, shadows, and effects" },
         { name: "Canvas 2D", use: "Every texture: wood, paper, fabric, the view outside" },
         { name: "Web Audio API", use: "Guitar chords and key clicks, no audio files" },
-      ],
-      facts: [
-        { label: "Role", value: "Solo (AI-directed)" },
-        { label: "Platform", value: "Web browser" },
-        { label: "Status", value: "Live" },
       ],
     },
     {
@@ -320,40 +254,20 @@ window.CONTENT = {
       title: "Shallot-derived quercetin as a research candidate for lupus",
       subtitle: "In silico and in vitro study",
       when: "Jan 2025 to Oct 2025",
-      summary:
-        "A senior high research study on whether quercetin from discarded shallot skin is worth studying for systemic lupus erythematosus (SLE), judged by predicted binding, predicted pharmacokinetics, and lab activity.",
-      role: "Five of us worked on it (the competition allows three registered researchers). I did the computational work and the statistics.",
-      details: [
-        "Docked quercetin against seven SLE-related proteins in AutoDock Vina.",
-        "Predicted drug-likeness, ADME, toxicity risk, and activity with SwissADME, Osiris, and PASS.",
-        "Ran the statistics in Jamovi.",
-      ],
-      results: [
-        "Strongest predicted binding: S100A8 at −10.1 kcal/mol; KEAP1 and NRF2 at −9.5 kcal/mol each",
-        "Fresh shallot skin extract: 92.78% inhibition of protein denaturation, vs 89.00% for diclofenac sodium",
-        "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province)",
-      ],
-      // Big numbers shown in the research popup's "Table 1".
-      highlights: [
-        { value: "−10.1", unit: "kcal/mol", label: "Predicted binding energy with S100A8 (docking)" },
-        { value: "−9.5", unit: "kcal/mol", label: "Predicted binding energy with KEAP1 and NRF2" },
-        { value: "92.78%", unit: "", label: "Protein-denaturation inhibition, fresh skin extract (diclofenac sodium: 89.00%)" },
-        { value: "1st", unit: "", label: "Division Science and Technology Fair 2025, Life Science" },
-      ],
-      tools: ["AutoDock Vina", "PyMOL", "SwissADME", "Osiris", "PASS", "HPLC data", "Jamovi"],
-      links: [], // TODO(Sean): host the poster or abstract if you're willing (RESEARCH-VERIFIED.md Q8)
+      pitch: "A senior high study on whether quercetin from discarded shallot skin is worth studying further for lupus.",
+      part: "Docking, predictions, and statistics on a team of 5 (3 registered). I also ran the microplate spectrophotometer, assisted with extraction, and interpreted the HPLC data.",
+      outcome: "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province). Strongest predicted binding: S100A8, −10.1 kcal/mol. In one test-tube assay, fresh skin extract inhibited protein denaturation by 92.78%, against 89.00% for diclofenac sodium.",
+      built: "AutoDock Vina, PyMOL, SwissADME, Jamovi",
+      links: [],
 
-      question:
-        "Could quercetin from shallots be a research candidate for SLE, judged by its predicted binding, predicted pharmacokinetics, and laboratory activity?",
-      overview:
-        "SLE has no cure, and the drugs that manage it are expensive and have long-term side effects. Shallots (Allium ascalonicum) are grown here in volume and their skins are thrown away, even though that is where the flavonoids concentrate. We asked whether quercetin from that discarded tissue is worth studying further.",
       motivation:
-        "We wanted to pair two kinds of evidence: computer predictions of how quercetin behaves as a drug, and lab measurements of what the shallot extracts actually do.",
+        "SLE has no cure, and the drugs that manage it are expensive and have long-term side effects. Shallots (Allium ascalonicum) are grown here in volume and their skins are thrown away, even though that is where the flavonoids concentrate. We wanted to pair two kinds of evidence: computer predictions of how quercetin behaves as a drug, and lab measurements of what the shallot extracts actually do.",
       contributions: [
         "Ran the molecular docking: prepared ligands from PubChem, converted them to PDBQT in PyMOL, and docked them in AutoDock Vina against seven SLE-related proteins.",
         "Ran the ADME, drug-likeness, toxicity, and activity predictions (SwissADME, Osiris, PASS) and organized the outputs.",
         "Shaped the research question from the literature review and argued for pairing computational prediction with wet-lab validation.",
         "Assisted with sample preparation and ethanolic extraction at the CvSU lab, observed the HPLC runs (operated by facility staff), and interpreted the HPLC data.",
+        "Ran the microplate spectrophotometer for the protein-denaturation assay.",
         "Did the data entry and statistical analysis in Jamovi.",
       ],
       architecture: [
@@ -371,14 +285,13 @@ window.CONTENT = {
         },
         {
           title: "Compare against a real drug",
-          text: "Every prediction was benchmarked against prednisone, and the assay against diclofenac sodium, so the numbers mean something relative to drugs already in use.",
+          text: "The drug-likeness, toxicity, and activity predictions were compared with prednisone, and the assay with diclofenac sodium. Prednisone was not docked.",
         },
       ],
-      // TODO(Sean): a real challenge (docking setup, stats, lab), see RESEARCH-VERIFIED.md Q5 and Q6
       outcomes: [
         "Docking: strongest predicted binding to S100A8 (−10.1 kcal/mol), an inflammatory marker linked to lupus activity, and to KEAP1 and NRF2 (−9.5 kcal/mol each), which regulate the oxidative-stress response.",
         "Predicted pharmacokinetics suited an oral drug: high GI absorption, no blood-brain barrier penetration, no P-gp efflux, zero Lipinski violations, and passes on the Ghose, Veber, Egan, and Muegge filters.",
-        "PASS predicted higher antioxidant activity for quercetin than prednisone (t(16) = 6.38, p < .001). This compares predicted scores, not measured activity.",
+        "PASS predicted higher antioxidant activity for quercetin than prednisone (t(16) = 6.38, p < .001). This compares predicted scores, not measured activity.",
         "Lab: fresh shallot skin extract inhibited protein denaturation by 92.78%, above the 89.00% of diclofenac sodium. HPLC found the highest quercetin concentration in the same tissue.",
       ],
       // Competition poster (Canva, Oct 2025), compressed for the web.
@@ -424,18 +337,11 @@ window.CONTENT = {
         "Docking is chemistry, physics, and biology at once. Working on predictions from a laptop next to readings from a spectrophotometer is what moved me from wanting a wet lab to wanting to build the models.",
       people:
         "Mentored by Dr. Hosea DL. Matel, PhD, Head and Director of the Makapuno Research and Development, Innovation and Resource Center, Cavite State University. Research adviser: Ceejay P. Isaac.",
-      facts: [
-        { label: "My part", value: "Docking, predictions, statistics" },
-        { label: "Team", value: "5 (3 registered)" },
-        { label: "When", value: "Jan to Oct 2025" },
-        { label: "Lab", value: "CvSU Makapuno RDIRC" },
-      ],
     },
   ],
 
   // Off-the-clock section. Facts only from Sean's interview.
   music: {
-    title: "Off the clock",
     intro: "Outside class, I play music.",
     items: [
       { label: "Instruments", text: "Electric guitar, acoustic guitar, and bass." },
@@ -444,142 +350,47 @@ window.CONTENT = {
     ],
   },
 
-  // Skills, grouped by area. Every item has a level, and every level is
-  // backed by something on this site or in Sean's documents:
-  //   deep    = did it hands-on on real work, more than once, and can explain it
-  //   applied = used it in a real project or study
-  //   course  = learned it in class; no project to show yet
-  // Items can also be plain strings (treated as "applied").
-  skillLevels: [
-    { key: "deep", label: "Strongest", text: "Did it hands-on on real work and can explain it in depth" },
-    { key: "applied", label: "Used in a project", text: "Applied in a project or study on this site" },
-    { key: "course", label: "Coursework", text: "Learned in class, no project to show yet" },
-  ],
+  // Skills in five groups. The group names are also the book titles on the
+  // shelf, so keep them short. `note` says where the skills come from.
   skills: [
     {
-      group: "Computational drug discovery",
-      from: "Quercetin study, 2025",
-      items: [
-        { name: "Molecular docking in AutoDock Vina", level: "deep", note: "7 protein targets" },
-        { name: "ADME and drug-likeness prediction in SwissADME", level: "deep", note: "Lipinski, Veber, Egan and others" },
-        { name: "Ligand prep and pose inspection in PyMOL", level: "applied" },
-        { name: "Toxicity and activity prediction (Osiris, PASS)", level: "applied" },
-        { name: "Pulling compound structures from PubChem", level: "applied" },
-      ],
+      group: "Software",
+      note: "Used in projects built with AI coding tools",
+      items: ["JavaScript, HTML, CSS", "Canvas and browser media APIs", "Three.js", "Obsidian plugin API", "Node tests", "Git and GitHub", "Dijkstra's algorithm"],
     },
     {
-      group: "Statistics and data analysis",
-      from: "Both research studies, P-VALUE club",
-      items: [
-        { name: "Jamovi", level: "deep", note: "one-way ANOVA, Tukey post-hoc, t-tests" },
-        { name: "Excel Analysis ToolPak", level: "applied", note: "one-way ANOVA" },
-        { name: "Image-based color analysis in ImageJ", level: "applied" },
-        { name: "Teaching statistics to student researchers", level: "applied" },
-      ],
+      group: "From class",
+      note: "Coursework",
+      items: ["Python (NumPy, Matplotlib)", "Java", "SQL (MySQL)", "Lisp", "Graph theory"],
     },
     {
-      group: "AI-assisted development",
-      from: "Every project on this site",
-      note: "I make the technical calls and check the result. The AI writes most of the code.",
-      items: [
-        { name: "Directing builds with Claude Code, from spec to shipped app", level: "deep" },
-        { name: "Reviewing, testing and debugging AI-written code", level: "deep" },
-        { name: "Prompting and iterating until a feature holds up in use", level: "deep" },
-        { name: "Splitting big tasks across agents and subagents", level: "applied", note: "this site" },
-        { name: "Context management and handoff notes across parallel threads", level: "applied", note: "this site" },
-      ],
+      group: "Computational research",
+      note: "Used in the shallot study",
+      items: ["Molecular docking in AutoDock Vina", "PyMOL", "SwissADME, Osiris, PASS", "Jamovi (ANOVA, Tukey, t-test)"],
     },
     {
-      group: "Software and web",
-      from: "PHOTOSYNTHESIS, Student Tracker, this site",
-      items: [
-        { name: "JavaScript, HTML, CSS", level: "applied" },
-        { name: "Browser media APIs (Canvas, getUserMedia, MediaRecorder)", level: "applied" },
-        { name: "Obsidian plugin API", level: "applied" },
-        { name: "Unit and smoke tests in Node", level: "applied" },
-        { name: "Three.js and WebGL", level: "applied", note: "this site" },
-        { name: "Git, GitHub, GitHub Pages", level: "applied" },
-      ],
+      group: "Lab and robotics",
+      note: "From research studies and the robotics club",
+      items: ["Microplate spectrophotometry", "Ethanolic extraction (assisted)", "HPLC data interpretation (observed the runs)", "Acid-base titration", "pH and Brix readings", "Film casting", "Arduino, mBlock, mBot2", "PID line-following"],
     },
     {
-      group: "Programming and databases",
-      from: "Ateneo coursework",
-      items: [
-        { name: "Python", level: "course" },
-        { name: "NumPy and Matplotlib", level: "course", note: "Math 10" },
-        { name: "Java", level: "course" },
-        { name: "SQL and MySQL", level: "course" },
-        { name: "Lisp", level: "course" },
-      ],
-    },
-    {
-      group: "Algorithms and math",
-      from: "QuakEscape, coursework",
-      items: [
-        { name: "Dijkstra's shortest path with custom edge costs", level: "applied" },
-        { name: "Graph theory", level: "course" },
-      ],
-    },
-    {
-      group: "Lab methods",
-      from: "Quercetin study (2025), Piñafilm study (2023)",
-      items: [
-        { name: "Acid-base titration", level: "applied", note: "titratable acidity" },
-        { name: "pH meter and Brix refractometer", level: "applied" },
-        { name: "Pectin extraction and edible film casting", level: "applied" },
-        { name: "Sample prep and ethanolic extraction", level: "applied", note: "assisted" },
-        { name: "Spectrophotometry on a microplate reader", level: "applied", note: "protein denaturation assay, 660 nm" },
-        { name: "HPLC data interpretation", level: "applied", note: "observed the runs, analyzed the peaks" },
-      ],
-    },
-    {
-      group: "Robotics",
-      from: "Tirona Robotics Club",
-      items: [
-        { name: "Arduino, mBlock and mBot2", level: "applied" },
-        { name: "PID line-following", level: "applied" },
-        { name: "Sensor-driven control", level: "applied" },
-      ],
+      group: "How I work with AI",
+      text: "I decide what to build, review and test the output, and fix what breaks. The AI writes most of the code.",
     },
   ],
 
+  // One line each: the role, where, and what I did there.
   experience: [
-    {
-      role: "Member",
-      org: "Google Developer Groups on Campus, Loyola",
-      when: "2026 to present",
-      details: ["Attend community events, including DevFest Manila 2026 After Hours."],
-    },
-    {
-      role: "Secretary, Executive Committee",
-      org: "P-VALUE Research Club (senior high)",
-      when: "Jun 2025 to Mar 2026",
-      details: [
-        "Was in charge of QATAME (Quality Assurance, Technical Assistance, Monitoring, and Evaluation): ran the statistical support and research guidance sessions and handled participant feedback.",
-        "The club's QATAME sessions and other workshops, which our committee led and facilitated, trained about 1,000 students.",
-      ],
-      skills: ["Statistical support", "Research guidance", "Program coordination", "Feedback evaluation"],
-    },
-    {
-      role: "Resource speaker",
-      org: "P-VALUE Research Club",
-      when: null,
-      details: ["Invited back to lead a workshop for student researchers on research ethics compliance and the new student research manual."],
-      skills: ["Workshop facilitation", "Research ethics"],
-    },
-    {
-      role: "Auditor",
-      org: "Tirona Robotics Club",
-      when: "2023 to 2025",
-      details: ["Worked on mBot2 projects with sensor-driven control and PID line-following."],
-      skills: ["mBot2", "mBlock", "Arduino", "PID control", "Sensors"],
-    },
+    { role: "Secretary, Executive Committee", org: "P-VALUE Research Club (senior high)", when: "Jun 2025 to Mar 2026", line: "Ran the statistical support and research guidance sessions. Workshops our committee led trained about 1,000 students." },
+    { role: "Resource speaker", org: "P-VALUE Research Club", line: "Invited back to lead a workshop on research ethics compliance and the new student research manual." },
+    { role: "Auditor", org: "Tirona Robotics Club", when: "2023 to 2025", line: "Worked on mBot2 projects with sensor-driven control and PID line-following." },
+    { role: "Member", org: "Google Developer Groups on Campus, Loyola", when: "2026 to present", line: "Attend community events, including DevFest Manila 2026 After Hours." },
   ],
 
   awards: [
-    "DOST-SEI S&T Undergraduate Scholar (national science scholarship, Department of Science and Technology)",
-    "Jose P. Rizal Academic Scholar",
-    "Valedictorian, STEM, Emiliano Tria Tirona Memorial National Integrated High School (Rank 1 of 981)",
-    "SDO Cavite Province Excellence Awardee",
+    { name: "DOST-SEI S&T Undergraduate Scholar", text: "National science scholarship, Department of Science and Technology" },
+    { name: "Jose P. Rizal Academic Scholar" },
+    { name: "Valedictorian, STEM", text: "Emiliano Tria Tirona Memorial National Integrated High School, Rank 1 of 981" },
+    { name: "SDO Cavite Province Excellence Awardee" },
   ],
 };

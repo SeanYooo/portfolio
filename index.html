@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sean Caguiwa · CS student, Ateneo</title>
-  <meta name="description" content="Portfolio of Sean Caguiwa, a Computer Science student at Ateneo de Manila University working toward bioinformatics and data science.">
+  <meta name="description" content="Sean Caguiwa is a first-year Computer Science student at Ateneo de Manila University, open to internships. Web apps, an open-source student tracker, and molecular docking for a lupus study.">
   <meta name="theme-color" content="#FFF4E2">
   <link rel="canonical" href="https://seanyooo.github.io/portfolio/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://seanyooo.github.io/portfolio/">
   <meta property="og:title" content="Sean Caguiwa · CS student, Ateneo">
-  <meta property="og:description" content="Molecular docking, a photobooth, and an evacuation router you can play with, all on one desk.">
+  <meta property="og:description" content="First-year Computer Science student, open to internships. A browser photobooth, an open-source student tracker, and molecular docking, all on one desk.">
   <meta property="og:image" content="https://seanyooo.github.io/portfolio/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -21,24 +21,37 @@
   <!-- Preload the two fonts so text doesn't flash in a fallback font. -->
   <link rel="preload" href="assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- Caveat (handwriting) is only drawn into 3D textures, so nothing on the
-       page requests it early by itself; the desk waits for it before painting them. -->
+  <!-- Caveat (handwriting) is mostly drawn into 3D textures, so the page
+       wouldn't request it early by itself; the desk waits for it before painting them. -->
   <link rel="preload" href="assets/fonts/caveat-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/desk.css">
-  <link rel="stylesheet" href="css/inspect.css">
-  <link rel="stylesheet" href="css/demos.css">
-  <!-- Pick the view before the page paints, so there's no flash of the wrong one.
-       ?view=quick in a link always opens the quick read. Only the 3D view
-       downloads three.js, so the preloads are added here too. -->
+  <link rel="stylesheet" href="css/base.css?v=4">
+  <link rel="stylesheet" href="css/desk.css?v=4">
+  <link rel="stylesheet" href="css/inspect.css?v=4">
+  <link rel="stylesheet" href="css/demos.css?v=4">
+  <!-- Two jobs, both before anything else loads.
+       1. Versions. Browsers keep old files for a while, and a new page with an
+          old script breaks. So every file is asked for as name?v=4: change
+          that number everywhere in this file on each release. The import map
+          passes the same number on to the modules, which import each other by
+          plain name.
+       2. Pick the view before the page paints, so there's no flash of the
+          wrong one. ?view=quick in a link always opens the quick read. Only
+          the 3D view downloads three.js, so its preloads are added here too. -->
   <script>
     (function () {
+      var version = document.querySelector('link[href^="css/base.css"]').getAttribute("href").split("?")[1];
+      var room = ["vendor/three.bundle.min.js", "desk3d/main.js", "desk3d/models.js", "desk3d/textures.js", "desk3d/inspect.js", "desk3d/audio.js", "desk3d/perf.js", "demos/flowers.js"];
+      var demos = ["demos/booth.js", "demos/grade.js", "demos/route.js", "demos/shallot.js", "demos/tracker-core.js"];
+      var map = { imports: {} };
+      room.concat(demos).forEach(function (f) { map.imports["./js/" + f] = "./js/" + f + "?" + version; });
+      var tag = document.createElement("script"); tag.type = "importmap"; tag.textContent = JSON.stringify(map); document.head.append(tag);
+
       var v = "desk";
       try { if (localStorage.getItem("view") === "simple") v = "simple"; } catch (e) {}
       if (/[?&]view=quick\b/.test(location.search)) v = "simple";
       document.documentElement.dataset.view = v;
-      if (v === "desk") ["vendor/three.bundle.min.js", "desk3d/main.js", "desk3d/models.js", "desk3d/textures.js"].forEach(function (f) {
-        var l = document.createElement("link"); l.rel = "modulepreload"; l.href = "js/" + f; document.head.append(l);
+      if (v === "desk") room.forEach(function (f) {
+        var l = document.createElement("link"); l.rel = "modulepreload"; l.href = map.imports["./js/" + f]; document.head.append(l);
       });
     })();
   </script>
@@ -49,22 +62,25 @@
 
   <header class="topbar">
     <a class="topbar__name" href="#top" data-name>Sean Caguiwa</a>
-    <nav class="topbar__actions" aria-label="Quick actions">
-      <!-- boot.js wires these up. Sound only exists in the 3D room. -->
-      <div class="index">
-        <button type="button" id="index-btn" class="btn btn--small btn--ghost" aria-haspopup="true" aria-expanded="false" aria-controls="index-menu">
-          <span aria-hidden="true">☰</span><span class="wide-only" aria-hidden="true"> Index</span><span class="sr-only">Index of sections</span>
-        </button>
-        <div id="index-menu" class="index__menu" role="menu" aria-label="Sections" hidden></div>
-      </div>
-      <button type="button" id="sound-btn" class="btn btn--small btn--ghost sound" aria-pressed="false" data-desk-only>
-        <svg class="sound__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound__on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="sound__off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="sound__label wide-only" aria-hidden="true"> Sound</span><span class="sr-only">Sound</span>
+    <!-- The one navigation, in both views. boot.js opens the section in the
+         room, or scrolls to it in the quick read. -->
+    <nav class="topbar__nav" aria-label="Sections">
+      <a href="#/projects">Projects</a>
+      <a href="#/research">Research</a>
+      <a href="#/skills">Skills</a>
+      <a href="#/awards">Awards</a>
+      <a href="#/about">About</a>
+      <a href="#/contact">Contact</a>
+    </nav>
+    <div class="topbar__actions">
+      <!-- Sound only exists in the 3D room. -->
+      <button type="button" id="sound-btn" class="btn btn--small btn--ghost sound" aria-label="Sound" aria-pressed="false" data-desk-only>
+        <svg class="sound__icon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="sound__on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="sound__off" d="M17 9l5 6M22 9l-5 6"/></svg>
       </button>
       <button type="button" id="view-toggle" class="btn btn--small view-toggle"></button>
-      <span class="topbar__sep" aria-hidden="true" data-desk-only></span>
-      <a class="btn btn--small" data-cv download><span><span class="wide-only">Download </span>CV</span></a>
-      <a class="btn btn--small btn--primary" data-email><span>Email<span class="wide-only"> me</span></span></a>
-    </nav>
+      <a class="btn btn--small" data-cv download aria-label="Download CV">CV</a>
+      <a class="btn btn--small btn--primary" data-email>Email</a>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
@@ -76,14 +92,14 @@
     </section>
 
     <!-- Who this is, always readable under the room. Plain HTML, so it's here
-         before any 3D loads and search engines can read it. -->
+         before any 3D loads and search engines can read it. render.js adds
+         the rest from content.js. -->
     <section class="intro" data-desk-only aria-label="Introduction">
       <div class="intro__who">
-        <h1 class="intro__name"><span class="sr-only">Sean Caguiwa, </span>First-year CS student at Ateneo, working toward bioinformatics and data science</h1>
-        <p class="intro__pitch">Open to internships.</p>
+        <h1 class="intro__name"><span class="sr-only">Sean Caguiwa. </span><span id="intro-hero">First-year BS Computer Science student at Ateneo de Manila University, open to internships.</span></h1>
+        <p class="intro__small dots" id="intro-small"></p>
       </div>
-      <ul class="intro__proof" id="intro-proof"></ul>
-      <button type="button" class="btn btn--small intro__quick" data-open-quick>Quick read</button>
+      <ul class="proof" id="intro-proof"></ul>
     </section>
 
     <!-- render.js builds the whole simple view in here from content.js -->
@@ -92,36 +108,31 @@
     <noscript>
       <div class="simple">
         <h1>Sean Michael S. Caguiwa</h1>
-        <p>Computer Science student at Ateneo de Manila University. This site needs JavaScript to show my projects.</p>
+        <p>First-year BS Computer Science student at Ateneo de Manila University, open to internships. This site needs JavaScript to show my projects.</p>
         <p>Email: sean.michael.caguiwa@student.ateneo.edu ·
-           <a href="https://www.linkedin.com/in/sean-caguiwa">LinkedIn</a></p>
+           <a href="https://www.linkedin.com/in/sean-caguiwa">LinkedIn</a> ·
+           <a href="assets/Caguiwa_CV.pdf">Download my CV</a></p>
       </div>
     </noscript>
   </main>
 
-  <!-- One reusable inspect popup. main.js fills it from inspect.js; the
-       data-skin attribute switches its look (laptop window, notebook, ...).
-       The card is the "object" you picked up; the HUD under it holds the
-       controls, like the button hints in a game. -->
+  <!-- One reusable popup. main.js fills it from inspect.js; the data-skin
+       attribute gives it the look of the object you picked up. -->
   <dialog id="panel" class="inspect" aria-labelledby="panel-title">
     <div class="inspect__card">
       <span class="inspect__deco" aria-hidden="true"></span>
       <header class="inspect__head">
-        <div class="inspect__titles">
-          <p class="inspect__kicker"></p>
-          <h2 id="panel-title" class="inspect__title"></h2>
-        </div>
-        <button type="button" class="inspect__close" aria-label="Close and put it back"><span aria-hidden="true">✕</span></button>
+        <h2 id="panel-title" class="inspect__title" tabindex="-1"></h2>
+        <div class="inspect__bar"></div>
+        <button type="button" class="inspect__close" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
       </header>
       <div class="inspect__body"></div>
-    </div>
-    <nav class="inspect__hud" aria-label="Popup controls">
-      <button type="button" class="hud__btn" data-prev aria-label="Previous section"><kbd>←</kbd> <span data-label>Prev</span></button>
-      <span class="hud__count" aria-hidden="true"></span>
+      <nav class="inspect__foot" aria-label="Previous and next">
+        <button type="button" data-prev></button>
+        <button type="button" data-next></button>
+      </nav>
       <span class="sr-only" id="panel-live" aria-live="polite"></span>
-      <button type="button" class="hud__btn" data-next aria-label="Next section"><span data-label>Next</span> <kbd>→</kbd></button>
-      <button type="button" class="hud__btn hud__back" data-back aria-label="Close and put it back"><kbd>Esc</kbd> Put back</button>
-    </nav>
+    </div>
   </dialog>
 
   <footer class="footer">
@@ -130,9 +141,9 @@
 
   <!-- Order matters: content first, then the code that reads it.
        `defer` downloads in parallel but runs in order after the HTML is parsed. -->
-  <script src="js/content.js" defer></script>
-  <script src="js/render.js" defer></script>
+  <script src="js/content.js?v=4" defer></script>
+  <script src="js/render.js?v=4" defer></script>
   <!-- boot.js owns the view switch and loads the 3D room when it's needed. -->
-  <script src="js/boot.js" defer></script>
+  <script src="js/boot.js?v=4" defer></script>
 </body>
 </html>

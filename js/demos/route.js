@@ -109,8 +109,11 @@ export function mount(host, { h, still, emit }) {
 
   function set(next) { for (const p of PATHS) state[p] = next[p] || "clear"; draw(); }
 
-  function draw() {
+  // The first draw is quiet: only what a visitor does here may change the map
+  // on the desk's corkboard, or reopening the popup would wipe their route.
+  function draw({ quiet = false } = {}) {
     timers.forEach(clearTimeout); timers = [];
+    route.style.opacity = "";   // a search that was still running had hidden it
     for (const n in dots) dots[n].classList.remove("is-settled");
     const r = dijkstra(graph(costNow), START, GOAL);
     for (const p of PATHS) {
@@ -126,7 +129,7 @@ export function mount(host, { h, still, emit }) {
     if (!bad.length) say.textContent = `The shortest way is clear, so it wins: ${dShort} m, cost ${cShort}.`;
     else if (same) say.textContent = `Still the shortest way. Even with ${bad.includes("smoke") ? "smoke" : "a crowd"} on it, cost ${cShort} beats every detour.`;
     else say.textContent = `Rerouted. The shortest way is ${dShort} m but now costs ${cShort}. This one is ${dNow} m and costs ${r.cost}.`;
-    emit("route", { nodes: NODES, paths: PATHS, state: { ...state }, path: r.path });
+    if (!quiet) emit("route", { nodes: NODES, paths: PATHS, state: { ...state }, path: r.path });
     return r;
   }
 
@@ -150,7 +153,5 @@ export function mount(host, { h, still, emit }) {
       replay, btn("Clear the map", () => set({}), "ibtn ibtn--quiet")),
     h("details", { class: "demo__code" }, h("summary", null, "The code that just ran"),
       h("pre", null, h("code", null, pathCost.toString() + "\n\n" + dijkstra.toString()))));
-  // draw() empties `opacity` through search only, so make sure a redraw shows the route
-  svg.addEventListener("click", () => { route.style.opacity = ""; });
-  draw();
+  draw({ quiet: true });
 }

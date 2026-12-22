@@ -63,7 +63,7 @@ export function mount(host, { h }) {
       : `The blank final is left out of the ${fmt(g.pct)}, and the target works backward from it.`;
   }
   host.replaceChildren(
-    h("p", { class: "demo__ask" }, "Move the scores. What do you need on the final?"),
+    h("p", { class: "demo__ask" }, "Move the scores, or aim for another grade."),
     h("table", { class: "gr__table" }, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Work"), h("th", { scope: "col" }, "Weight"), h("th", { scope: "col" }, "Score"))), h("tbody", null, rows)),
     h("div", { class: "gr__out" },
       h("div", { class: "gr__cell gr__cell--now" }, h("span", { class: "gr__k" }, "Standing now"), now, letter),
