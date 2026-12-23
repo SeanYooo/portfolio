@@ -99,7 +99,7 @@ function osSkin(selected, onSelect, xray) {
     pane.scrollTop = 0;
   }
   select(list.find((p) => p.id === selected) || list[0]);
-  return { skin: "os", title: "Projects", node: h("div", { class: "os" }, h("nav", { class: "os__side", "aria-label": "Projects" }, buttons), pane) };
+  return { skin: "os", title: "Projects", node: h("div", { class: "os" }, h("nav", { class: "os__side", "aria-label": "Projects" }, buttons, C.projectsNote ? h("p", { class: "os__note" }, C.projectsNote) : null), pane) };
 }
 
 /* ---- notebooks: an open two-page spread ----
@@ -119,7 +119,7 @@ function notebookSkin(p, strip) {
         h("div", null, R.buildWhen(p), R.buildShort(p),
           p.why && !photo ? h("div", { class: "nb__why" }, h("h3", null, "Why"), h("p", null, p.why)) : null),
         photo),
-      h("div", { class: "nb__page nb__page--right" }, R.buildDemo(p.id)))],
+      h("div", { class: "nb__page nb__page--right" }, R.buildDemo(p.id), C.projectsNote ? h("p", { class: "demo__fine nb__ai" }, C.projectsNote) : null))],
     ["How I built it", () => h("div", { class: "nb__page nb__page--long" }, R.buildDepth(p))],
   ], "nb");
   return { skin: "notebook", title: p.title, bar: tabs.list, node: tabs.panel };

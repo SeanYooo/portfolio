@@ -59,13 +59,13 @@
    * If the download fails (offline, or opened from file://), the box says so
    * and the write-up around it still tells the whole story. */
   const DEMOS = {
-    quakescape: { file: "route", title: "Block the short way", note: "A small rebuild made for this site. The map and penalties are made up." },
+    quakescape: { file: "route", title: "Block the short way", note: "Made for this site. The map and penalties are made up." },
     photosynthesis: { file: "booth", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
     tracker: { file: "grade", title: "What do I need on the final?", note: "This runs the plugin's actual calculation file on a made-up course." },
     quercetin: { file: "shallot", title: "Guess the best part", note: null },
   };
 
-  function buildDemo(id) {
+  function buildDemo(id, extra) {
     const d = DEMOS[id];
     if (!d) return null;
     const host = h("div", { class: "demo__host" }, h("p", { class: "demo__say" }, "Loading…"));
@@ -74,7 +74,7 @@
       d.note ? h("p", { class: "demo__fine" }, d.note) : null);
     import(`./demos/${d.file}.js`)
       .then((m) => m.mount(host, {
-        h,
+        h, ...extra,
         still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         // The 3D room listens for these, so what you make shows up on the desk.
         emit: (name, detail) => document.dispatchEvent(new CustomEvent("demo:" + name, { detail })),
@@ -166,45 +166,109 @@
 
   /* ---------- quick read only ---------- */
 
-  /* A row that opens. The demo behind "Try it" is only built (and its code
-   * only downloaded) the first time the row is opened. */
-  function buildTry(id) {
-    if (!DEMOS[id]) return null;
-    const row = h("details", { class: "more" }, h("summary", null, "Try it: " + DEMOS[id].title));
-    row.addEventListener("toggle", () => row.append(buildDemo(id)), { once: true });
+  /* A row that opens. What's inside is only built (and a demo's code only
+   * downloaded) the first time it's opened. */
+  function buildRow(label, make) {
+    const row = h("details", { class: "more" }, h("summary", null, label));
+    row.addEventListener("toggle", () => row.append(...[make()].flat().filter(Boolean)), { once: true });
     return row;
   }
 
-  /* One project: its name in the margin, the short version beside it. */
-  function buildProject(p) {
-    const research = p.kind === "research";
-    return h("article", { class: "work", id: "project-" + p.id, tabindex: "-1" },
-      h("header", null,
-        h("h3", { class: "work__title" }, p.title),
-        h("p", { class: "work__meta" }, h("span", null, p.subtitle), h("span", null, p.when))),
-      h("div", null,
-        buildShort(p),
-        buildDocking(p),
-        has(p.limits) ? titled("h4", "What it does not show", ul(p.limits)) : null,
-        h("div", { class: "work__more" },
-          buildTry(p.id),
-          h("details", { class: "more" }, h("summary", null, research ? "Methods, results, and poster" : "How I built it"),
-            has(p.outcomes) ? titled("h4", "Results in full", ul(p.outcomes)) : null,
-            buildDepth(p, "h4"), buildPoster(p),
-            p.people ? h("p", null, p.people) : null))));
+  /* Something that loads when it's about to scroll into view. */
+  function whenNear(el, load) {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "400px" });
+    io.observe(el);
+    return el;
   }
 
-  const projects = (kind) => C.projects.filter((p) => p.kind === kind).map(buildProject);
+  /* What stands beside each project: the thing itself, not a picture of text. */
+  function buildMedia(p) {
+    if (p.images) return h("div", { class: "work__strips" }, p.images.map((x) => h("img", { ...x, loading: "lazy" })));
+    if (p.id === "tracker") { const box = h("div", { class: "work__demo" }); return whenNear(box, () => box.append(buildDemo(p.id))); }
+    if (p.id === "site") return h("button", { type: "button", class: "work__room", "data-open-desk": "" },
+      h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }), h("span", null, "Step into the room"));
+    return null;
+  }
+
+  /* One project: the short version, the thing itself, and two rows that open. */
+  function buildProject(p) {
+    const inline = p.id === "tracker";   // its demo is already on the page
+    return h("article", { class: "work work--" + p.id + (p.small ? " work--small" : ""), id: "project-" + p.id, tabindex: "-1" },
+      h("div", { class: "work__text" },
+        h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p),
+        h("div", { class: "work__more" },
+          DEMOS[p.id] && !inline ? buildRow("Try it: " + DEMOS[p.id].title, () => buildDemo(p.id)) : null,
+          buildRow("How I built it", () => buildDepth(p, "h4")))),
+      buildMedia(p));
+  }
+
+  /* The opening: a shallot to peel, who I am, and three facts. */
+  function buildHero() {
+    const { before, after } = C.peel, assay = C.projects.find((x) => x.assay).assay;
+    const canvas = h("canvas", { class: "peel__canvas", "aria-hidden": "true" });
+    const start = h("button", { type: "button", class: "btn btn--sun" }, "Peel it");
+    const again = h("button", { type: "button", class: "peel__again" }, "Put the skin back");
+    const first = h("div", { class: "peel__state" }, h("p", { class: "peel__title" }, before.title), h("p", null, before.text), start);
+    const second = h("div", { class: "peel__state", inert: "" }, h("p", { class: "peel__title" }, after.title), h("p", null, after.text),
+      h("ul", { class: "peel__bars", "aria-label": "Protein denaturation prevented by fresh extract of each part" }, assay.parts.map((x) =>
+        h("li", null, h("span", null, x.name), h("i", { style: `--w:${x.fresh / 100}`, "aria-hidden": "true" }), h("span", null, x.fresh.toFixed(2) + "%")))), again);
+    const live = h("p", { class: "sr-only", "aria-live": "polite" });
+    const box = h("section", { class: "peel", "aria-label": "Introduction" },
+      h("div", { class: "peel__copy" }, h("h1", { class: "peel__who" }, h("span", { class: "sr-only" }, C.profile.shortName + ". "), C.profile.hero),
+        h("div", { class: "peel__states" }, first, second), live),
+      canvas,
+      h("ul", { class: "proof" }, proofLinks((x) => "#project-" + x.project)));
+    function show(done) {
+      const hadFocus = box.contains(document.activeElement) && document.activeElement !== canvas;
+      box.classList.toggle("is-peeled", done);
+      first.toggleAttribute("inert", done); second.toggleAttribute("inert", !done);
+      live.textContent = done ? after.title + " " + after.text : "";
+      if (hadFocus) (done ? again : start).focus({ preventScroll: true });
+    }
+    const bulb = window.Peel.shallot(canvas, { onPeeled: () => show(true), onWhole: () => show(false) });
+    start.addEventListener("click", () => bulb.peel());
+    again.addEventListener("click", () => bulb.reset());
+    return box;
+  }
+
+  /* The study. Each protein is a button with its score, under a well as deep
+   * as that score. */
+  function buildResearch(p) {
+    const fmt = (d) => d.value.toFixed(1).replace("-", "−");
+    const canvas = h("canvas", { class: "wells__canvas", "aria-hidden": "true" });
+    const say = h("p", { class: "wells__say" });
+    const buttons = p.docking.map((d) => h("button", { type: "button", "aria-pressed": "false" }, h("b", null, d.target), h("span", null, fmt(d))));
+    const wells = window.Peel.wells(canvas, p.docking, {
+      onDrop(k) {
+        buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
+        const d = p.docking[k];
+        say.textContent = `${d.target}, ${fmt(d)} kcal/mol predicted. ${d.why}.` + (k === 0 ? " The strongest prediction of the seven." : "");
+      },
+    });
+    // Read out only what the visitor picks, not the opening run-through.
+    buttons.forEach((b, i) => b.addEventListener("click", () => { say.setAttribute("aria-live", "polite"); wells.drop(i); }));
+    return h("section", { id: "research", class: "section research", "aria-labelledby": "research-title", tabindex: "-1" },
+      h("h2", { id: "research-title", class: "section__title" }, "I dropped quercetin into seven proteins."),
+      h("p", { class: "research__lead" }, "Quercetin is a compound found in shallot skin, and these seven proteins are linked to lupus. I did this part on a computer: AutoDock Vina predicts how strongly a molecule could bind. The deeper the well, the stronger the prediction."),
+      h("figure", { class: "wells" }, canvas, h("div", { class: "wells__pick" }, buttons), say,
+        h("figcaption", null, "Best pose for each protein, in kcal/mol, drawn from zero. These are predictions, not measurements. The molecule is a flat drawing, not its docked pose.")),
+      h("article", { class: "study", id: "project-" + p.id, tabindex: "-1" },
+        h("div", null, h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p)),
+        h("div", { class: "study__limits" }, titled("h3", "What it does not show", ul(p.limits))),
+        h("div", { class: "work__more" },
+          buildRow("All eight assay readings", () => buildDemo(p.id, { known: true })),
+          buildRow("Methods, results, and poster", () => [titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), buildPoster(p), p.people ? h("p", null, p.people) : null]))));
+  }
 
   function buildAbout() {
     return h("div", { class: "prose" }, C.profile.about.map((para) => h("p", null, para)));
   }
 
   function buildSkills() {
-    return h("dl", { class: "skills" }, C.skills.map((s) =>
+    return h("dl", { class: "skills" }, C.skills.filter((s) => s.items).map((s) =>
       h("div", { class: "skills__row" },
         h("dt", null, s.group, s.note ? h("span", { class: "skills__from" }, s.note) : null),
-        h("dd", null, s.text || s.items.join(" · ")))));
+        h("dd", null, s.items.join(" · ")))));
   }
 
   function buildContact() {
@@ -212,7 +276,7 @@
     return h(
       "div",
       { class: "contact" },
-      h("p", null, "The fastest way to reach me is email. I'm open to internships."),
+      h("p", null, "I'm looking for an internship or a lab to learn in. Email is the fastest way to reach me."),
       h(
         "p",
         { class: "contact__links" },
@@ -240,31 +304,17 @@
   const smallLine = () => C.profile.heroSmall.map((t) => h("span", null, t));
 
   function renderSimpleView() {
-    const p = C.profile, c = C.contact;
     const fair = C.projects.flatMap((x) => x.recognition || []);
     document.getElementById("simple").append(
-      h("header", { class: "hero" },
-        h("div", { class: "hero__text" },
-          h("h1", { class: "hero__name" }, p.name),
-          h("p", { class: "hero__line" }, p.hero),
-          h("p", { class: "hero__more" }, p.heroMore),
-          h("p", { class: "hero__small dots" }, smallLine().slice(1)),   // heroMore says the first one
-          h("p", { class: "hero__cta" },
-            // Email and CV are in the top bar, right above this.
-            c.github ? extLink(c.github, "GitHub ↗", "hero__link") : null,
-            c.linkedin ? extLink(c.linkedin, "LinkedIn ↗", "hero__link") : null)),
-        h("ul", { class: "proof" }, proofLinks((x) => "#project-" + x.project)),
-        h("button", { type: "button", class: "hero__room", "data-open-desk": "" },
-          h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }),
-          h("span", null, "Step into the room"))),
-      section("projects", "Projects", "", C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null, projects("software")),
-      section("research", "Research", "", projects("research")),
+      buildHero(),
+      ...C.projects.filter((p) => p.kind === "research").map(buildResearch),
+      section("projects", "Projects", "", C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null, C.projects.filter((p) => p.kind === "software").map(buildProject)),
       section("skills", "Skills", "section--side", buildSkills()),
       section("awards", "Awards and scholarships", "section--side", h("div", null,
         h("ul", { class: "entries" }, fair.map((t) => h("li", null, h("strong", null, t)))), buildAwards())),
       section("experience", "Organizations", "section--side", buildOrgs()),
       section("about", "About", "section--side", buildAbout()),
-      section("contact", "Contact", "section--side", buildContact())
+      section("contact", "Contact", "section--side section--dark", buildContact())
     );
   }
 

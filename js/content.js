@@ -20,11 +20,8 @@ window.CONTENT = {
     name: "Sean Michael S. Caguiwa",
     shortName: "Sean Caguiwa",
     // The first lines a visitor reads, in the room and in the quick read.
-    hero: "First-year BS Computer Science student at Ateneo de Manila University, open to internships.",
-    heroMore:
-      "I'm working toward bioinformatics and data science. I build web apps with AI coding tools, and I did the docking and statistics for a lupus study that won 1st place at our division science fair.",
-    // The first item only shows in the room: heroMore already says it in the quick read.
-    heroSmall: ["Working toward bioinformatics and data science", "DOST-SEI Scholar", "Valedictorian, Rank 1 of 981"],
+    hero: "I'm a first-year CS student at Ateneo working toward bioinformatics, looking for an internship or a lab to learn in.",
+    heroSmall: ["DOST-SEI Scholar", "Valedictorian, Rank 1 of 981"],
     about: [
       "I'm a first-year Computer Science student at Ateneo, from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
       "In senior high I wanted to work in a lab. Then I ran molecular docking for a research project and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
@@ -34,9 +31,9 @@ window.CONTENT = {
     // `project` is the matching card in the quick read, `short` is the
     // one-line version for phones.
     proof: [
-      { big: "₱2,500 profit", text: "from ₱500 of materials, with a browser photobooth used at school events for two years", short: "with a browser photobooth", route: "project/photosynthesis", project: "photosynthesis" },
+      { big: "1st place", text: "at the division science fair, for a lupus study where I did the docking and statistics", short: "at the division science fair", route: "research", project: "quercetin" },
+      { big: "2 years", text: "of school events with a photobooth my team built", short: "of events with our photobooth", route: "project/photosynthesis", project: "photosynthesis" },
       { big: "63 tests", text: "on the calculations in my open-source student tracker", short: "on my open-source student tracker", route: "project/tracker", project: "tracker" },
-      { big: "1st place", text: "at the division science fair, for a lupus research study where I did the docking and statistics", short: "at the division science fair", route: "research", project: "quercetin" },
     ],
   },
 
@@ -48,8 +45,16 @@ window.CONTENT = {
     cvPreview: "assets/img/cv-preview.webp", // image of page 1, shown before download
   },
 
-  // Shown once at the top of the Projects section in the quick read.
-  projectsNote: "I build my projects with the help of AI coding tools.",
+  // The opening of the front page. `before` shows until the shallot is peeled,
+  // `after` once it is. The numbers come from `assay` in the shallot study.
+  peel: {
+    before: { title: "This is the part people throw away.", text: "Shallot skin. In senior high, my team tested whether it was worth keeping." },
+    after: { title: "The skin scored highest.", text: "In one lab assay, fresh skin extract prevented 92.78% of protein denaturation. Diclofenac sodium, the drug we compared against, prevented 89.00%. That makes it worth studying further. It doesn't make it a treatment." },
+  },
+
+  // How I use AI, said once: at the top of Projects on the front page, and in
+  // the laptop's and the notebooks' popups in the room.
+  projectsNote: "I build with AI coding tools, and they write most of the code. I decide what to make, set the rules, test it, and fix what breaks.",
 
   // kind: "software" shows under Projects, "research" under Research.
   // Every project starts with the short version, the same in both views:
@@ -68,16 +73,21 @@ window.CONTENT = {
       title: "PHOTOSYNTHESIS",
       subtitle: "Browser photobooth for school events",
       when: "2025, rebuilt 2026",
-      short: "₱2,500 profit from ₱500",
-      pitch: "A browser photobooth: take six shots, keep four, pick a frame, and get a strip to print or save by QR code.",
-      part: "Led development on a team of 5. I set the features, directed AI coding tools, and tested the result. A groupmate designed the frames; another added printing, upload consent, and the idle reset.",
-      outcome: "₱500 of materials into ₱2,500 in profit. Used at school events for two years and adopted by P-VALUE Club.",
+      short: "Two years of school events",
+      pitch: "A photobooth that only needs a laptop and a webcam. Take six shots, keep four, pick a frame, and print the strip or save it by QR code.",
+      part: "I led development on a team of 5: I set the features and tested it by hand on laptops and phones. A groupmate designed the frames, and another added printing, upload consent, and the idle reset.",
+      outcome: "Used at school events for two years and adopted by P-VALUE Club. It also turned ₱500 of materials into ₱2,500 in profit.",
       built: "JavaScript, Canvas, getUserMedia, MediaRecorder",
       links: [
         { label: "Try the live booth", url: "https://seanyooo.github.io/photosynthesisbooth/" },
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/photosynthesisbooth" },
       ],
 
+      // The booth's own strips, shot with its illustrated test guests.
+      images: [
+        { src: "assets/img/strip-classic.webp", alt: "A Classic strip: four shots of two smiling potted flowers in a pink science-themed frame.", width: 320, height: 960 },
+        { src: "assets/img/strip-vintage.webp", alt: "A Vintage strip: the same two flowers in sepia on a black frame.", width: 320, height: 960 },
+      ],
       why: "We'd used commercial photobooths and wanted one with our own frames and customization.",
 
       // Architecture details below come from the live site's app.js.
@@ -147,9 +157,9 @@ window.CONTENT = {
       subtitle: "Obsidian plugin for grades, deadlines, and money",
       when: "2026",
       short: "63 calculation tests",
-      pitch: "An Obsidian plugin that tracks grades, deadlines, and money, and tells me what I need on the final.",
-      part: "Solo, built with AI coding tools. I designed the data model, set the grade rules, and kept the formulas separate so they could be tested.",
-      outcome: "v0.1.0, open source (MIT), 63 calculation tests",
+      pitch: "I kept finding out my grades when they were already final. This Obsidian plugin tells me what I need on the final exam while I can still do something about it.",
+      part: "Solo. I designed the data model, set the grade rules, and kept the formulas separate so they could be tested.",
+      outcome: "v0.1.0, open source (MIT), with 63 passing tests on the calculations",
       built: "JavaScript, Obsidian API, Node",
       links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" }],
       why: "A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
@@ -157,6 +167,7 @@ window.CONTENT = {
       motivation:
         "For a while I stopped keeping up. Deadlines slipped, I found out my grades when they were already final, and my allowance disappeared. A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
       contributions: [
+        "Built it with AI coding tools, which wrote most of the code. I made the design decisions below and tested the result.",
         "Designed the data model: every course, assessment, account, and transaction is a Markdown note with properties, so the data stays readable without the plugin.",
         "Specified the grade rules real syllabi need: earned, projected, and official grades kept apart, and a blank score never counted as zero.",
         "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs.",
@@ -182,64 +193,31 @@ window.CONTENT = {
       ],
     },
     {
-      id: "quakescape",
-      kind: "software",
-      title: "QuakEscape",
-      subtitle: "Evacuation route planner",
-      when: "2024",
-      short: "Routes around smoke and crowds",
-      pitch: "An evacuation route planner that avoids smoke and crowds, even when the safer way is longer.",
-      part: "Team leader and lead programmer on a team of 5, AI-assisted. I worked on the routing logic.",
-      built: "HTML, modified Dijkstra's algorithm",
-      note: "The original 2024 files aren't available, so the demo is a rebuild. Another student later borrowed the project and placed 2nd at the division fair. My team didn't enter it.",
-      links: [],
-      why: "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people find safer evacuation routes.",
-
-      motivation:
-        "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people find safer evacuation routes.",
-      contributions: [
-        "Led the team of 5 as team leader and lead programmer.",
-        "Worked on the routing logic: a modified Dijkstra's algorithm with disaster-specific costs.",
-      ],
-      architecture: [
-        "The area is modeled as a graph of paths. Map and path data are entered by the user, with the option of using prebuilt evacuation paths from local government units (LGUs).",
-        "Dijkstra's algorithm finds the lowest-cost route, where a path's cost includes conditions such as smoke and how many people are in an area, not only its length.",
-      ],
-      decisions: [
-        { title: "Safest path over shortest path", text: "Plain Dijkstra minimizes distance. We changed the edge costs so the algorithm avoids smoke-filled or crowded routes even when they are shorter." },
-      ],
-      stack: [
-        { name: "HTML (web-based)", use: "The app itself" },
-        { name: "Dijkstra's algorithm (modified)", use: "Finding the lowest-cost evacuation route with disaster-specific edge costs" },
-      ],
-    },
-    {
       id: "site",
       kind: "software",
       title: "This room",
       subtitle: "A 3D portfolio with no framework and no build step",
       when: "2026",
       short: "3D, no framework",
-      pitch: "This portfolio: a 3D desk modeled in code, with a one-page version for quick reading.",
-      part: "Solo. I set the direction and reviewed the result. AI coding tools wrote most of the code.",
-      outcome: "Draw calls per frame cut from 1,658 to 392 on the lowest quality level",
+      pitch: "My desk, modeled in code. Everything on it opens something I made or did.",
+      part: "Solo. I chose what belongs on the desk, set the direction, and reviewed the result.",
       built: "JavaScript, Three.js",
       links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/portfolio" }],
       motivation:
         "I wanted a portfolio that feels like my desk. The first version was a flat illustration. I dropped it because it felt weak and had it rebuilt in 3D.",
       contributions: [
         "Set the concept: which objects belong on the desk and what each one opens.",
-        "Rejected the first 2D version and moved the project to Three.js.",
+        "Rejected the first 2D version and moved the project to Three.js. AI coding tools wrote most of the code.",
         "Had every research claim checked against my manuscript and signed forms, and toned down the ones that said too much.",
       ],
       architecture: [
-        "One file (content.js) holds the write-ups. The quick read and the 3D popups are both built from it, so they can't disagree.",
+        "One file (content.js) holds the write-ups. The front page and the 3D popups are both built from it, so they can't disagree.",
         "A raycaster finds the object under the pointer. A list of real buttons mirrors the objects for keyboard and screen reader users.",
         "The site picks one of three quality levels from the graphics chip, then lowers the resolution if frames run slow.",
-        "Parts that never move are merged into one mesh when the page loads, and shadows are redrawn only when something moves.",
+        "Parts that never move are merged into one mesh when the page loads, and shadows are redrawn only when something moves. That cut draw calls per frame from 1,658 to 392 on the lowest quality level.",
       ],
       decisions: [
-        { title: "A quick read for people in a hurry", text: "A 3D room is a bad way to screen forty applicants. The quick read has the same content on one page and doesn't download the 3D code." },
+        { title: "One page first, the room second", text: "A 3D room is a bad way to screen forty applicants. The front page has the same content and doesn't download the 3D code." },
         { title: "Demos you can touch", text: "Each project has something to try, because a route that changes when you block it explains Dijkstra faster than a paragraph." },
       ],
       stack: [
@@ -249,13 +227,42 @@ window.CONTENT = {
       ],
     },
     {
+      id: "quakescape",
+      kind: "software",
+      title: "QuakEscape",
+      subtitle: "Evacuation time estimator",
+      when: "2024",
+      small: true,   // one short entry on the front page
+      short: "Evacuation times, with smoke",
+      // Only claims what the 2024 upload (github.com/SeanYooo/QUAKESCAPE) does.
+      pitch: "A 2024 team project that estimates how long an evacuation takes, with more time added for smoke.",
+      part: "Team leader and lead programmer on a team of 5.",
+      built: "HTML, JavaScript",
+      note: "The route demo here is new, made for this site. It isn't the 2024 code.",
+      links: [{ label: "2024 code on GitHub", url: "https://github.com/SeanYooo/QUAKESCAPE" }],
+      why: "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people get out safely.",
+
+      motivation:
+        "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people get out safely.",
+      contributions: ["Led the team of 5 as team leader and lead programmer, with help from AI tools."],
+      architecture: [
+        "You enter the number of people, the exits and how many people each can take, the distance, and the walking speed. The page adds the walking time to the time people spend getting through the exits.",
+        "If there is smoke, the total goes up with the smoke level you enter.",
+        "The demo on this site goes a step further: it finds a route with Dijkstra's algorithm, where smoke and crowds make a path cost more.",
+      ],
+      stack: [
+        { name: "HTML and JavaScript", use: "The 2024 page" },
+        { name: "Dijkstra's algorithm", use: "The new route demo on this site" },
+      ],
+    },
+    {
       id: "quercetin",
       kind: "research",
       title: "Shallot-derived quercetin as a research candidate for lupus",
       subtitle: "In silico and in vitro study",
       when: "Jan 2025 to Oct 2025",
-      pitch: "A senior high study on whether quercetin from discarded shallot skin is worth studying further for lupus.",
-      part: "Docking, predictions, and statistics on a team of 5 (3 registered). I also ran the microplate spectrophotometer, assisted with extraction, and interpreted the HPLC data.",
+      pitch: "People throw shallot skin away. We asked whether the quercetin in it is worth studying further for lupus.",
+      part: "Docking, predictions, and statistics on a team of 5. I also ran the microplate spectrophotometer, assisted with extraction, and interpreted the HPLC data.",
       outcome: "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province). Strongest predicted binding: S100A8, −10.1 kcal/mol. In one test-tube assay, fresh skin extract inhibited protein denaturation by 92.78%, against 89.00% for diclofenac sodium.",
       built: "AutoDock Vina, PyMOL, SwissADME, Jamovi",
       links: [],
@@ -313,6 +320,17 @@ window.CONTENT = {
         { target: "MCL-1", value: -8.2, why: "Keeps autoreactive immune cells alive" },
         { target: "IL-21", value: -8.1, why: "Cytokine driving autoantibody output" },
       ],
+      // Protein-denaturation assay, % inhibition, mean of three readings
+      // (manuscript Table 18). Used by the peel and by the shallot demo.
+      assay: {
+        parts: [
+          { id: "skin", name: "Skin", fresh: 92.78, dried: 89.5 },
+          { id: "flesh", name: "Flesh", fresh: 83.95, dried: 87.15 },
+          { id: "roots", name: "Roots", fresh: 78.84, dried: 80.1 },
+          { id: "shoots", name: "Shoots", fresh: 75.89, dried: 81.19 },
+        ],
+        control: { name: "Diclofenac sodium", value: 89.0 },
+      },
       recognition: [
         "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province)",
         "Qualifier, Regional Science and Technology Fair CALABARZON, Life Science",
@@ -355,8 +373,8 @@ window.CONTENT = {
   skills: [
     {
       group: "Software",
-      note: "Used in projects built with AI coding tools",
-      items: ["JavaScript, HTML, CSS", "Canvas and browser media APIs", "Three.js", "Obsidian plugin API", "Node tests", "Git and GitHub", "Dijkstra's algorithm"],
+      note: "Used in my projects",
+      items: ["JavaScript, HTML, CSS", "Canvas and browser media APIs", "Three.js", "Obsidian plugin API", "Node tests", "Git and GitHub"],
     },
     {
       group: "From class",
