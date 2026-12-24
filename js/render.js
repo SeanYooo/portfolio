@@ -97,8 +97,13 @@
 
   /* "My part / Outcome / Built with": the short version of any project. */
   function buildFacts(p) {
-    const row = (label, text, cls) => text ? h("div", { class: cls }, h("dt", null, label), h("dd", null, text)) : null;
-    return h("dl", { class: "facts" }, row("My part", p.part), row("Outcome", p.outcome, "facts__outcome"), row(p.kind === "research" ? "Tools" : "Built with", p.built), row("Note", p.note));
+    const row = (label, ...body) => body[0] ? h("div", null, h("dt", null, label), h("dd", null, body)) : null;
+    // Only the first sentence of the outcome is bold: that's the one to skim.
+    const lead = p.outcome && (p.outcome.match(/^.*?[.!?](?=\s|$)/) || [p.outcome])[0];
+    return h("dl", { class: "facts" }, row("My part", p.part),
+      p.outcome ? row("Outcome", h("strong", null, lead), p.outcome.slice(lead.length)) : null,
+      p.hard ? row("Hard part", p.hard.problem + " " + p.hard.approach) : null,
+      row(p.kind === "research" ? "Tools" : "Built with", p.built), row("Note", p.note));
   }
 
   const ul = (list) => has(list) ? h("ul", { class: "list" }, list.map((t) => h("li", null, t))) : null;
@@ -137,7 +142,8 @@
   function buildDepth(p, H = "h3") {
     const x = parts(p);
     const rows = [["Why", x.why], ["What I did", x.did], ["How it works", x.how], ["Decisions", x.decisions], ["Challenges", x.challenges], ["What I learned", x.learned], ["Stack", x.stack]];
-    return h("div", { class: "depth" }, rows.filter((r) => r[1]).map(([label, node]) => titled(H, label, node)));
+    const flow = has(p.flow) ? h("ol", { class: "flow", "aria-label": "The main steps" }, p.flow.map((t) => h("li", null, t))) : null;
+    return h("div", { class: "depth" }, flow, rows.filter((r) => r[1]).map(([label, node]) => titled(H, label, node)));
   }
 
   function buildPoster(p) {
@@ -154,12 +160,27 @@
     if (!has(p.docking)) return null;
     const max = Math.max(...p.docking.map((d) => Math.abs(d.value)));
     return h("figure", { class: "dock" },
-      h("figcaption", null, h("strong", null, "Figure 1. Predicted binding of quercetin to seven lupus-related proteins"), "AutoDock Vina, best pose, in kcal/mol. More negative means stronger. These are predictions, not measurements."),
+      h("figcaption", null, h("strong", null, "Figure 1. Predicted binding of quercetin to seven lupus-related proteins"), "As our 2025 study reported them: AutoDock Vina, best pose, in kcal/mol. More negative means stronger. These are predictions, not measurements."),
       h("ul", null, p.docking.map((d) => h("li", null,
         h("b", null, d.target),
         h("span", { class: "dock__track", "aria-hidden": "true" }, h("i", { style: `width:${(Math.abs(d.value) / max) * 100}%` })),
         h("span", { class: "dock__v" }, d.value.toFixed(1).replace("-", "−")),
         h("span", { class: "dock__why" }, d.why)))));
+  }
+
+  /* Reported against rerun, one line per protein: a ring where the 2025 study
+   * put the score, a dot where the rerun did. The axis runs from -4 to -11. */
+  function buildRedock(p) {
+    if (!has(p.redock)) return null;
+    const at = (v) => `${((-v - 4) / 7) * 100}%`, n = (v, d) => v.toFixed(d).replace("-", "−");
+    return h("figure", { class: "redock" },
+      h("figcaption", null, h("strong", null, "Reported in 2025, and what came back"),
+        h("span", { class: "redock__key" }, h("span", null, h("i", { class: "redock__old" }), "reported"), h("span", null, h("i", { class: "redock__new" }), "rerun, mean of ten"))),
+      h("ul", null, p.redock.map((d) => h("li", { class: d.match ? "is-match" : null },
+        h("b", null, d.target),
+        h("span", { class: "redock__plot", style: `--a:${at(d.rerun)};--b:${at(d.reported)}`, "aria-hidden": "true" }, h("i", { class: "redock__gap" }), h("i", { class: "redock__old" }), h("i", { class: "redock__new" })),
+        h("span", { class: "redock__v" }, h("span", { class: "sr-only" }, "reported "), n(d.reported, 1), h("span", { "aria-hidden": "true" }, " → "), h("span", { class: "sr-only" }, ", rerun "), h("strong", null, n(d.rerun, 2)))))),
+      h("p", null, "AutoDock Vina, kcal/mol. Further right is a stronger prediction. *What we reported as NRF2 is a second piece of KEAP1."));
   }
 
   /* Awards and organizations: a name, then what it is. */
@@ -194,12 +215,17 @@
     return h("figure", { class: "shot" }, h("img", { ...img, loading: "lazy" }), caption ? h("figcaption", null, caption) : null);
   }
 
+  /* On wide screens these two demos sit beside the text. On phones they wait
+   * behind a "Try it" row, so the page isn't two screens longer. */
+  const wide = window.matchMedia("(min-width: 861px)");
+  const inline = (p) => (p.id === "tracker" || p.id === "erdos1045") && wide.matches;
+
   /* What stands beside each project: the thing itself, not a picture of text. */
   function buildMedia(p) {
     if (p.images) return h("div", { class: "work__strips" }, p.images.map((x) => h("img", { ...x, loading: "lazy" })));
-    if (p.id === "tracker" || p.id === "erdos1045") {
+    if (inline(p)) {
       const box = h("div", { class: "work__demo" });
-      return whenNear(box, () => box.append(...[buildDemo(p.id), p.shot && buildShot(p)].filter(Boolean)));
+      return whenNear(box, () => box.append(buildDemo(p.id)));
     }
     if (p.id === "site") return h("button", { type: "button", class: "work__room", "data-open-desk": "" },
       h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }), h("span", null, "Step into the room"));
@@ -208,13 +234,13 @@
 
   /* One project: the short version, the thing itself, and two rows that open. */
   function buildProject(p) {
-    const inline = p.id === "tracker" || p.id === "erdos1045";   // its demo is already on the page
     return h("article", { class: "work work--" + p.id + (p.small ? " work--small" : ""), id: "project-" + p.id, tabindex: "-1" },
       h("div", { class: "work__text" },
         h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p),
         h("div", { class: "work__more" },
-          DEMOS[p.id] && !inline ? buildRow("Try it: " + DEMOS[p.id].title, () => buildDemo(p.id)) : null,
-          buildRow("How I built it", () => buildDepth(p, "h4")))),
+          DEMOS[p.id] && !inline(p) ? buildRow("Try it: " + DEMOS[p.id].title, () => buildDemo(p.id)) : null,
+          buildRow("How I built it", () => buildDepth(p, "h4"))),
+        p.shot ? buildShot(p) : null),
       buildMedia(p));
   }
 
@@ -227,10 +253,12 @@
     const first = h("div", { class: "peel__state" }, h("p", { class: "peel__title" }, before.title), h("p", null, before.text), start);
     const second = h("div", { class: "peel__state", inert: "" }, h("p", { class: "peel__title" }, after.title), h("p", null, after.text),
       h("ul", { class: "peel__bars", "aria-label": "Protein denaturation prevented by fresh extract of each part" }, assay.parts.map((x) =>
-        h("li", null, h("span", null, x.name), h("i", { style: `--w:${x.fresh / 100}`, "aria-hidden": "true" }), h("span", null, x.fresh.toFixed(2) + "%")))), again);
+        h("li", null, h("span", null, x.name), h("i", { style: `--w:${x.fresh / 100}`, "aria-hidden": "true" }), h("span", null, x.fresh.toFixed(2) + "%")))),
+      h("p", { class: "peel__key", "aria-hidden": "true" }, `Dashed line: diclofenac sodium, ${assay.control.value.toFixed(2)}%`), again);
     const live = h("p", { class: "sr-only", "aria-live": "polite" });
     const box = h("section", { class: "peel", "aria-label": "Introduction" },
       h("div", { class: "peel__copy" }, h("h1", { class: "peel__who" }, h("span", { class: "sr-only" }, C.profile.shortName + ". "), C.profile.hero),
+        h("p", { class: "peel__small dots" }, smallLine()),
         h("div", { class: "peel__states" }, first, second), live),
       canvas,
       h("ul", { class: "proof" }, proofLinks((x) => "#project-" + x.project)));
@@ -251,6 +279,7 @@
    * as that score. */
   function buildResearch(p) {
     const fmt = (d) => d.value.toFixed(1).replace("-", "−");
+    const rerun = C.projects.find((x) => x.redock);
     const canvas = h("canvas", { class: "wells__canvas", "aria-hidden": "true" });
     const say = h("p", { class: "wells__say" });
     const buttons = p.docking.map((d) => h("button", { type: "button", "aria-pressed": "false" }, h("b", null, d.target), h("span", null, fmt(d))));
@@ -258,29 +287,31 @@
       onDrop(k) {
         buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
         const d = p.docking[k];
-        say.textContent = `${d.target}, ${fmt(d)} kcal/mol predicted. ${d.why}.` + (k === 0 ? " The strongest prediction of the seven." : "");
+        const again = rerun && rerun.redock.find((r) => r.target.replace("-", "") === d.target.replace("-", ""));
+        say.textContent = `${d.target}, reported as ${fmt(d)} kcal/mol.` + (again ? ` My rerun gave ${again.rerun.toFixed(2).replace("-", "−")}.` : "") + ` ${d.why}.`;
       },
     });
     // Read out only what the visitor picks, not the opening run-through.
     buttons.forEach((b, i) => b.addEventListener("click", () => { say.setAttribute("aria-live", "polite"); wells.drop(i); }));
     return h("section", { id: "research", class: "section research", "aria-labelledby": "research-title", tabindex: "-1" },
-      h("h2", { id: "research-title", class: "section__title" }, "I dropped quercetin into seven proteins."),
-      h("p", { class: "research__lead" }, "Quercetin is a compound found in shallot skin, and these seven proteins are linked to lupus. I did this part on a computer: AutoDock Vina predicts how strongly a molecule could bind. The deeper the well, the stronger the prediction."),
+      h("h2", { id: "research-title", class: "section__title" }, "Seven docking scores. One came back."),
+      h("p", { class: "research__lead" }, "Quercetin is a compound found in shallot skin. For our 2025 study I used AutoDock Vina to predict how strongly it could bind protein structures linked to lupus. The deeper the well, the stronger the reported prediction. A year later I reran all seven, and ", h("a", { href: "#/project/rerun" }, "only MCL-1 came back"), "."),
       h("figure", { class: "wells" }, canvas, h("div", { class: "wells__pick" }, buttons), say,
-        h("figcaption", null, "Best pose for each protein, in kcal/mol, drawn from zero. These are predictions, not measurements. The molecule is a flat drawing, not its docked pose.")),
+        h("figcaption", null, "Scores as our study reported them, in kcal/mol, drawn from zero. These are predictions, not measurements. The molecule is a flat drawing, not its docked pose.")),
       h("article", { class: "study", id: "project-" + p.id, tabindex: "-1" },
         h("div", null, h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p)),
-        h("div", { class: "study__limits" }, titled("h3", "What it does not show", ul(p.limits))),
+        buildPoster(p),
         h("div", { class: "work__more" },
           buildRow("All eight assay readings", () => buildDemo(p.id, { known: true })),
-          buildRow("Methods, results, and poster", () => [titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), buildPoster(p), p.people ? h("p", null, p.people) : null]))),
+          buildRow("What it does not show", () => ul(p.limits)),
+          buildRow("Methods and results in full", () => [titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), p.people ? h("p", null, p.people) : null]))),
       // Once, under the first study, however many studies there are.
       C.projects.indexOf(p) === C.projects.findIndex((x) => x.kind === "research")
         ? C.projects.filter((x) => x.kind === "research-code").map(buildRerun) : null);
   }
 
-  /* The follow-up to the study: what came back and what didn't, with the
-   * write-up's first page beside it. Same parts as a project, its own look. */
+  /* The follow-up to the study: what came back and what didn't, with the chart
+   * beside it. Same parts as a project, its own look. */
   function buildRerun(p) {
     return h("article", { class: "rerun", id: "project-" + p.id, tabindex: "-1" },
       h("div", { class: "rerun__text" },
@@ -289,7 +320,7 @@
         h("div", { class: "work__more" },
           buildRow("What came back, and what didn't", () => [titled("h4", "Findings", ul(p.outcomes)), titled("h4", "What it does not show", ul(p.limits))]),
           buildRow("How I built it", () => buildDepth(p, "h4")))),
-      p.shot ? buildShot(p) : null);
+      buildRedock(p));
   }
 
   function buildAbout() {
@@ -308,12 +339,12 @@
     return h(
       "div",
       { class: "contact" },
-      h("p", null, "I'm looking for an internship or a lab to learn in. Email is the fastest way to reach me."),
+      h("p", null, "I'm looking for an internship or a lab to learn in. If you want to know how I checked something, ask. Email is the fastest way to reach me."),
       h(
         "p",
         { class: "contact__links" },
         h("a", { href: mailto(), class: "btn btn--primary" }, "Email me"),
-        c.cv ? h("a", { href: c.cv, class: "btn", download: "" }, "Download CV") : null,
+        c.cv ? h("a", { href: c.cv, class: "btn", target: "_blank", rel: "noopener" }, "CV (PDF)") : null,
         c.linkedin ? extLink(c.linkedin, "LinkedIn ↗", "btn") : null,
         c.github ? extLink(c.github, "GitHub ↗", "btn") : null
       ),
@@ -335,19 +366,22 @@
   }
   const smallLine = () => C.profile.heroSmall.map((t) => h("span", null, t));
 
-  function renderSimpleView() {
+  /* The front page's sections. index.html already holds a copy of this,
+   * written there by tools/release.mjs, for the first paint, for search
+   * engines, and for browsers without JavaScript. This one replaces it. */
+  function buildFront() {
     const fair = C.projects.flatMap((x) => x.recognition || []);
-    document.getElementById("simple").append(
+    return [
       buildHero(),
       ...C.projects.filter((p) => p.kind === "research").map(buildResearch),
       section("projects", "Projects", "", C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null, C.projects.filter((p) => p.kind === "software").map(buildProject)),
+      section("about", "About", "section--side", buildAbout()),
       section("skills", "Skills", "section--side", buildSkills()),
       section("awards", "Awards and scholarships", "section--side", h("div", null,
-        h("ul", { class: "entries" }, fair.map((t) => h("li", null, h("strong", null, t)))), buildAwards())),
+        buildAwards(), h("ul", { class: "entries" }, fair.map((t) => h("li", null, h("strong", null, t)))))),
       section("experience", "Organizations", "section--side", buildOrgs()),
-      section("about", "About", "section--side", buildAbout()),
-      section("contact", "Contact", "section--side section--dark", buildContact())
-    );
+      section("contact", "Contact", "section--side section--dark", buildContact()),
+    ];
   }
 
   /* The top bar is static HTML; here we only fill in links from content.js
@@ -373,9 +407,9 @@
   }
 
   // Shared with the desk popups (js/desk3d/inspect.js).
-  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildPoster, buildShot, buildAwards, buildOrgs, parts, ul };
+  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildRedock, buildPoster, buildShot, buildFront, buildAwards, buildOrgs, parts, ul };
 
   wireTopBar();
   renderIntro();
-  renderSimpleView();
+  document.getElementById("simple").replaceChildren(...buildFront());
 })();

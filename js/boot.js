@@ -22,9 +22,9 @@
   const SECTIONS = [
     { key: "research", label: "Research", anchor: "research" },
     { key: "projects", label: "Projects", anchor: "projects" },
+    { key: "about", label: "About", anchor: "about" },
     { key: "skills", label: "Skills", anchor: "skills" },
     { key: "awards", label: "Awards", anchor: "awards" },
-    { key: "about", label: "About", anchor: "about" },
     { key: "cv", label: "CV", anchor: "contact" },
     { key: "contact", label: "Contact", anchor: "contact" },
     { key: "music", label: "Music", anchor: "about", aside: true },
@@ -76,7 +76,7 @@
   function setView(v, remember = true) {
     if (desk && v !== "desk") desk.leave();
     root.dataset.view = v;
-    toggle.textContent = v === "desk" ? "Quick read" : "3D room";
+    toggle.textContent = v === "desk" ? "Front page" : "3D room";
     if (remember) try { sessionStorage.setItem("view", v); } catch (_) {}
     document.querySelector('meta[name="theme-color"]').content = v === "desk" ? "#FFF4E2" : "#38102A";
     if (v === "desk") loadDesk();
@@ -109,10 +109,11 @@
     // Slow connection or phone: offer a way out instead of only a spinner.
     slow = setTimeout(() => {
       const l = document.querySelector(".d3__loader");
-      if (l) l.append(h("button", { type: "button", class: "btn btn--small", "data-open-quick": "" }, "Taking a while? Open the quick read"));
+      if (l) l.append(h("button", { type: "button", class: "btn btn--small", "data-open-quick": "" }, "Taking a while? Open the front page"));
     }, 7000);
-    loading = import("./desk3d/main.js")
-      .then((m) => m.start({ SECTIONS, fallback }))
+    // The room's stylesheets come with it (see index.html).
+    loading = Promise.all([import("./desk3d/main.js"), window.roomCss()])
+      .then(([m]) => m.start({ SECTIONS, fallback }))
       .then((api) => { clearTimeout(slow); desk = api; if (root.dataset.view === "desk") follow(location.hash); })
       .catch(fallback);
   }

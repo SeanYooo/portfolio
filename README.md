@@ -1,18 +1,18 @@
 # Sean Caguiwa portfolio
 
-Plain HTML, CSS, and JavaScript. No build step.
+Plain HTML, CSS, and JavaScript. No framework and no dependencies to install. One script refreshes the ready-made copy of the front page before a release.
 
 ## Edit content
 Everything you'd change is in `js/content.js`. To add a project, copy one object in `projects` and edit it. It shows up on the front page and in the laptop's list. A notebook of its own on the desk also needs an entry in `OBJECTS` in `js/desk3d/main.js`.
 
 ## Two views, one source
-- **Front page, or quick read** (default): everything on one page, built by `js/render.js` and styled in `css/front.css`. It opens with a shallot to peel, then quercetin dropping into seven wells (`js/peel.js`, plain Canvas 2D). It never downloads three.js, and loads a demo's code only when it's needed. `?view=quick` always opens it.
+- **Front page, or quick read** (default): everything on one page, built by `js/render.js` and styled in `css/front.css`. It opens with a shallot to peel, then quercetin dropping into seven wells (`js/peel.js`, plain Canvas 2D). It never downloads three.js or the room's stylesheets, and loads a demo's code only when it's needed. `index.html` holds a ready-made copy of it, written by `tools/release.mjs`, so the text shows at once and is there without JavaScript. `?view=quick` always opens it.
 - **3D room**: `js/desk3d/`, one click away. Objects open popups. `?view=room` links straight to it.
 - `js/boot.js` switches between them, and handles the header links and number keys (1 to 8). If the room can't start (no WebGL, blocked file, crash, lost graphics context) it shows the quick read.
 
 Links like `#/projects` or `#/project/quakescape` work in both views.
 
-The short version of a project, its write-up, the docking chart, the poster, a screenshot and the awards are built once in `js/render.js` and used by both views.
+The short version of a project, its write-up, the docking chart, the reported-against-rerun chart (`redock` in `js/content.js`), the poster, a screenshot and the awards are built once in `js/render.js` and used by both views.
 
 A project's `kind` in `js/content.js` decides where it lands: `software` under Projects and in the laptop, `research` as the Research section, `research-code` as the follow-up card at the end of Research (and under the study in the room's lab page).
 
@@ -37,7 +37,19 @@ then go to http://localhost:8000. Opening `index.html` directly still shows the 
 ## Deploy (GitHub Pages)
 Pages serves the `master` branch.
 
-**On every release, change the version number.** In `index.html`, replace every `?v=6` with `?v=7`, and so on. Browsers keep old files for a while, and this makes them fetch the new ones. The number is on the stylesheets and scripts, and a small script in the head passes it on to every module through an import map. If you add a module file, add it to the list in that script.
+**Before every push**, with Google Chrome installed (or `CHROME_BIN` set):
+
+```
+node tools/release.mjs --bump
+```
+It writes the front page into `index.html` and raises the `?v=` number on every file, so browsers fetch the new ones. The import map in the head passes the number on to the modules. If you add a module file, add it to the list in that script.
+
+## Test
+```
+node tests/check.mjs     # a second, Node only; also runs on GitHub
+node tests/front.mjs     # the front page in real Chrome: sizes, peeling, keyboard, no JavaScript, layout shift
+node tests/links.mjs     # every #/ link, every popup, contrast, no-WebGL fallback
+```
 
 If you change how the room looks, retake `assets/img/room.webp` (1200x750, on the front page). `assets/img/og.jpg` (link previews, 1200x630) shows the peel. `assets/img/strip-*.webp` are cropped from the booth repo's `docs/strips.jpg`.
 

@@ -20,20 +20,21 @@ window.CONTENT = {
     name: "Sean Michael S. Caguiwa",
     shortName: "Sean Caguiwa",
     // The first lines a visitor reads, in the room and in the quick read.
-    hero: "I'm a first-year CS student at Ateneo working toward bioinformatics, looking for an internship or a lab to learn in.",
-    heroSmall: ["DOST-SEI Scholar", "Valedictorian, Rank 1 of 981"],
+    hero: "I'm a first-year CS student at Ateneo working toward bioinformatics. I build things, then check whether they hold up.",
+    heroSmall: ["Looking for an internship or a lab to learn in", "DOST-SEI Scholar", "Valedictorian, Rank 1 of 981"],
     about: [
-      "I'm a first-year Computer Science student at Ateneo, from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
-      "In senior high I wanted to work in a lab. Then I ran molecular docking for a research project and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
-      "Outside class I play guitar and bass. I play in a band at church, and on my own I play rock, post-hardcore, emo, and OPM.",
+      "I'm from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
+      "In senior high I wanted to work in a lab. Then I ran the docking for our lupus study and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
+      "Rerunning that study taught me how to do it better: pin the versions, fix the seeds, keep the logs, and say where every number came from.",
+      "Outside class I play guitar and bass, in a band at church and on my own: rock, post-hardcore, emo, and OPM.",
     ],
     // Three things worth opening first. `route` opens the popup on the desk,
     // `project` is the matching card in the quick read, `short` is the
     // one-line version for phones.
     proof: [
-      { big: "1st place", text: "at the division science fair, for a lupus study where I did the docking and statistics", short: "at the division science fair", route: "research", project: "quercetin" },
+      { big: "1 of 7", text: "docking scores came back when I reran my own 1st-place science fair study", short: "scores came back in my rerun", route: "project/rerun", project: "rerun" },
       { big: "2 years", text: "of school events with a photobooth my team built", short: "of events with our photobooth", route: "project/photosynthesis", project: "photosynthesis" },
-      { big: "713 checks", text: "on my open-source student tracker, now at v0.2.0", short: "on my open-source student tracker", route: "project/tracker", project: "tracker" },
+      { big: "713 checks", text: "on my open-source tracker, which stops rather than guess at a grade", short: "on my open-source tracker", route: "project/tracker", project: "tracker" },
     ],
   },
 
@@ -48,13 +49,13 @@ window.CONTENT = {
   // The opening of the front page. `before` shows until the shallot is peeled,
   // `after` once it is. The numbers come from `assay` in the shallot study.
   peel: {
-    before: { title: "This is the part people throw away.", text: "Shallot skin. In senior high, my team tested whether it was worth keeping." },
+    before: { title: "This is the part people throw away.", text: "Shallot skin. In senior high, my team tested whether it was worth keeping. A year later, I tested whether our study could be repeated." },
     after: { title: "The skin scored highest.", text: "In one lab assay, fresh skin extract prevented 92.78% of protein denaturation. Diclofenac sodium, the drug we compared against, prevented 89.00%. That makes it worth studying further. It doesn't make it a treatment." },
   },
 
   // How I use AI, said once: at the top of Projects on the front page, and in
   // the laptop's and the notebooks' popups in the room.
-  projectsNote: "I build with AI coding tools, and they write most of the code. I decide what to make, set the rules, test it, and fix what breaks.",
+  projectsNote: "AI coding tools write most of my code. I decide what to make, set the rules, test it, and fix what breaks. Each project says which part was mine.",
 
   // kind: "software" shows under Projects, "research" under Research,
   // "research-code" under Research too, as the follow-up beside the study.
@@ -65,6 +66,8 @@ window.CONTENT = {
   //   built    the main tools
   //   note     something a reader should know, set apart from the outcome
   //   short    one fact for the label on the desk
+  //   hard     one problem worth asking me about, and what was done about it
+  //   flow     the main steps in order, drawn at the top of "How I built it"
   //   why      a line or two from `motivation`, for the notebook's left page
   // The fields after `links` fill "How I built it".
   projects: [
@@ -75,10 +78,12 @@ window.CONTENT = {
       subtitle: "Browser photobooth for school events",
       when: "2025, rebuilt 2026",
       short: "Two years of school events",
-      pitch: "A photobooth that only needs a laptop and a webcam. Take six shots, keep four, pick a frame, and print the strip or save it by QR code.",
-      part: "I led development on a team of 5: I set the features and tested it by hand on laptops and phones. A groupmate designed the frames, and another added printing, upload consent, and the idle reset.",
+      pitch: "A photobooth that only needs a laptop and a webcam. Take six shots, keep four, pick a frame, then print the strip or get a moving version by QR code.",
+      part: "I led development on a team of 5: I set the features and tested it by hand on laptops and phones. Groupmates designed the frames and added printing, upload consent, and the idle reset.",
       outcome: "Used at school events for two years and adopted by P-VALUE Club. It also turned ₱500 of materials into ₱2,500 in profit.",
       built: "JavaScript, Canvas, getUserMedia, MediaRecorder",
+      hard: { problem: "A strip or video could still be rendering when the next guest pressed start.", approach: "Each session gets a token. A new session changes it, and old work checks the token and stops." },
+      flow: ["Webcam", "Burst of 6 shots", "Guest keeps 4", "1600×4800 canvas", "Print or download", "Moving strip by QR"],
       links: [
         { label: "Try the live booth", url: "https://seanyooo.github.io/photosynthesisbooth/" },
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/photosynthesisbooth" },
@@ -158,10 +163,12 @@ window.CONTENT = {
       subtitle: "Obsidian plugin for grades, deadlines, and money",
       when: "2026, v0.2.0 in December",
       short: "713 checks, v0.2.0",
-      pitch: "I kept finding out my grades when they were already final. This Obsidian plugin tells me what I need on the final exam while I can still do something about it. v0.2.0 adds money per day, class times and absences, and makes every device agree on one set of grading rules.",
+      pitch: "I kept finding out my grades when they were already final. This Obsidian plugin tells me what I need on the final exam while I can still do something about it.",
       part: "Solo. I designed the data model, set the grade rules, and kept the formulas separate so they could be tested.",
-      outcome: "v0.2.0, open source (MIT), with 713 passing checks: 127 on the calculations, 316 that draw every page, 218 on two devices sharing settings, and 52 on the money.",
+      outcome: "Open source (MIT), now at v0.2.0. 713 checks pass, including 218 that run two devices against each other.",
       built: "JavaScript, Obsidian API, Obsidian Bases, Node",
+      hard: { problem: "In v0.1, settings lived on each device, so an old copy on a phone could rewrite grades everywhere.", approach: "v0.2.0 keeps them in one note in the vault. If that note and the stored grades disagree, it stops recalculating and says why." },
+      flow: ["Markdown notes", "core.js does the math", "Settings checked against stored grades", "Write back, or stop and say why"],
       links: [
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" },
         { label: "Download v0.2.0", url: "https://github.com/SeanYooo/student-tracker/releases/latest" },
@@ -178,7 +185,7 @@ window.CONTENT = {
         "Specified the grade rules real syllabi need: earned, projected, and official grades kept apart, and a blank score never counted as zero.",
         "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs.",
         "Found the v0.1 bug that mattered most: settings lived on each device, so an old copy on a phone could rewrite grades everywhere. v0.2.0 keeps them in one note in the vault and refuses to touch calculated grades when that note and the stored grades disagree.",
-        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and grew the checks to 713 for v0.2.0, including 218 that run two devices against each other.",
+        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and grew the checks to 713 for v0.2.0: 127 on the calculations, 316 that draw every page, 218 on two devices sharing settings, and 52 on the money.",
         "Wrote the v0.2.0 update steps around the risk, not the feature: back up, turn the old version off everywhere, update, then turn it on.",
         "Removed my own data and released it as open source (MIT).",
       ],
@@ -218,15 +225,15 @@ window.CONTENT = {
     {
       id: "erdos1045",
       kind: "software",
-      title: "Erdős problem 1045, even case",
-      subtitle: "A Lean 4 proof a machine checks",
+      title: "Erdős problem 1045 in Lean",
+      subtitle: "A proof of the even case that a machine checks",
       when: "Dec 2026",
       short: "A proof Lean checks",
-      pitch: "Put n points in the plane, no two further apart than 2, and multiply every distance between them. Erdős, Herzog and Piranian asked whether a regular polygon makes that product as big as possible. For every even n of 4 or more it doesn't, and this is that proof written out in Lean 4, where the computer checks every step.",
-      part: "Solo. I chose the problem, approved the statement and the plan of lemmas, and sent two of them back for changes. Claude Opus 5.6 in Claude Code wrote the Lean.",
-      outcome: "Complete: no gaps left in the proof, and nothing assumed beyond Lean's three standard axioms. Both checkers pass on every push.",
+      pitch: "Among n points at most 2 apart, does a regular polygon make the product of all the distances as big as possible? Not for even n of 4 or more. Stijn Cambie proved that, and this writes his construction out in Lean 4.",
+      part: "I chose the problem, approved the statement and the plan of lemmas, sent two lemmas back, and set up the checks. Claude Opus 5.6 wrote the Lean.",
+      outcome: "No gaps left in the proof, and nothing assumed beyond Lean's three standard axioms. No independent human has reviewed it yet.",
       built: "Lean 4.35.0, Mathlib, Lake, GitHub Actions",
-      note: "The result isn't new. Stijn Cambie proved it on the problem's forum in October 2025, and this formalizes his construction. It proves one thing and stops there: it doesn't find the biggest product, say how much better you can do, or treat odd n. No independent human has reviewed the Lean yet.",
+      note: "The result isn't new: Cambie posted it on the problem's forum in October 2025. The proof stops there. It doesn't find the biggest product, say how much better you can do, or treat odd n.",
       links: [
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/erdos1045-even" },
         { label: "Palomar registry entry", url: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000060" },
@@ -234,7 +241,7 @@ window.CONTENT = {
       why: "A proof assistant doesn't take your word for anything. I wanted to find out what it's like to work where every step has to be spelled out.",
 
       motivation:
-        "In class a proof is finished when the reader is convinced. Lean doesn't get convinced. Every step has to be spelled out until the computer accepts it, and I wanted to see what that feels like on a real problem rather than an exercise. Erdős 1045 fit: the statement was already written down in Google DeepMind's formal-conjectures library with its proof left as a gap, and the even case had a known construction short enough to formalize.",
+        "In class a proof is finished when the reader is convinced. In Lean, every step has to be spelled out until the computer accepts it, and I wanted to see what that feels like on a real problem rather than an exercise. Erdős 1045 fit: the statement was already written down in Google DeepMind's formal-conjectures library with its proof left as a gap, and the even case had a known construction short enough to formalize.",
       contributions: [
         "Chose the problem and the scope: the even case, which Cambie's construction settles, instead of the open general one.",
         "Approved the statement before any proving started, copied unchanged from formal-conjectures so the theorem couldn't quietly drift into something easier.",
@@ -267,7 +274,7 @@ window.CONTENT = {
         },
       ],
       learned:
-        "What I did here wasn't proving, it was deciding what counts as proved: which statement, which axioms, which checks run on every push. That is the part a machine can't do for you, and it's the same job I do when AI writes the code.",
+        "What I did here wasn't proving, it was deciding what counts as proved: which statement, which axioms, which checks run on every push. It's the same job I do when AI writes the code.",
       stack: [
         { name: "Lean 4.35.0", use: "The proof language and its checker" },
         { name: "Mathlib", use: "Roots of unity, cyclotomic polynomials, the analysis groundwork" },
@@ -279,12 +286,13 @@ window.CONTENT = {
     {
       id: "site",
       kind: "software",
-      title: "This room",
-      subtitle: "A 3D portfolio with no framework and no build step",
+      small: true,
+      title: "My desk in 3D",
+      subtitle: "The other half of this site, with no framework",
       when: "2026",
       short: "3D, no framework",
-      pitch: "My desk, modeled in code. Everything on it opens something I made or did.",
-      part: "Solo. I chose what belongs on the desk, set the direction, and reviewed the result.",
+      pitch: "My desk, modeled in code. Everything on it opens something I made or did. The front page never downloads the 3D part.",
+      part: "Solo. I chose what belongs on the desk, rejected the first 2D version, and reviewed the result.",
       built: "JavaScript, Three.js",
       links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/portfolio" }],
       motivation:
@@ -342,13 +350,13 @@ window.CONTENT = {
     {
       id: "quercetin",
       kind: "research",
-      title: "Shallot-derived quercetin as a research candidate for lupus",
-      subtitle: "In silico and in vitro study",
+      title: "Is shallot skin worth studying for lupus?",
+      subtitle: "Senior high study, on a computer and in a lab",
       when: "Jan 2025 to Oct 2025",
-      pitch: "People throw shallot skin away. We asked whether the quercetin in it is worth studying further for lupus.",
-      part: "Docking, predictions, and statistics on a team of 5. I also ran the microplate spectrophotometer, assisted with extraction, and interpreted the HPLC data.",
-      outcome: "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province). Strongest predicted binding: S100A8, −10.1 kcal/mol. In one test-tube assay, fresh skin extract inhibited protein denaturation by 92.78%, against 89.00% for diclofenac sodium.",
-      note: "A year later I rebuilt the docking half from public sources, and only one of the seven scores below came back. That rerun is at the end of this section.",
+      pitch: "My team paired computer docking of quercetin, a compound in the skin, with lab tests of extracts from four parts of the plant.",
+      part: "I led the team of 5. I did the docking, predictions, and statistics, ran the microplate spectrophotometer, assisted with extraction, and interpreted the HPLC data.",
+      outcome: "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province). Fresh skin did best in our assay, at 92.78% against 89.00% for diclofenac sodium.",
+      note: "The docking and drug-likeness results are predictions, and the lab result is one test-tube assay. Nothing was tested in cells, animals, or people.",
       built: "AutoDock Vina, PyMOL, SwissADME, Jamovi",
       links: [],
 
@@ -381,14 +389,14 @@ window.CONTENT = {
         },
       ],
       outcomes: [
-        "Docking: strongest predicted binding to S100A8 (−10.1 kcal/mol), an inflammatory marker linked to lupus activity, and to KEAP1 and NRF2 (−9.5 kcal/mol each), which regulate the oxidative-stress response.",
+        "Docking, as reported in 2025: strongest predicted binding to S100A8 (−10.1 kcal/mol), an inflammatory marker linked to lupus activity, and to KEAP1 and NRF2 (−9.5 kcal/mol each), which regulate the oxidative-stress response. None of those three came back in the rerun.",
         "Predicted pharmacokinetics suited an oral drug: high GI absorption, no blood-brain barrier penetration, no P-gp efflux, zero Lipinski violations, and passes on the Ghose, Veber, Egan, and Muegge filters.",
         "PASS predicted higher antioxidant activity for quercetin than prednisone (t(16) = 6.38, p < .001). This compares predicted scores, not measured activity.",
-        "Lab: fresh shallot skin extract inhibited protein denaturation by 92.78%, above the 89.00% of diclofenac sodium. HPLC found the highest quercetin concentration in the same tissue.",
+        "Lab: fresh shallot skin extract inhibited protein denaturation by 92.78%, above the 89.00% of diclofenac sodium. HPLC found the most isolated quercetin in the same tissue.",
       ],
       // Competition poster (Canva, Oct 2025), compressed for the web.
       poster: {
-        thumb: "assets/research/poster-small.webp",
+        thumb: "assets/research/poster-front.webp",
         full: "assets/research/poster.webp",
         pdf: "assets/research/poster.pdf",
         alt: "Digital poster for the shallot quercetin study: abstract, objectives, in silico and in vitro results, methodology, and conclusions.",
@@ -399,7 +407,7 @@ window.CONTENT = {
       docking: [
         { target: "S100A8", value: -10.1, why: "Inflammatory marker that tracks lupus activity" },
         { target: "KEAP1", value: -9.5, why: "Gatekeeper of the antioxidant stress response" },
-        { target: "NRF2", value: -9.5, why: "Master regulator of antioxidant genes" },
+        { target: "NRF2*", value: -9.5, why: "Reported as NRF2, but the structure is a second piece of KEAP1" },
         { target: "IL-22", value: -8.4, why: "Cytokine linked to tissue damage in lupus nephritis" },
         { target: "BCL-6", value: -8.2, why: "Drives germinal-center and autoantibody production" },
         { target: "MCL-1", value: -8.2, why: "Keeps autoreactive immune cells alive" },
@@ -426,7 +434,7 @@ window.CONTENT = {
         "The anti-inflammatory result comes from one in vitro protein-denaturation assay, not tests in cells, animals, or people.",
         "The screening flagged risks to check later: Osiris predicted mutagenic and tumorigenic risk for quercetin (prednisone was flagged for tumorigenic and reproductive risk), and SwissADME predicted CYP1A2, CYP2D6, and CYP3A4 inhibition (possible drug interactions). Early flags like these are common, and in a real formulation quercetin would be one component among others.",
         "Quercetin is not an approved or proven treatment for lupus. The study supports something narrower: a cheap farm by-product contains a compound worth testing further.",
-        "The docking numbers above are the ones the manuscript reported. When I rebuilt that half of the study from public sources a year later, only MCL-1 came back. The manuscript never recorded where it put its search boxes, so for most of the others there is no way to tell why. The rerun is below.",
+        "The docking numbers are the ones the manuscript reported. When I rebuilt that half of the study from public sources a year later, only MCL-1 came back. The manuscript never recorded where it put its search boxes, so for most of the others there is no way to tell why. The rerun is below.",
       ],
       stack: [
         { name: "AutoDock Vina", use: "Docking quercetin against seven SLE-related proteins" },
@@ -445,23 +453,33 @@ window.CONTENT = {
     {
       id: "rerun",
       kind: "research-code",
-      title: "Rebuilding a seven-target docking study from public sources",
-      subtitle: "A reproducibility report on my own research",
+      title: "I tried to repeat my own docking",
+      subtitle: "A reproducibility check on that study",
       when: "Dec 2026",
       short: "A study rebuilt from scratch",
-      pitch: "What does it take to rebuild a molecular docking study from nothing but public structures and a published methods section? I took my own: seven proteins fetched fresh from the Protein Data Bank, a pinned and checksummed build of AutoDock Vina, every box placement derived by a rule written down in advance, ten seeded runs per target where the original never says how many it ran. One target of the seven comes back.",
-      part: "Solo. I was team lead and first author on the original study, where the lab work was the five of us; this pipeline, the parameter audit and the write-up are mine, built a year later from public sources only.",
-      outcome: "A deterministic pipeline that rebuilds the whole result table from a clean clone: 120 runs, a log per replicate, every parameter tagged with where it came from. MCL-1 reproduces to within 0.07 kcal/mol. Reading the structure records turned up a misidentified target in the original: what we reported as NRF2 is a second KEAP1 construct.",
+      pitch: "Our manuscript never recorded where we placed the search boxes. I rebuilt the docking from public files to see whether anyone could repeat it.",
+      part: "Solo. AI coding tools wrote most of the pipeline. I set the rules, checked each parameter against the manuscript and the structure files, and own what the results say.",
+      outcome: "MCL-1 came within 0.07 kcal/mol. The other six didn't, and one was the wrong protein: what we reported as NRF2 is a second piece of KEAP1. All 120 runs have a public log.",
       built: "Python, AutoDock Vina 1.2.7, Open Babel, Meeko, pandas, Matplotlib, LaTeX",
-      note: "The other six targets differ by 1.6 to 4.9 kcal/mol, the reported S100A8 result among them. That makes this docking reproducible for one target of seven and not for the other six, from the manuscript as written. It doesn't make the original conclusions wrong: box placement moves a docking score more than anything else, our box coordinates were never recorded, and Vina's own error against measured affinities is larger than most of the gaps.",
+      flow: ["Fetch 7 public structures", "Prepare the files", "Place each box by a stated rule", "120 seeded runs", "One log per run", "Rebuild the table"],
+      // Mean of ten runs per target: the "primary" rows of
+      // analysis/results_summary.csv in the quercetin-sle repository.
+      redock: [
+        { target: "MCL-1", reported: -8.2, rerun: -8.13, match: true },
+        { target: "IL-22", reported: -8.4, rerun: -6.77 },
+        { target: "KEAP1", reported: -9.5, rerun: -7.8 },
+        { target: "BCL-6", reported: -8.2, rerun: -5.3 },
+        { target: "IL-21", reported: -8.1, rerun: -4.97 },
+        { target: "S100A8", reported: -10.1, rerun: -6.49 },
+        { target: "NRF2*", reported: -9.5, rerun: -4.6 },
+      ],
+      note: "This tests whether the docking can be repeated, not whether our conclusions are wrong.",
       links: [
         { label: "Code and every run log", url: "https://github.com/SeanYooo/quercetin-sle" },
         { label: "Three-page write-up (PDF)", url: "https://github.com/SeanYooo/quercetin-sle/blob/main/docs/portfolio_summary.pdf" },
       ],
       why: "Our manuscript said the grid box was \"centered at the origin\" with its dimensions left as X, Y and Z. Nobody filled them in. I wanted to know how much that mattered, and I'd rather be the one who finds out.",
 
-      // Page 1 of docs/portfolio_summary.tex, compiled in the repo.
-      shot: { src: "assets/research/rerun-page.webp", alt: "First page of the three-page LaTeX write-up: title, authors, the abstract, a note on who did what, and the start of the background section.", width: 440, height: 622, caption: "The write-up is LaTeX in the repository, compiled to a three-page PDF. It says who did what on the original study and on this one." },
 
       motivation:
         "Our manuscript's methods section says the docking used \"a grid box with specified dimensions (X Å × Y Å × Z Å), centered at the origin\". The placeholders were never filled in, and the research plan in the appendix has the same gap. A box is the piece of a protein the search is allowed to look at, and moving it moves the score. So the question wasn't whether our numbers were right. It was whether anyone, including us, could get them back from what we wrote down.",
@@ -486,7 +504,7 @@ window.CONTENT = {
       decisions: [
         {
           title: "Declare the boxes instead of tuning them",
-          text: "I could have moved each box until the old numbers came back. Every centre is derived by a rule written down before the run, and the rules are in the repository, because a box fitted to its answer proves nothing.",
+          text: "I could have moved each box until the old numbers came back. Every centre is derived by a stated rule instead, and the rules are in the repository.",
         },
         {
           title: "Tag every parameter with where it came from",
@@ -494,6 +512,7 @@ window.CONTENT = {
         },
       ],
       outcomes: [
+        "The other six targets differ by 1.6 to 4.9 kcal/mol. Box placement moves a docking score more than anything else, and our box coordinates were never recorded. Two of those six gaps are inside Vina's own error against measured affinities, about 2.85 kcal/mol, and four are wider than it.",
         "6FFM is the KEAP1 BTB domain, not NRF2. Its DBREF record maps it to KEAP1 and its title says so, which means the study docked two KEAP1 constructs, reported them at −9.5 under different names, and never docked NRF2 at all. This is the one substantive error the rerun found, and it came out of reading the file headers rather than running anything.",
         "MCL-1 is the reference case: −8.13 ± 0.19 against −8.2, a gap of 0.07 kcal/mol. It's the one structure in the set with a drug-like ligand crystallised in a characterised pocket. That isn't proof our box rule was sound, though: 6FFM's box came from the same rule and gives the worst result in the set. A co-crystal ligand locates a site; it doesn't promise the site suits a flavonoid.",
         "Where both a pocket box and a whole-protein box were run, which is four of the targets, the blind box lands closer to the reported value every time. KEAP1's Kelch domain is the clean case: −7.80 in the pocket, −9.44 blind, against −9.5 reported. Across all targets the blind box closes about a quarter of the total gap. That's consistent with boxes that were large or loosely placed, without proving placement caused every difference.",
@@ -504,7 +523,7 @@ window.CONTENT = {
         "This is about reproducibility, not correctness. Apart from the 6FFM assignment I found no error in the docking, and the four places where the manuscript's own tables and prose disagree are flagged in the repository rather than quietly fixed.",
         "The box centres here are reconstructed, not recovered. They're the most likely reason a rerun differs, and nothing in the manuscript can confirm or rule them out.",
         "Receptor preparation strips every non-protein atom, so S100A8 was docked as the calcium-free, closed-cleft form of 1MR8. That's a choice this rerun made, and the argument about that target owes it.",
-        "AutoDock Vina's benchmarked error against measured affinities is about 2.85 kcal/mol, which is larger than most of the gaps discussed. Small differences between columns are noise.",
+        "AutoDock Vina's benchmarked error against measured affinities is about 2.85 kcal/mol. IL-22 and KEAP1 differ from the reported numbers by less than that, so those two gaps are inside the method's own noise. The other four are wider.",
         "Only the computational half was rerun. The HPLC files and the assay readings no longer exist, so the lab results stand as the manuscript printed them.",
       ],
       learned:
@@ -545,16 +564,16 @@ window.CONTENT = {
     {
       group: "Computational research",
       note: "From the shallot study and the rerun",
-      items: ["Molecular docking in AutoDock Vina", "Reproducible pipelines (pinned versions, fixed seeds, committed logs)", "Python (Open Babel, Meeko, pandas, Matplotlib)", "Lean 4 and Mathlib", "PyMOL", "SwissADME, Osiris, PASS", "Jamovi (ANOVA, Tukey, t-test)", "LaTeX"],
+      items: ["Molecular docking in AutoDock Vina", "Reproducible pipelines (pinned versions, fixed seeds, committed logs)", "Python (Open Babel, Meeko, pandas, Matplotlib)", "PyMOL", "SwissADME, Osiris, PASS", "Jamovi (ANOVA, Tukey, t-test)", "LaTeX"],
     },
     {
       group: "Lab and robotics",
       note: "From research studies and the robotics club",
-      items: ["Microplate spectrophotometry", "Ethanolic extraction (assisted)", "HPLC data interpretation (observed the runs)", "Acid-base titration", "pH and Brix readings", "Film casting", "Arduino, mBlock, mBot2", "PID line-following"],
+      items: ["Microplate spectrophotometry", "Ethanolic extraction (assisted)", "HPLC data interpretation (observed the runs)", "Arduino and mBot2", "PID line-following"],
     },
     {
       group: "How I work with AI",
-      text: "I decide what to build, review and test the output, and fix what breaks. The AI writes most of the code.",
+      text: "I decide what to build, review and test the output, and fix what breaks. The AI writes most of the code, including all of the Lean.",
     },
   ],
 

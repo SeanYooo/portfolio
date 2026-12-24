@@ -482,6 +482,7 @@ async function init(boot, ready, failed) {
   /** "research" or "project:quakescape", from a link. False if there's no such thing. */
   function openRoute(key, opts = {}) {
     const p = key.startsWith("project:") && C.projects.find((x) => "project:" + x.id === key);
+    if (p && p.kind === "research-code") opts = { ...opts, at: ".lab__after" };   // the follow-up sits further down the same page
     if (p && (p.kind === "research" || p.kind === "research-code")) key = "research";
     const o = Object.hasOwn(SECTION_OBJECT, key) ? byId[SECTION_OBJECT[key]] : p && firstWith(key);
     if (o) activate(o, opts);
@@ -518,7 +519,7 @@ async function init(boot, ready, failed) {
   }
 
   /** Show a popup. opts: opener (gets the focus back), added (see above),
-   *  select (which project the laptop shows). */
+   *  select (which project the laptop shows), at (what to scroll to). */
   function openKey(key, o, opts = {}) {
     hideTags();
     clearTimeout(closeTimer); closing = false; dialog.classList.remove("is-closing");
@@ -559,7 +560,26 @@ async function init(boot, ready, failed) {
     }
     // Start at the top. Only now: a closed dialog ignores this, and gets its
     // old scroll position back when it opens.
-    dBody.scrollTop = 0;
+    const at = opts.at && dBody.querySelector(opts.at);
+    // Added up along the offset chain, not measured from the two boxes: the
+    // card is scaled by its opening animation while this runs, which would
+    // shrink any distance read off the screen.
+    const chain = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; };
+    const align = () => { dBody.scrollTop = chain(at) - chain(dBody) - 14; };
+    if (!at) dBody.scrollTop = 0;
+    else {
+      align();
+      // A demo above it lands later and is taller than the space held for it,
+      // so line it up again then (render.js says when), unless the visitor has
+      // already started scrolling.
+      let mine = true;
+      const stop = () => { mine = false; };
+      dBody.addEventListener("wheel", stop, { once: true, passive: true });
+      dBody.addEventListener("touchstart", stop, { once: true, passive: true });
+      const again = () => { if (mine && dialog.open) align(); };
+      document.addEventListener("demo:mounted", again);
+      setTimeout(() => { again(); document.removeEventListener("demo:mounted", again); }, 2500);
+    }
   }
 
   const dPrev = dialog.querySelector("[data-prev]"), dNext = dialog.querySelector("[data-next]");
@@ -765,8 +785,10 @@ async function init(boot, ready, failed) {
     return Math.abs(tmp.x) < 0.95 && Math.abs(tmp.y) < 0.95;
   }
 
+  let asleep = false;
   function frame(now) {
     if (!deskEl.isConnected) return;   // boot.js gave up on the room
+    if (document.documentElement.dataset.view !== "desk") { asleep = true; return; }   // on the front page; enter() starts it again
     requestAnimationFrame(frame);
     // Right after the first picture, let six frames pass undrawn and only watch
     // the clock. The shortest gap is the screen's own rhythm: 16.7 ms at 60 Hz,
@@ -872,7 +894,7 @@ async function init(boot, ready, failed) {
     if (first) {
       first = false; loader.remove(); deskEl.classList.add("is-ready");
       deskEl.dataset.tier = tierName;
-      ready({ openRoute, leave() { A.pause(); if (scene.overrideMaterial) xray(false); if (dialog.open) dialog.close(); }, enter() { A.resume(); requestAnimationFrame(resize); } });
+      ready({ openRoute, leave() { A.pause(); if (scene.overrideMaterial) xray(false); if (dialog.open) dialog.close(); }, enter() { A.resume(); requestAnimationFrame(resize); if (asleep) { asleep = false; requestAnimationFrame(frame); } } });
     }
   }
   // Compile every shader before the first frame. Browsers that support

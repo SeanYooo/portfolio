@@ -136,9 +136,10 @@ function labSkin() {
   const after = C.projects.filter((q) => q.kind === "research-code").map((q) => {
     const y = R.parts(q);
     return [
-      h("div", { class: "lab__after", id: "project-" + q.id },
+      h("div", { class: "lab__after" },
         h("h3", { class: "lab__title" }, q.title), R.buildWhen(q), h("p", { class: "lab__pitch" }, q.pitch), R.buildFacts(q)),
-      q.shot ? row("Write-up", R.buildShot(q)) : null,
+      R.buildRedock(q),
+      q.links ? h("p", { class: "ilinks lab__links" }, q.links.map((l) => ext(l.url, l.label + " ↗"))) : null,
       row("Findings", R.ul(q.outcomes)),
       row("What it does not show", R.ul(q.limits)),
       row("What I did", y.did),

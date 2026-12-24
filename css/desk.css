@@ -4,10 +4,8 @@
  *   data-view="desk" or data-view="simple"
  */
 
-html[data-view="desk"] #simple,
-html[data-view="desk"] .footer { display: none; }
-html[data-view="simple"] #desk,
-html[data-view="simple"] [data-desk-only] { display: none; }
+/* (The rules that hide one view or the other are in base.css, because this
+ * file only loads with the room.) */
 
 /* ---------- scene container ----------
  * The room fills the window above the intro strip. */
