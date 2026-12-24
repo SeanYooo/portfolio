@@ -23,14 +23,14 @@
   <!-- Caveat (handwriting) is mostly drawn into 3D textures, so the page
        wouldn't request it early by itself; the desk waits for it before painting them. -->
   <link rel="preload" href="assets/fonts/caveat-latin-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?v=5">
-  <link rel="stylesheet" href="css/desk.css?v=5">
-  <link rel="stylesheet" href="css/inspect.css?v=5">
-  <link rel="stylesheet" href="css/demos.css?v=5">
-  <link rel="stylesheet" href="css/front.css?v=5">
+  <link rel="stylesheet" href="css/base.css?v=6">
+  <link rel="stylesheet" href="css/desk.css?v=6">
+  <link rel="stylesheet" href="css/inspect.css?v=6">
+  <link rel="stylesheet" href="css/demos.css?v=6">
+  <link rel="stylesheet" href="css/front.css?v=6">
   <!-- Two jobs, both before anything else loads.
        1. Versions. Browsers keep old files for a while, and a new page with an
-          old script breaks. So every file is asked for as name?v=5: change
+          old script breaks. So every file is asked for as name?v=6: change
           that number everywhere in this file on each release. The import map
           passes the same number on to the modules, which import each other by
           plain name.
@@ -42,7 +42,7 @@
     (function () {
       var version = document.querySelector('link[href^="css/base.css"]').getAttribute("href").split("?")[1];
       var room = ["vendor/three.bundle.min.js", "desk3d/main.js", "desk3d/models.js", "desk3d/textures.js", "desk3d/inspect.js", "desk3d/audio.js", "desk3d/perf.js", "demos/flowers.js"];
-      var demos = ["demos/booth.js", "demos/grade.js", "demos/route.js", "demos/shallot.js", "demos/tracker-core.js"];
+      var demos = ["demos/booth.js", "demos/grade.js", "demos/polygon.js", "demos/route.js", "demos/shallot.js", "demos/tracker-core.js"];
       var map = { imports: {} };
       room.concat(demos).forEach(function (f) { map.imports["./js/" + f] = "./js/" + f + "?" + version; });
       var tag = document.createElement("script"); tag.type = "importmap"; tag.textContent = JSON.stringify(map); document.head.append(tag);
@@ -143,10 +143,10 @@
 
   <!-- Order matters: content first, then the code that reads it.
        `defer` downloads in parallel but runs in order after the HTML is parsed. -->
-  <script src="js/content.js?v=5" defer></script>
-  <script src="js/peel.js?v=5" defer></script>
-  <script src="js/render.js?v=5" defer></script>
+  <script src="js/content.js?v=6" defer></script>
+  <script src="js/peel.js?v=6" defer></script>
+  <script src="js/render.js?v=6" defer></script>
   <!-- boot.js owns the view switch and loads the 3D room when it's needed. -->
-  <script src="js/boot.js?v=5" defer></script>
+  <script src="js/boot.js?v=6" defer></script>
 </body>
 </html>

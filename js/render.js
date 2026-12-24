@@ -61,8 +61,9 @@
   const DEMOS = {
     quakescape: { file: "route", title: "Block the short way", note: "Made for this site. The map and penalties are made up." },
     photosynthesis: { file: "booth", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
-    tracker: { file: "grade", title: "What do I need on the final?", note: "This runs the plugin's actual calculation file on a made-up course." },
+    tracker: { file: "grade", title: "What do I need on the final?", note: "This runs v0.2.0's actual calculation file on a made-up course." },
     quercetin: { file: "shallot", title: "Guess the best part", note: null },
+    erdos1045: { file: "polygon", title: "Beat the regular polygon", note: "Drawn here from the points themselves, for a few sizes. The Lean proof is what covers every even n from 4 up." },
   };
 
   function buildDemo(id, extra) {
@@ -73,12 +74,18 @@
       h("p", { class: "demo__title" }, h("span", null, "Try it"), d.title), host,
       d.note ? h("p", { class: "demo__fine" }, d.note) : null);
     import(`./demos/${d.file}.js`)
-      .then((m) => m.mount(host, {
-        h, ...extra,
-        still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-        // The 3D room listens for these, so what you make shows up on the desk.
-        emit: (name, detail) => document.dispatchEvent(new CustomEvent("demo:" + name, { detail })),
-      }))
+      .then((m) => {
+        // A demo lands later than the rest of the page and is taller than the
+        // space held for it, so anything under it moves. boot.js listens, and
+        // lines a #/ link up again if the visitor hasn't started scrolling.
+        queueMicrotask(() => document.dispatchEvent(new CustomEvent("demo:mounted")));
+        return m.mount(host, {
+          h, ...extra,
+          still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          // The 3D room listens for these, so what you make shows up on the desk.
+          emit: (name, detail) => document.dispatchEvent(new CustomEvent("demo:" + name, { detail })),
+        });
+      })
       .catch((err) => {
         console.warn("Demo failed to load", err);
         host.replaceChildren(h("p", { class: "demo__say" }, "This demo couldn't load here. The write-up covers the same idea."));
@@ -181,10 +188,19 @@
     return el;
   }
 
+  /* One screenshot of the thing running, with its caption. */
+  function buildShot(p) {
+    const { caption, ...img } = p.shot;
+    return h("figure", { class: "shot" }, h("img", { ...img, loading: "lazy" }), caption ? h("figcaption", null, caption) : null);
+  }
+
   /* What stands beside each project: the thing itself, not a picture of text. */
   function buildMedia(p) {
     if (p.images) return h("div", { class: "work__strips" }, p.images.map((x) => h("img", { ...x, loading: "lazy" })));
-    if (p.id === "tracker") { const box = h("div", { class: "work__demo" }); return whenNear(box, () => box.append(buildDemo(p.id))); }
+    if (p.id === "tracker" || p.id === "erdos1045") {
+      const box = h("div", { class: "work__demo" });
+      return whenNear(box, () => box.append(...[buildDemo(p.id), p.shot && buildShot(p)].filter(Boolean)));
+    }
     if (p.id === "site") return h("button", { type: "button", class: "work__room", "data-open-desk": "" },
       h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }), h("span", null, "Step into the room"));
     return null;
@@ -192,7 +208,7 @@
 
   /* One project: the short version, the thing itself, and two rows that open. */
   function buildProject(p) {
-    const inline = p.id === "tracker";   // its demo is already on the page
+    const inline = p.id === "tracker" || p.id === "erdos1045";   // its demo is already on the page
     return h("article", { class: "work work--" + p.id + (p.small ? " work--small" : ""), id: "project-" + p.id, tabindex: "-1" },
       h("div", { class: "work__text" },
         h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p),
@@ -257,7 +273,23 @@
         h("div", { class: "study__limits" }, titled("h3", "What it does not show", ul(p.limits))),
         h("div", { class: "work__more" },
           buildRow("All eight assay readings", () => buildDemo(p.id, { known: true })),
-          buildRow("Methods, results, and poster", () => [titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), buildPoster(p), p.people ? h("p", null, p.people) : null]))));
+          buildRow("Methods, results, and poster", () => [titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), buildPoster(p), p.people ? h("p", null, p.people) : null]))),
+      // Once, under the first study, however many studies there are.
+      C.projects.indexOf(p) === C.projects.findIndex((x) => x.kind === "research")
+        ? C.projects.filter((x) => x.kind === "research-code").map(buildRerun) : null);
+  }
+
+  /* The follow-up to the study: what came back and what didn't, with the
+   * write-up's first page beside it. Same parts as a project, its own look. */
+  function buildRerun(p) {
+    return h("article", { class: "rerun", id: "project-" + p.id, tabindex: "-1" },
+      h("div", { class: "rerun__text" },
+        h("p", { class: "rerun__flag" }, "The follow-up, a year later"),
+        h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p),
+        h("div", { class: "work__more" },
+          buildRow("What came back, and what didn't", () => [titled("h4", "Findings", ul(p.outcomes)), titled("h4", "What it does not show", ul(p.limits))]),
+          buildRow("How I built it", () => buildDepth(p, "h4")))),
+      p.shot ? buildShot(p) : null);
   }
 
   function buildAbout() {
@@ -341,7 +373,7 @@
   }
 
   // Shared with the desk popups (js/desk3d/inspect.js).
-  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildPoster, buildAwards, buildOrgs, parts, ul };
+  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildPoster, buildShot, buildAwards, buildOrgs, parts, ul };
 
   wireTopBar();
   renderIntro();

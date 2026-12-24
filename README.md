@@ -12,7 +12,9 @@ Everything you'd change is in `js/content.js`. To add a project, copy one object
 
 Links like `#/projects` or `#/project/quakescape` work in both views.
 
-The short version of a project, its write-up, the docking chart, the poster and the awards are built once in `js/render.js` and used by both views.
+The short version of a project, its write-up, the docking chart, the poster, a screenshot and the awards are built once in `js/render.js` and used by both views.
+
+A project's `kind` in `js/content.js` decides where it lands: `software` under Projects and in the laptop, `research` as the Research section, `research-code` as the follow-up card at the end of Research (and under the study in the room's lab page).
 
 ## Demos
 Each one is a small module in `js/demos/` that exports `mount(host, tools)`. The list is in `DEMOS` in `js/render.js`.
@@ -20,6 +22,7 @@ Each one is a small module in `js/demos/` that exports `mount(host, tools)`. The
 - `booth.js` and `flowers.js`: the photo strip compositor, with the booth's illustrated test guests.
 - `grade.js`: runs `tracker-core.js`, an unchanged copy of the Student Tracker's `core.js`. Copy it again when the plugin changes.
 - `shallot.js`: the eight assay values from the manuscript's Table 18 (`assay` in `js/content.js`, which the peel uses too).
+- `polygon.js`: the Erdős 1045 construction. It computes the product of distances from the points it draws, so the numbers can't drift from the picture.
 
 The route and booth demos send `demo:route` and `demo:booth` events, and the room redraws its corkboard and photo strip from them.
 
@@ -34,7 +37,7 @@ then go to http://localhost:8000. Opening `index.html` directly still shows the 
 ## Deploy (GitHub Pages)
 Pages serves the `master` branch.
 
-**On every release, change the version number.** In `index.html`, replace every `?v=5` with `?v=6`, and so on. Browsers keep old files for a while, and this makes them fetch the new ones. The number is on the stylesheets and scripts, and a small script in the head passes it on to every module through an import map. If you add a module file, add it to the list in that script.
+**On every release, change the version number.** In `index.html`, replace every `?v=6` with `?v=7`, and so on. Browsers keep old files for a while, and this makes them fetch the new ones. The number is on the stylesheets and scripts, and a small script in the head passes it on to every module through an import map. If you add a module file, add it to the list in that script.
 
 If you change how the room looks, retake `assets/img/room.webp` (1200x750, on the front page). `assets/img/og.jpg` (link previews, 1200x630) shows the peel. `assets/img/strip-*.webp` are cropped from the booth repo's `docs/strips.jpg`.
 

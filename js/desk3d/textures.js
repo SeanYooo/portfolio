@@ -44,7 +44,7 @@ const HAND = "Caveat, 'Comic Sans MS', cursive";
  *  as the wallpaper. Each dot has the color of that project's notebook. */
 export const PROJECT_COLORS = { photosynthesis: "#5E7A3E", quakescape: "#B5452E", tracker: "#5E4A63", site: "#C98A2B" };
 export function laptopScreen() {
-  const names = window.CONTENT.projects.filter((p) => p.kind !== "research");
+  const names = window.CONTENT.projects.filter((p) => p.kind === "software");
   return canvasTexture(1024, 650, (g, w, h) => {
     // Wallpaper: the guests stand right of the list, close together, on a
     // table that runs the full width of the screen.
