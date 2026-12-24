@@ -134,6 +134,7 @@
     const land = () => { if (mine) follow(location.hash, { behavior: "instant" }); };
     land();
     document.fonts.ready.then(land);
+    document.addEventListener("demo:mounted", land);   // a demo on the way down is taller than the space held for it
     window.addEventListener("load", () => setTimeout(land));   // after the browser restores its own scroll position
   }
 })();

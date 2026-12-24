@@ -33,7 +33,7 @@ window.CONTENT = {
     proof: [
       { big: "1st place", text: "at the division science fair, for a lupus study where I did the docking and statistics", short: "at the division science fair", route: "research", project: "quercetin" },
       { big: "2 years", text: "of school events with a photobooth my team built", short: "of events with our photobooth", route: "project/photosynthesis", project: "photosynthesis" },
-      { big: "63 tests", text: "on the calculations in my open-source student tracker", short: "on my open-source student tracker", route: "project/tracker", project: "tracker" },
+      { big: "713 checks", text: "on my open-source student tracker, now at v0.2.0", short: "on my open-source student tracker", route: "project/tracker", project: "tracker" },
     ],
   },
 
@@ -56,7 +56,8 @@ window.CONTENT = {
   // the laptop's and the notebooks' popups in the room.
   projectsNote: "I build with AI coding tools, and they write most of the code. I decide what to make, set the rules, test it, and fix what breaks.",
 
-  // kind: "software" shows under Projects, "research" under Research.
+  // kind: "software" shows under Projects, "research" under Research,
+  // "research-code" under Research too, as the follow-up beside the study.
   // Every project starts with the short version, the same in both views:
   //   pitch    what it is, in a sentence or two
   //   part     what I did
@@ -155,13 +156,18 @@ window.CONTENT = {
       kind: "software",
       title: "Student tracker",
       subtitle: "Obsidian plugin for grades, deadlines, and money",
-      when: "2026",
-      short: "63 calculation tests",
-      pitch: "I kept finding out my grades when they were already final. This Obsidian plugin tells me what I need on the final exam while I can still do something about it.",
+      when: "2026, v0.2.0 in December",
+      short: "713 checks, v0.2.0",
+      pitch: "I kept finding out my grades when they were already final. This Obsidian plugin tells me what I need on the final exam while I can still do something about it. v0.2.0 adds money per day, class times and absences, and makes every device agree on one set of grading rules.",
       part: "Solo. I designed the data model, set the grade rules, and kept the formulas separate so they could be tested.",
-      outcome: "v0.1.0, open source (MIT), with 63 passing tests on the calculations",
-      built: "JavaScript, Obsidian API, Node",
-      links: [{ label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" }],
+      outcome: "v0.2.0, open source (MIT), with 713 passing checks: 127 on the calculations, 316 that draw every page, 218 on two devices sharing settings, and 52 on the money.",
+      built: "JavaScript, Obsidian API, Obsidian Bases, Node",
+      links: [
+        { label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" },
+        { label: "Download v0.2.0", url: "https://github.com/SeanYooo/student-tracker/releases/latest" },
+      ],
+      // One screenshot of v0.2.0, beside the demo. `images` is for the strips.
+      shot: { src: "assets/img/tracker-courses.webp", alt: "The v0.2.0 Courses page: a course's whole grade drawn as one bar, split into points locked in, still open and lost, with the target calculator under it.", width: 1300, height: 561, caption: "v0.2.0: the whole course grade as one bar, and the average you need on what's left." },
       why: "A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
 
       motivation:
@@ -171,25 +177,103 @@ window.CONTENT = {
         "Designed the data model: every course, assessment, account, and transaction is a Markdown note with properties, so the data stays readable without the plugin.",
         "Specified the grade rules real syllabi need: earned, projected, and official grades kept apart, and a blank score never counted as zero.",
         "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs.",
-        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and checked it with 63 calculation tests and a 316-check smoke test that renders every page.",
+        "Found the v0.1 bug that mattered most: settings lived on each device, so an old copy on a phone could rewrite grades everywhere. v0.2.0 keeps them in one note in the vault and refuses to touch calculated grades when that note and the stored grades disagree.",
+        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and grew the checks to 713 for v0.2.0, including 218 that run two devices against each other.",
+        "Wrote the v0.2.0 update steps around the risk, not the feature: back up, turn the old version off everywhere, update, then turn it on.",
         "Removed my own data and released it as open source (MIT).",
       ],
       architecture: [
-        "Dependency-free Obsidian plugin in plain JavaScript, about 4,200 lines across 8 files. A shell script bundles them into main.js.",
+        "Dependency-free Obsidian plugin in plain JavaScript, about 5,400 lines across 15 files, one per page. A shell script bundles them into main.js, so there is still no toolchain.",
         "Records are Markdown notes with YAML properties. Obsidian Bases show them as tables, and the plugin writes calculated fields (grades, balances) back to the notes.",
-        "core.js holds all the formulas and doesn't touch Obsidian APIs, which is why it can run in plain Node for tests.",
+        "core.js holds all the formulas and doesn't touch Obsidian APIs, which is why it can run in plain Node for tests. The demo on this page runs that same file.",
+        "New in v0.2.0: one settings note holds the grading system, terms and currency, so every device works the same grades out. If it's missing, unreadable, hand-edited or at odds with your stored grades, the plugin stops updating calculated values and says why. What you typed is never lost.",
+        "New in v0.2.0: money per day, counted from your next allowance with unpaid bills taken out first; class times and absences against a limit you set; one-tap repeat expenses; to-dos on Tasks; and a course's whole grade as one bar, split into points locked in, still open and lost.",
         "A what-if calculator simulates estimated scores on a copy of the data, saved in a separate JSON file so it never changes real records.",
         "Also: a deadline calendar, budgets and recurring bills, a review queue for things that need a decision, CSV export, and a setup wizard with sample data.",
       ],
       decisions: [
         { title: "Plain notes as the database", text: "Storing records as Markdown with properties means nothing is locked inside the plugin. If it breaks, the data is still readable." },
         { title: "Engine separate from the UI", text: "Keeping the formulas out of Obsidian code made them testable on their own, which matters when the output is someone's grade." },
+        { title: "Stop rather than guess", text: "When v0.2.0 can't tell whether its settings match your grades, it refuses to recalculate instead of writing its best guess into your notes. A tracker that silently rewrites a grade is worse than one that stops." },
       ],
+      challenges: [
+        {
+          problem: "A projected percentage sitting exactly on a cutoff could land on the grade below, because 83 can come out of the arithmetic as 82.99999999999999.",
+          approach: "The comparison allows a sliver (1e-9) before deciding. Some grades go up after updating, which the changelog says plainly.",
+        },
+        {
+          problem: "Sync services leave second copies of notes, named things like \"Lunch (conflicted copy)\". Counted as records, they double an expense or a score.",
+          approach: "Paths that match the conflict-copy patterns of the common sync tools are skipped. Copies named with just a number, like \"Lunch (2)\", still slip through; that's listed as a known limit.",
+        },
+      ],
+      learned:
+        "v0.1 was about getting the grade right. v0.2 was about what happens when two devices disagree about it, which is a harder question and the one that can actually lose someone's data.",
       stack: [
         { name: "JavaScript", use: "The whole plugin, no dependencies" },
         { name: "Obsidian plugin API", use: "Pages, commands, and modals" },
         { name: "Obsidian Bases", use: "Tables over the Markdown records" },
-        { name: "Node", use: "Running the unit and smoke tests" },
+        { name: "Node", use: "Running the four test suites, 713 checks in all" },
+      ],
+    },
+    {
+      id: "erdos1045",
+      kind: "software",
+      title: "Erdős problem 1045, even case",
+      subtitle: "A Lean 4 proof a machine checks",
+      when: "Dec 2026",
+      short: "A proof Lean checks",
+      pitch: "Put n points in the plane, no two further apart than 2, and multiply every distance between them. Erdős, Herzog and Piranian asked whether a regular polygon makes that product as big as possible. For every even n of 4 or more it doesn't, and this is that proof written out in Lean 4, where the computer checks every step.",
+      part: "Solo. I chose the problem, approved the statement and the plan of lemmas, and sent two of them back for changes. Claude Opus 5.6 in Claude Code wrote the Lean.",
+      outcome: "Complete: no gaps left in the proof, and nothing assumed beyond Lean's three standard axioms. Both checkers pass on every push.",
+      built: "Lean 4.35.0, Mathlib, Lake, GitHub Actions",
+      note: "The result isn't new. Stijn Cambie proved it on the problem's forum in October 2025, and this formalizes his construction. It proves one thing and stops there: it doesn't find the biggest product, say how much better you can do, or treat odd n. No independent human has reviewed the Lean yet.",
+      links: [
+        { label: "Code on GitHub", url: "https://github.com/SeanYooo/erdos1045-even" },
+        { label: "Palomar registry entry", url: "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-23-000060" },
+      ],
+      why: "A proof assistant doesn't take your word for anything. I wanted to find out what it's like to work where every step has to be spelled out.",
+
+      motivation:
+        "In class a proof is finished when the reader is convinced. Lean doesn't get convinced. Every step has to be spelled out until the computer accepts it, and I wanted to see what that feels like on a real problem rather than an exercise. Erdős 1045 fit: the statement was already written down in Google DeepMind's formal-conjectures library with its proof left as a gap, and the even case had a known construction short enough to formalize.",
+      contributions: [
+        "Chose the problem and the scope: the even case, which Cambie's construction settles, instead of the open general one.",
+        "Approved the statement before any proving started, copied unchanged from formal-conjectures so the theorem couldn't quietly drift into something easier.",
+        "Approved the plan of lemmas, and sent two back to be redone.",
+        "Set up the checks that make the claim worth something: lake check and lake comparator --paranoid, both run on every push.",
+        "Wrote the metadata and the credits: whose construction this is, which prior work wasn't consulted, and that the model that wrote the proof also reviewed it.",
+      ],
+      architecture: [
+        "Challenge.lean holds the statement, with its proof left as sorry on purpose. Solution.lean holds the real proof, 26 lemmas over about 470 lines.",
+        "The proof starts from the n-th roots of unity and slides the opposite pair 1 and −1 sideways by the same small amount t.",
+        "Step 1: for small enough t every distance is still at most 2, so the new points are still allowed.",
+        "Step 2: with h(x) = 1 + x² + ⋯ + x^(n−2), the move multiplies the product by (h(1+t) h(1−t) / (n/2)²)². That's a polynomial identity, so it's exact, not an estimate.",
+        "Step 3: that factor is greater than 1, which follows from a lower bound on (1+t)^n + (1−t)^n, a strict upper bound on (1−t²)^n, and n²(n−2)(n−4)/12 ≥ 0.",
+        "lake comparator --paranoid checks the proved theorem against the statement in Challenge.lean, so the proof can't answer an easier question than the one asked.",
+      ],
+      decisions: [
+        {
+          title: "Copy the statement, don't write it",
+          text: "The statement comes from google-deepmind/formal-conjectures at commit d4399c9, unchanged. A formalization is only worth as much as its statement, and the easiest way to get one wrong is to write it yourself while proving it.",
+        },
+        {
+          title: "Check the axioms, not just the build",
+          text: "Lean will happily accept a proof that leans on something exotic. The comparator config lists the three axioms allowed (propext, Classical.choice, Quot.sound), and the proof uses only those.",
+        },
+      ],
+      challenges: [
+        {
+          problem: "A proof can build fine and still prove the wrong theorem, or quietly leave a gap.",
+          approach: "Two separate CI jobs: lake check rejects sorry anywhere in the default target, and lake comparator --paranoid matches the proved theorem against the untouched statement. They run as separate jobs so a slow one can't hide a failing one.",
+        },
+      ],
+      learned:
+        "What I did here wasn't proving, it was deciding what counts as proved: which statement, which axioms, which checks run on every push. That is the part a machine can't do for you, and it's the same job I do when AI writes the code.",
+      stack: [
+        { name: "Lean 4.35.0", use: "The proof language and its checker" },
+        { name: "Mathlib", use: "Roots of unity, cyclotomic polynomials, the analysis groundwork" },
+        { name: "Lake", use: "Builds, plus the check and comparator tools" },
+        { name: "GitHub Actions", use: "Both checkers on Linux, on every push" },
+        { name: "Palomar registry", use: "A public record of the verified result" },
       ],
     },
     {
@@ -264,6 +348,7 @@ window.CONTENT = {
       pitch: "People throw shallot skin away. We asked whether the quercetin in it is worth studying further for lupus.",
       part: "Docking, predictions, and statistics on a team of 5. I also ran the microplate spectrophotometer, assisted with extraction, and interpreted the HPLC data.",
       outcome: "1st Place, Division Science and Technology Fair 2025, Life Science (Cavite Province). Strongest predicted binding: S100A8, −10.1 kcal/mol. In one test-tube assay, fresh skin extract inhibited protein denaturation by 92.78%, against 89.00% for diclofenac sodium.",
+      note: "A year later I rebuilt the docking half from public sources, and only one of the seven scores below came back. That rerun is at the end of this section.",
       built: "AutoDock Vina, PyMOL, SwissADME, Jamovi",
       links: [],
 
@@ -341,6 +426,7 @@ window.CONTENT = {
         "The anti-inflammatory result comes from one in vitro protein-denaturation assay, not tests in cells, animals, or people.",
         "The screening flagged risks to check later: Osiris predicted mutagenic and tumorigenic risk for quercetin (prednisone was flagged for tumorigenic and reproductive risk), and SwissADME predicted CYP1A2, CYP2D6, and CYP3A4 inhibition (possible drug interactions). Early flags like these are common, and in a real formulation quercetin would be one component among others.",
         "Quercetin is not an approved or proven treatment for lupus. The study supports something narrower: a cheap farm by-product contains a compound worth testing further.",
+        "The docking numbers above are the ones the manuscript reported. When I rebuilt that half of the study from public sources a year later, only MCL-1 came back. The manuscript never recorded where it put its search boxes, so for most of the others there is no way to tell why. The rerun is below.",
       ],
       stack: [
         { name: "AutoDock Vina", use: "Docking quercetin against seven SLE-related proteins" },
@@ -355,6 +441,81 @@ window.CONTENT = {
         "Docking is chemistry, physics, and biology at once. Working on predictions from a laptop next to readings from a spectrophotometer is what moved me from wanting a wet lab to wanting to build the models.",
       people:
         "Mentored by Dr. Hosea DL. Matel, PhD, Head and Director of the Makapuno Research and Development, Innovation and Resource Center, Cavite State University. Research adviser: Ceejay P. Isaac.",
+    },
+    {
+      id: "rerun",
+      kind: "research-code",
+      title: "Rebuilding a seven-target docking study from public sources",
+      subtitle: "A reproducibility report on my own research",
+      when: "Dec 2026",
+      short: "A study rebuilt from scratch",
+      pitch: "What does it take to rebuild a molecular docking study from nothing but public structures and a published methods section? I took my own: seven proteins fetched fresh from the Protein Data Bank, a pinned and checksummed build of AutoDock Vina, every box placement derived by a rule written down in advance, ten seeded runs per target where the original never says how many it ran. One target of the seven comes back.",
+      part: "Solo. I was team lead and first author on the original study, where the lab work was the five of us; this pipeline, the parameter audit and the write-up are mine, built a year later from public sources only.",
+      outcome: "A deterministic pipeline that rebuilds the whole result table from a clean clone: 120 runs, a log per replicate, every parameter tagged with where it came from. MCL-1 reproduces to within 0.07 kcal/mol. Reading the structure records turned up a misidentified target in the original: what we reported as NRF2 is a second KEAP1 construct.",
+      built: "Python, AutoDock Vina 1.2.7, Open Babel, Meeko, pandas, Matplotlib, LaTeX",
+      note: "The other six targets differ by 1.6 to 4.9 kcal/mol, the reported S100A8 result among them. That makes this docking reproducible for one target of seven and not for the other six, from the manuscript as written. It doesn't make the original conclusions wrong: box placement moves a docking score more than anything else, our box coordinates were never recorded, and Vina's own error against measured affinities is larger than most of the gaps.",
+      links: [
+        { label: "Code and every run log", url: "https://github.com/SeanYooo/quercetin-sle" },
+        { label: "Three-page write-up (PDF)", url: "https://github.com/SeanYooo/quercetin-sle/blob/main/docs/portfolio_summary.pdf" },
+      ],
+      why: "Our manuscript said the grid box was \"centered at the origin\" with its dimensions left as X, Y and Z. Nobody filled them in. I wanted to know how much that mattered, and I'd rather be the one who finds out.",
+
+      // Page 1 of docs/portfolio_summary.tex, compiled in the repo.
+      shot: { src: "assets/research/rerun-page.webp", alt: "First page of the three-page LaTeX write-up: title, authors, the abstract, a note on who did what, and the start of the background section.", width: 440, height: 622, caption: "The write-up is LaTeX in the repository, compiled to a three-page PDF. It says who did what on the original study and on this one." },
+
+      motivation:
+        "Our manuscript's methods section says the docking used \"a grid box with specified dimensions (X Å × Y Å × Z Å), centered at the origin\". The placeholders were never filled in, and the research plan in the appendix has the same gap. A box is the piece of a protein the search is allowed to look at, and moving it moves the score. So the question wasn't whether our numbers were right. It was whether anyone, including us, could get them back from what we wrote down.",
+      contributions: [
+        "Built it with AI coding tools, which wrote most of the pipeline. The docking runs are real AutoDock Vina executions, not numbers a model produced: every replicate has its own log with the command line that made it. I set the rules, checked each parameter against the manuscript and the structure files, and own what the results say.",
+        "Rebuilt the pipeline from public sources only: seven structures from the RCSB PDB, quercetin from PubChem, nothing from our old files.",
+        "Pinned everything a score depends on: AutoDock Vina 1.2.7 checked against its SHA-256, Open Babel 3.2.1, Meeko 0.9.0, and a checksum for every structure downloaded.",
+        "Ran 10 replicates per target with fixed seeds. The manuscript's tables are headed mean binding affinity but never say how many runs went into one, so its spread was never reported. Here it's under 0.04 kcal/mol on nine of the twelve runs, and 0.31 at worst.",
+        "Recovered the box size from the manuscript's own Figure 9, by rendering the AutoDockTools screenshot at 300 dpi and reading 40 × 40 × 40 points at 0.375 Å spacing: a 15 Å cube.",
+        "Derived every box centre by one of four declared methods, and tagged every parameter by where it came from: stated in the manuscript, recovered from the figure, inferred, chosen here, or not recoverable at all.",
+        "Found that 6FFM, which we reported as NRF2, is the KEAP1 BTB domain. Its own record maps it to KEAP1, so the study docked two KEAP1 constructs and never NRF2.",
+        "Ran an adversarial check over the 216-page manuscript against the repository, which caught two defects in my own pipeline: a stale box file, and a parser that silently dropped the best pose.",
+        "Wrote the whole thing up in LaTeX, with the limits of the rerun stated as plainly as the findings.",
+      ],
+      architecture: [
+        "Shell and Python stages, run end to end by run_all.sh: fetch, prepare receptors, derive boxes, prepare the ligand, dock, aggregate, plot. About 22 minutes for all 120 runs on a laptop.",
+        "Each replicate writes its own log holding the exact command line that produced it. Those logs are the record that's committed; the summary table is rebuilt from them, so a changed parser never means re-docking.",
+        "Box centres come from one of four methods, chosen per target: the centroid of a co-crystal ligand, the centroid of a protein-protein interface, published binding-site residues, or a blind search over the whole protein.",
+        "Blind whole-protein controls at four times the search depth, as a check on whether a weak score means the pocket was wrong or the search was too shallow.",
+        "Fixed seeds, so the same platform reproduces the table exactly, and a different one differs only in the last decimal.",
+      ],
+      decisions: [
+        {
+          title: "Declare the boxes instead of tuning them",
+          text: "I could have moved each box until the old numbers came back. Every centre is derived by a rule written down before the run, and the rules are in the repository, because a box fitted to its answer proves nothing.",
+        },
+        {
+          title: "Tag every parameter with where it came from",
+          text: "Five labels: stated, recovered from a figure, inferred, chosen here, not recoverable. A reader can see which numbers are the team's and which are mine, which is the thing our manuscript didn't let anyone do.",
+        },
+      ],
+      outcomes: [
+        "6FFM is the KEAP1 BTB domain, not NRF2. Its DBREF record maps it to KEAP1 and its title says so, which means the study docked two KEAP1 constructs, reported them at −9.5 under different names, and never docked NRF2 at all. This is the one substantive error the rerun found, and it came out of reading the file headers rather than running anything.",
+        "MCL-1 is the reference case: −8.13 ± 0.19 against −8.2, a gap of 0.07 kcal/mol. It's the one structure in the set with a drug-like ligand crystallised in a characterised pocket. That isn't proof our box rule was sound, though: 6FFM's box came from the same rule and gives the worst result in the set. A co-crystal ligand locates a site; it doesn't promise the site suits a flavonoid.",
+        "Where both a pocket box and a whole-protein box were run, which is four of the targets, the blind box lands closer to the reported value every time. KEAP1's Kelch domain is the clean case: −7.80 in the pocket, −9.44 blind, against −9.5 reported. Across all targets the blind box closes about a quarter of the total gap. That's consistent with boxes that were large or loosely placed, without proving placement caused every difference.",
+        "The reported S100A8 result doesn't reproduce under any box: −6.49 against −10.1. Four times the search depth moves it by 0.02, so it isn't undersampling, and a whole-protein box already contains every site, so placement isn't available as an explanation either.",
+        "The replicate spread the original couldn't report: under 0.04 kcal/mol on nine of the twelve runs, but KEAP1's Kelch domain ranges a full kcal/mol across ten. A single unreplicated run can be off by about that much by luck alone.",
+      ],
+      limits: [
+        "This is about reproducibility, not correctness. Apart from the 6FFM assignment I found no error in the docking, and the four places where the manuscript's own tables and prose disagree are flagged in the repository rather than quietly fixed.",
+        "The box centres here are reconstructed, not recovered. They're the most likely reason a rerun differs, and nothing in the manuscript can confirm or rule them out.",
+        "Receptor preparation strips every non-protein atom, so S100A8 was docked as the calcium-free, closed-cleft form of 1MR8. That's a choice this rerun made, and the argument about that target owes it.",
+        "AutoDock Vina's benchmarked error against measured affinities is about 2.85 kcal/mol, which is larger than most of the gaps discussed. Small differences between columns are noise.",
+        "Only the computational half was rerun. The HPLC files and the assay readings no longer exist, so the lab results stand as the manuscript printed them.",
+      ],
+      learned:
+        "Writing down the box coordinates would have cost one line in the methods section, and without them a whole table can't be checked by anyone, including the people who made it. I now build this way first: pin the versions, fix the seeds, keep the logs, and say where every number came from. Auditing my own work was the fastest way to learn what that's worth.",
+      stack: [
+        { name: "AutoDock Vina 1.2.7", use: "The docking itself, pinned and checksum-verified" },
+        { name: "Open Babel, Meeko", use: "Preparing receptors and the ligand" },
+        { name: "Python 3.14", use: "The pipeline, the box derivations, the analysis" },
+        { name: "pandas, Matplotlib", use: "The summary tables and the comparison figures" },
+        { name: "LaTeX", use: "The three-page write-up in the repository" },
+      ],
     },
   ],
 
@@ -374,7 +535,7 @@ window.CONTENT = {
     {
       group: "Software",
       note: "Used in my projects",
-      items: ["JavaScript, HTML, CSS", "Canvas and browser media APIs", "Three.js", "Obsidian plugin API", "Node tests", "Git and GitHub"],
+      items: ["JavaScript, HTML, CSS", "Canvas and browser media APIs", "Three.js", "Obsidian plugin API", "Node tests", "Git and GitHub", "GitHub Actions"],
     },
     {
       group: "From class",
@@ -383,8 +544,8 @@ window.CONTENT = {
     },
     {
       group: "Computational research",
-      note: "Used in the shallot study",
-      items: ["Molecular docking in AutoDock Vina", "PyMOL", "SwissADME, Osiris, PASS", "Jamovi (ANOVA, Tukey, t-test)"],
+      note: "From the shallot study and the rerun",
+      items: ["Molecular docking in AutoDock Vina", "Reproducible pipelines (pinned versions, fixed seeds, committed logs)", "Python (Open Babel, Meeko, pandas, Matplotlib)", "Lean 4 and Mathlib", "PyMOL", "SwissADME, Osiris, PASS", "Jamovi (ANOVA, Tukey, t-test)", "LaTeX"],
     },
     {
       group: "Lab and robotics",

@@ -131,3 +131,21 @@ html[data-view="simple"] .footer p { margin: 0; }
   .peel__canvas { grid-row: 1; grid-column: 2; height: 100%; min-height: 240px; }
   .peel__title { font-size: 2.1rem; }
 }
+
+/* ---------- the rerun: the study's follow-up, a card of its own ---------- */
+.rerun {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 30px 56px; align-items: start;
+  margin-top: 56px; padding: 34px 36px 36px;
+  background: #FFF6F3; border-top: 4px solid #C8481A;
+  box-shadow: 0 1px 2px rgb(56 16 42 / 0.07), 0 14px 30px -22px rgb(56 16 42 / 0.4);
+}
+.rerun:focus { outline: none; }
+.rerun__flag { margin: 0 0 10px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent-dark); }
+.rerun .work__title { font-size: 1.6rem; }
+.rerun .shot img { background: #fff; }
+.work__demo .shot { margin-top: 24px; }
+.rerun .work__more { margin-top: 26px; }
+@media (max-width: 860px) {
+  .rerun { grid-template-columns: minmax(0, 1fr); margin-top: 40px; padding: 26px 20px 28px; }
+  .rerun .shot { max-width: 300px; }
+}

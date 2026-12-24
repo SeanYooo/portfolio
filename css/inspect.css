@@ -441,3 +441,9 @@
   .inspect[open] .inspect__card, .inspect[open]::backdrop, .inspect.is-closing .inspect__card, .inspect.is-closing::backdrop,
   .inspect__card.is-swap :is(.inspect__body, .inspect__title, .inspect__bar) { animation: none; }
 }
+
+/* the docking rerun, under the study on the lab page */
+.lab__after { margin: 40px 0 0 calc(var(--margin) + 32px); padding-top: 26px; border-top: 2px solid rgb(194 53 43 / 0.4); }
+.lab__after .lab__title { margin-bottom: 0; }
+.lab__after + .lab__row { padding-top: 18px; }
+@media (max-width: 860px) { .lab__after { margin-left: 0; } }

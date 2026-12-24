@@ -132,6 +132,21 @@ function labSkin() {
   const p = C.projects.find((x) => x.kind === "research");
   const x = R.parts(p);
   const row = (label, ...body) => h("section", { class: "lab__row" }, h("h4", { class: "lab__label" }, label), h("div", { class: "lab__cell" }, body));
+  // The follow-up: the same study's docking, rebuilt and rerun a year later.
+  const after = C.projects.filter((q) => q.kind === "research-code").map((q) => {
+    const y = R.parts(q);
+    return [
+      h("div", { class: "lab__after", id: "project-" + q.id },
+        h("h3", { class: "lab__title" }, q.title), R.buildWhen(q), h("p", { class: "lab__pitch" }, q.pitch), R.buildFacts(q)),
+      q.shot ? row("Write-up", R.buildShot(q)) : null,
+      row("Findings", R.ul(q.outcomes)),
+      row("What it does not show", R.ul(q.limits)),
+      row("What I did", y.did),
+      row("How it works", y.how),
+      row("Decisions", y.decisions),
+      row("What I learned", y.learned),
+    ];
+  });
   return {
     skin: "lab", title: "Research",
     node: h("div", { class: "lab" },
@@ -150,7 +165,8 @@ function labSkin() {
       row("Decisions", x.decisions),
       row("How I used each tool", x.stack),
       row("What I learned", x.learned),
-      row("Mentors", h("p", null, p.people))),
+      row("Mentors", h("p", null, p.people)),
+      after),
   };
 }
 

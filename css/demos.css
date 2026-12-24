@@ -137,3 +137,13 @@
 
 @media (prefers-reduced-motion: reduce) { .rt__route.is-new, .bt__pick.is-flash .bt__shot, .sh__fill { animation: none; } }
 @media (pointer: coarse) { .demo input[type="range"] { height: 44px; } }
+
+/* ---- polygon (Erdős 1045) ---- */
+.pg__art { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 10px; overflow: visible; }
+.pg__was { fill: none; stroke: var(--d-line); stroke-width: 0.012; stroke-dasharray: 0.04 0.04; }
+.pg__now { fill: rgb(194 53 43 / 0.12); stroke: var(--accent); stroke-width: 0.018; stroke-linejoin: round; }
+.pg__dot { fill: var(--d-ink); }
+.pg__dot.is-moved { fill: var(--sun); stroke: var(--d-ink); stroke-width: 0.016; }
+.pg__far { stroke: var(--accent-dark); stroke-width: 0.022; stroke-dasharray: 0.06 0.05; }
+.is-wrong .pg__now { fill: rgb(194 53 43 / 0.05); stroke: var(--accent-dark); stroke-dasharray: 0.05 0.04; }
+.demo--polygon input[type="range"] { margin-bottom: 10px; }

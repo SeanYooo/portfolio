@@ -482,7 +482,7 @@ async function init(boot, ready, failed) {
   /** "research" or "project:quakescape", from a link. False if there's no such thing. */
   function openRoute(key, opts = {}) {
     const p = key.startsWith("project:") && C.projects.find((x) => "project:" + x.id === key);
-    if (p && p.kind === "research") key = "research";
+    if (p && (p.kind === "research" || p.kind === "research-code")) key = "research";
     const o = Object.hasOwn(SECTION_OBJECT, key) ? byId[SECTION_OBJECT[key]] : p && firstWith(key);
     if (o) activate(o, opts);
     // A project without its own object on the desk opens in the laptop.
