@@ -448,7 +448,7 @@ window.CONTENT = {
       learned:
         "Docking is chemistry, physics, and biology at once. Working on predictions from a laptop next to readings from a spectrophotometer is what moved me from wanting a wet lab to wanting to build the models.",
       people:
-        "Mentored by Dr. Hosea DL. Matel, PhD, Head and Director of the Makapuno Research and Development, Innovation and Resource Center, Cavite State University. Research adviser: Ceejay P. Isaac.",
+        "Laboratory support from Dr. Hosea DL. Matel, PhD, Director of the Makapuno Research and Development, Innovation and Resource Center, Cavite State University. Research adviser: Ceejay P. Isaac.",
     },
     {
       id: "rerun",
@@ -512,7 +512,7 @@ window.CONTENT = {
         },
       ],
       outcomes: [
-        "The other six targets differ by 1.6 to 4.9 kcal/mol. Box placement moves a docking score more than anything else, and our box coordinates were never recorded. Two of those six gaps are inside Vina's own error against measured affinities, about 2.85 kcal/mol, and four are wider than it.",
+        "The other six targets differ by 1.6 to 4.9 kcal/mol. Box placement moves a docking score more than anything else, and our box coordinates were never recorded. Two of those six gaps are inside Vina's own error against measured affinities, the 2.85 kcal/mol standard error its authors report (Trott and Olson 2010), and four are wider than it.",
         "6FFM is the KEAP1 BTB domain, not NRF2. Its DBREF record maps it to KEAP1 and its title says so, which means the study docked two KEAP1 constructs, reported them at −9.5 under different names, and never docked NRF2 at all. This is the one substantive error the rerun found, and it came out of reading the file headers rather than running anything.",
         "MCL-1 is the reference case: −8.13 ± 0.19 against −8.2, a gap of 0.07 kcal/mol. It's the one structure in the set with a drug-like ligand crystallised in a characterised pocket. That isn't proof our box rule was sound, though: 6FFM's box came from the same rule and gives the worst result in the set. A co-crystal ligand locates a site; it doesn't promise the site suits a flavonoid.",
         "Where both a pocket box and a whole-protein box were run, which is four of the targets, the blind box lands closer to the reported value every time. KEAP1's Kelch domain is the clean case: −7.80 in the pocket, −9.44 blind, against −9.5 reported. Across all targets the blind box closes about a quarter of the total gap. That's consistent with boxes that were large or loosely placed, without proving placement caused every difference.",
@@ -579,7 +579,7 @@ window.CONTENT = {
 
   // One line each: the role, where, and what I did there.
   experience: [
-    { role: "Secretary, Executive Committee", org: "P-VALUE Research Club (senior high)", when: "Jun 2025 to Mar 2026", line: "Ran the statistical support and research guidance sessions. Workshops our committee led trained about 1,000 students." },
+    { role: "Secretary, Executive Committee", org: "P-VALUE Research Club (senior high)", when: "Jun 2025 to Mar 2026", line: "Ran the club's QATAME program: quality assurance, technical assistance, monitoring and evaluation, including session feedback. Workshops our committee led trained about 1,000 students." },
     { role: "Resource speaker", org: "P-VALUE Research Club", line: "Invited back to lead a workshop on research ethics compliance and the new student research manual." },
     { role: "Auditor", org: "Tirona Robotics Club", when: "2023 to 2025", line: "Worked on mBot2 projects with sensor-driven control and PID line-following." },
     { role: "Member", org: "Google Developer Groups on Campus, Loyola", when: "2026 to present", line: "Attend community events, including DevFest Manila 2026 After Hours." },
