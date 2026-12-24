@@ -26,6 +26,7 @@ window.CONTENT = {
       "I'm from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
       "In senior high I wanted to work in a lab. Then I ran the docking for our lupus study and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
       "Rerunning that study taught me how to do it better: pin the versions, fix the seeds, keep the logs, and say where every number came from.",
+      "My cumulative QPI at Ateneo is 3.63 out of 4.00.",
       "Outside class I play guitar and bass, in a band at church and on my own: rock, post-hardcore, emo, and OPM.",
     ],
     // Three things worth opening first. `route` opens the popup on the desk,
@@ -44,6 +45,13 @@ window.CONTENT = {
     github: "https://github.com/SeanYooo",
     cv: "assets/Caguiwa_CV.pdf",
     cvPreview: "assets/img/cv-preview.webp", // image of page 1, shown before download
+    // The things a recruiter needs before they can act on the rest of the page.
+    availability: [
+      "Fully online or hybrid suits me best.",
+      "I'm in Quezon City during term and in Cavite outside it, so either works.",
+      "Saturdays and Sundays are free, and weekdays can work if we arrange them.",
+      "Bioinformatics and research roles interest me most, and I'm open to anything that fits.",
+    ],
   },
 
   // The opening of the front page. `before` shows until the shallot is peeled,
