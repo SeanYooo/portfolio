@@ -306,7 +306,7 @@ window.CONTENT = {
         "One file (content.js) holds the write-ups. The front page and the 3D popups are both built from it, so they can't disagree.",
         "A raycaster finds the object under the pointer. A list of real buttons mirrors the objects for keyboard and screen reader users.",
         "The site picks one of three quality levels from the graphics chip, then lowers the resolution if frames run slow.",
-        "Parts that never move are merged into one mesh when the page loads, and shadows are redrawn only when something moves. That cut draw calls per frame from 1,658 to 392 on the lowest quality level.",
+        "Parts that never move are merged into one mesh when the page loads, and shadows are redrawn only when something moves. That keeps the lowest quality level in the low hundreds of draw calls a frame.",
       ],
       decisions: [
         { title: "One page first, the room second", text: "A 3D room is a bad way to screen forty applicants. The front page has the same content and doesn't download the 3D code." },
@@ -487,7 +487,7 @@ window.CONTENT = {
         "Built it with AI coding tools, which wrote most of the pipeline. The docking runs are real AutoDock Vina executions, not numbers a model produced: every replicate has its own log with the command line that made it. I set the rules, checked each parameter against the manuscript and the structure files, and own what the results say.",
         "Rebuilt the pipeline from public sources only: seven structures from the RCSB PDB, quercetin from PubChem, nothing from our old files.",
         "Pinned everything a score depends on: AutoDock Vina 1.2.7 checked against its SHA-256, Open Babel 3.2.1, Meeko 0.9.0, and a checksum for every structure downloaded.",
-        "Ran 10 replicates per target with fixed seeds. The manuscript's tables are headed mean binding affinity but never say how many runs went into one, so its spread was never reported. Here it's under 0.04 kcal/mol on nine of the twelve runs, and 0.31 at worst.",
+        "Ran 10 replicates per target with fixed seeds. The manuscript's tables are headed mean binding affinity but never say how many runs went into one, so its spread was never reported. Here it's 0.04 kcal/mol or under on nine of the twelve runs, and 0.31 at worst.",
         "Recovered the box size from the manuscript's own Figure 9, by rendering the AutoDockTools screenshot at 300 dpi and reading 40 × 40 × 40 points at 0.375 Å spacing: a 15 Å cube.",
         "Derived every box centre by one of four declared methods, and tagged every parameter by where it came from: stated in the manuscript, recovered from the figure, inferred, chosen here, or not recoverable at all.",
         "Found that 6FFM, which we reported as NRF2, is the KEAP1 BTB domain. Its own record maps it to KEAP1, so the study docked two KEAP1 constructs and never NRF2.",
@@ -516,8 +516,8 @@ window.CONTENT = {
         "6FFM is the KEAP1 BTB domain, not NRF2. Its DBREF record maps it to KEAP1 and its title says so, which means the study docked two KEAP1 constructs, reported them at −9.5 under different names, and never docked NRF2 at all. This is the one substantive error the rerun found, and it came out of reading the file headers rather than running anything.",
         "MCL-1 is the reference case: −8.13 ± 0.19 against −8.2, a gap of 0.07 kcal/mol. It's the one structure in the set with a drug-like ligand crystallised in a characterised pocket. That isn't proof our box rule was sound, though: 6FFM's box came from the same rule and gives the worst result in the set. A co-crystal ligand locates a site; it doesn't promise the site suits a flavonoid.",
         "Where both a pocket box and a whole-protein box were run, which is four of the targets, the blind box lands closer to the reported value every time. KEAP1's Kelch domain is the clean case: −7.80 in the pocket, −9.44 blind, against −9.5 reported. Across all targets the blind box closes about a quarter of the total gap. That's consistent with boxes that were large or loosely placed, without proving placement caused every difference.",
-        "The reported S100A8 result doesn't reproduce under any box: −6.49 against −10.1. Four times the search depth moves it by 0.02, so it isn't undersampling, and a whole-protein box already contains every site, so placement isn't available as an explanation either.",
-        "The replicate spread the original couldn't report: under 0.04 kcal/mol on nine of the twelve runs, but KEAP1's Kelch domain ranges a full kcal/mol across ten. A single unreplicated run can be off by about that much by luck alone.",
+        "The reported S100A8 result doesn't reproduce under any box: −6.49 against −10.1. Four times the search depth moves it by 0.01, so it isn't undersampling, and a whole-protein box already contains every site, so placement isn't available as an explanation either.",
+        "The replicate spread the original couldn't report: 0.04 kcal/mol or under on nine of the twelve runs, but KEAP1's Kelch domain ranges a full kcal/mol across ten. A single unreplicated run can be off by about that much by luck alone.",
       ],
       limits: [
         "This is about reproducibility, not correctness. Apart from the 6FFM assignment I found no error in the docking, and the four places where the manuscript's own tables and prose disagree are flagged in the repository rather than quietly fixed.",

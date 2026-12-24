@@ -328,10 +328,12 @@
   }
 
   function buildSkills() {
-    return h("dl", { class: "skills" }, C.skills.filter((s) => s.items).map((s) =>
+    // a group may carry a sentence instead of a list: filtering on items
+    // dropped one from this page while the room's popup still showed it
+    return h("dl", { class: "skills" }, C.skills.map((s) =>
       h("div", { class: "skills__row" },
         h("dt", null, s.group, s.note ? h("span", { class: "skills__from" }, s.note) : null),
-        h("dd", null, s.items.join(" · ")))));
+        h("dd", null, s.items ? s.items.join(" · ") : s.text))));
   }
 
   function buildContact() {
