@@ -22,9 +22,9 @@
   const SECTIONS = [
     { key: "research", label: "Research", anchor: "research" },
     { key: "projects", label: "Projects", anchor: "projects" },
+    { key: "about", label: "About", anchor: "about" },
     { key: "skills", label: "Skills", anchor: "skills" },
     { key: "awards", label: "Awards", anchor: "awards" },
-    { key: "about", label: "About", anchor: "about" },
     { key: "cv", label: "CV", anchor: "contact" },
     { key: "contact", label: "Contact", anchor: "contact" },
     { key: "music", label: "Music", anchor: "about", aside: true },
@@ -41,16 +41,23 @@
     t.scrollIntoView({ behavior: behavior || (reduce.matches ? "auto" : "smooth") });
     if (t.hasAttribute("tabindex")) t.focus({ preventScroll: true });
   }
-  /** "#/research" or "#/project/tracker" as { id, project }, or null. */
+  /** "#/research", "#/project/tracker" or a plain "#research" as
+   *  { id, project }, or null. The section links in the header are written
+   *  plain so that a browser with no JavaScript can still follow them. */
   function readHash(hash) {
     const m = hash.match(/^#\/(project\/)?([\w-]+)$/);
-    return m && { project: !!m[1], id: m[2] };
+    if (m) return { project: !!m[1], id: m[2] };
+    const p = hash.match(/^#([\w-]+)$/);
+    return p && SECTIONS.some((s) => s.key === p[1] && !s.aside) ? { project: false, id: p[1] } : null;
   }
   /** Open a #/ link in whichever view is showing. In the room a popup adds one
    *  history entry (see main.js), so nothing here touches the history. */
   function follow(hash, { opener, added, behavior } = {}) {
     const to = readHash(hash);
     if (root.dataset.view === "desk") {
+      // The room's own history entries are all "#/": write the plain form
+      // that way before anything reads it back.
+      if (to && !to.project && !hash.startsWith("#/")) { hash = "#/" + to.id; history.replaceState(null, "", hash); }
       // Still loading: note where to go. loadDesk() follows it when ready.
       if (!desk) { history.replaceState(null, "", hash); return; }
       const ok = to && desk.openRoute(to.project ? "project:" + to.id : to.id, { opener, added });
@@ -62,11 +69,12 @@
     else { const s = SECTIONS.find((x) => x.key === to.id); if (s) scrollToId(s.anchor, behavior); }
   }
   // Back, Forward, or an address typed by hand.
-  window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) follow(location.hash, { added: true }); });
+  window.addEventListener("hashchange", () => { if (readHash(location.hash)) follow(location.hash, { added: true }); });
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#/"]');
+    const a = e.target.closest('a[href^="#"]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const hash = a.getAttribute("href");
+    if (!readHash(hash)) return;   // "#main", "#top": let the browser do it
     if (root.dataset.view === "desk") { e.preventDefault(); follow(hash, { opener: a }); }
     else if (hash === location.hash) follow(hash);   // same link again: no hashchange, but still scroll
   });
@@ -76,7 +84,7 @@
   function setView(v, remember = true) {
     if (desk && v !== "desk") desk.leave();
     root.dataset.view = v;
-    toggle.textContent = v === "desk" ? "Quick read" : "3D room";
+    toggle.textContent = v === "desk" ? "Front page" : "3D room";
     if (remember) try { sessionStorage.setItem("view", v); } catch (_) {}
     document.querySelector('meta[name="theme-color"]').content = v === "desk" ? "#FFF4E2" : "#38102A";
     if (v === "desk") loadDesk();
@@ -109,10 +117,11 @@
     // Slow connection or phone: offer a way out instead of only a spinner.
     slow = setTimeout(() => {
       const l = document.querySelector(".d3__loader");
-      if (l) l.append(h("button", { type: "button", class: "btn btn--small", "data-open-quick": "" }, "Taking a while? Open the quick read"));
+      if (l) l.append(h("button", { type: "button", class: "btn btn--small", "data-open-quick": "" }, "Taking a while? Open the front page"));
     }, 7000);
-    loading = import("./desk3d/main.js")
-      .then((m) => m.start({ SECTIONS, fallback }))
+    // The room's stylesheets come with it (see index.html).
+    loading = Promise.all([import("./desk3d/main.js"), window.roomCss()])
+      .then(([m]) => m.start({ SECTIONS, fallback }))
       .then((api) => { clearTimeout(slow); desk = api; if (root.dataset.view === "desk") follow(location.hash); })
       .catch(fallback);
   }

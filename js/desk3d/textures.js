@@ -42,7 +42,7 @@ const HAND = "Caveat, 'Comic Sans MS', cursive";
 /** The laptop's desktop: the project list in big type, because this screen is
  *  only about 200 px wide in the room, with the photobooth's two test guests
  *  as the wallpaper. Each dot has the color of that project's notebook. */
-export const PROJECT_COLORS = { photosynthesis: "#5E7A3E", quakescape: "#B5452E", tracker: "#5E4A63", site: "#C98A2B" };
+export const PROJECT_COLORS = { photosynthesis: "#5E7A3E", quakescape: "#B5452E", tracker: "#5E4A63", site: "#C98A2B", erdos1045: "#3D6CB0" };
 export function laptopScreen() {
   const names = window.CONTENT.projects.filter((p) => p.kind === "software");
   return canvasTexture(1024, 650, (g, w, h) => {
@@ -54,9 +54,9 @@ export function laptopScreen() {
     g.fillStyle = "#FFEFD2"; g.fillRect(0, 0, 700, h);
     g.fillStyle = "#C2352B"; g.font = `700 104px ${SERIF}`; g.fillText("Projects", 56, 138);
     names.forEach((p, i) => {
-      const y = 250 + i * 108;
+      const y = 236 + i * 92;
       g.fillStyle = PROJECT_COLORS[p.id] || "#6B5446"; g.beginPath(); g.arc(76, y - 24, 20, 0, 7); g.fill();
-      g.fillStyle = "#2E2018"; fitText(g, p.title, 118, y, 560, 700, SANS, 70);
+      g.fillStyle = "#2E2018"; fitText(g, p.id === "erdos1045" ? "Erdős 1045" : p.title, 118, y, 560, 700, SANS, 70);
     });
   });
 }

@@ -36,6 +36,7 @@ export function gpuClass(r) {
   if (/intel.*(hd graphics [2-5]\d\d|hd graphics$)|mali-[t4]|mali-g[35]\d|adreno.*([3-5]\d\d)|powervr|videocore/.test(r)) return "weak";
   // Everyday Intel laptop graphics (UHD 620 and similar): fine, not fast.
   if (/intel/.test(r) && !/iris|arc/.test(r)) return "modest";
+  if (/radeon(\(tm\))? (vega|graphics|\d{3}m)/.test(r)) return "modest";
   if (r) return "ok";
   return "";
 }
