@@ -39,6 +39,42 @@ await run(async (b, U, ok) => {
   p = await b.page({ dpr: 1 }); await p.goto(U + '#/project/rerun', 1200); ok('rerun chart', await p.eval("document.querySelectorAll('.redock li').length===7&&/MCL-1.*8\\.2.*8\\.13/.test(document.querySelector('.redock li.is-match').textContent)")); await p.shot(S + 'rerun.jpg'); await p.close();
   // no JavaScript: the text is still there
   p = await b.page({ dpr: 1 }); await p.send('Emulation.setScriptExecutionDisabled', { value: true }); await p.send('Page.navigate', { url: U }); await sleep(1500); await p.shot(S + 'nojs.jpg'); await p.send('Emulation.setScriptExecutionDisabled', { value: false }); ok('readable without JavaScript', await p.eval("/713 checks pass/.test(document.getElementById('simple').innerText)")); await p.close();
+
+  // every character the page uses has to come from the page's own fonts
+  p = await b.page({ dpr: 1 }); await p.goto(U, 2500);
+  const gl = await p.eval(`await (async()=>{
+    const txt = document.body.innerText, set = [...new Set(txt)].filter(c => c.codePointAt(0) > 127 && c !== '\\u00a0');
+    const out = {};
+    for (const [f, sel] of [['Inter', 'body'], ['Fraunces', 'h2']]) {
+      for (const ch of set) { try { await document.fonts.load('400 48px "' + f + '"', ch); } catch (e) {} }
+      const c = document.createElement('canvas').getContext('2d');
+      out[f] = set.filter((ch) => { c.font = '400 48px "' + f + '", monospace'; const a = c.measureText(ch).width;
+        c.font = '400 48px monospace'; return a === c.measureText(ch).width; }).join('');
+    }
+    out.n = set.length; return JSON.stringify(out)})()`);
+  const g = JSON.parse(gl);
+  // Fraunces sets the headings only, so it is checked against what headings use
+  const heads = await p.eval("[...new Set([...document.querySelectorAll('h1,h2,h3')].map(e=>e.innerText).join(''))].filter(c=>c.codePointAt(0)>127).join('')");
+  ok('the fonts cover every character on the page', !g.Inter && ![...heads].some((c) => g.Fraunces.includes(c)), `${g.n} non-ascii, Inter misses "${g.Inter}", headings use "${heads}" and Fraunces misses "${g.Fraunces}"`);
+  await p.close();
+
+  // printed: the rerun chart is backgrounds and borders, which print stylesheets usually drop
+  p = await b.page({ dpr: 1 }); await p.goto(U, 2500); await p.send('Emulation.setEmulatedMedia', { media: 'print' });
+  const pr = await p.eval(`(()=>{const q=s=>document.querySelector(s),bg=e=>getComputedStyle(e).backgroundColor;
+    return JSON.stringify({gap:bg(q('.redock__gap')),gapW:Math.round(q('.redock__gap').getBoundingClientRect().width),dot:bg(q('.redock__plot .redock__new')),key:bg(q('.redock__key .redock__new')),name:getComputedStyle(q('.topbar__name')).color})})()`);
+  const pv = JSON.parse(pr);
+  ok('printing keeps the rerun chart', ![pv.gap, pv.dot, pv.key].some((c) => /, 0\)$/.test(c)) && pv.gapW > 0 && pv.name === 'rgb(0, 0, 0)', pr);
+  await p.close();
+
+  // with no JavaScript the header links have to work on their own
+  p = await b.page({ dpr: 1 }); await p.send('Emulation.setScriptExecutionDisabled', { value: true });
+  await p.send('Page.navigate', { url: U + '#contact' }); await sleep(1800);
+  await p.send('Emulation.setScriptExecutionDisabled', { value: false });
+  const nj = JSON.parse(await p.eval("JSON.stringify({y:Math.round(scrollY),top:Math.round(document.getElementById('contact').getBoundingClientRect().top),h:innerHeight})"));
+  // it lands lower than it should: the page reflows when the webfont swaps in
+  // and, with no script, nothing scrolls a second time
+  ok('a header link works with no JavaScript', nj.y > 400 && nj.top > -10 && nj.top < nj.h - 150, JSON.stringify(nj));
+  await p.close();
   // layout shift and size on a slow phone
   p = await b.page({ ...phone, noCache: true, cpu: 4, net: { latency: 150, downloadThroughput: 200000, uploadThroughput: 90000 } }); await p.send('Page.addScriptToEvaluateOnNewDocument', { source: "window.__cls=0;window.__lcp=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__cls+=e.value}).observe({type:'layout-shift',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())__lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})" });
   await p.goto(U, 2500); const m = await p.eval('({cls:+__cls.toFixed(3),lcp:Math.round(__lcp)})'); ok('phone layout shift under 0.1', m.cls < 0.1, JSON.stringify({ ...m, ...(await p.bytes()) })); await p.close();

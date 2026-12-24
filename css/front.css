@@ -137,6 +137,10 @@ html[data-view="simple"] .footer p { margin: 0; }
 @media (max-width: 400px) {
   .wells__canvas, .wells__pick { width: calc(100% + 28px); margin-inline: -14px; }
   .wells__pick b { letter-spacing: -0.03em; white-space: nowrap; }
+  /* S100A8 is 6 characters in a 45px column: without this the names run into
+   * each other and read as one word */
+  .wells__pick button { font-size: 0.72rem; }
+  .wells__pick button + button { border-left: 1px solid rgb(123 42 76 / 0.22); }
 }
 /* short laptop screens: the three facts still fit */
 @media (min-width: 861px) and (max-height: 820px) {

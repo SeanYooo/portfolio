@@ -12,7 +12,9 @@ const C = window.CONTENT, html = read('index.html');
 const versions = new Set([...html.matchAll(/\?v=(\d+)/g)].map((m) => m[1]));
 ok('one version number', versions.size === 1, [...versions].join(', '));
 
-const files = [...(JSON.stringify(C) + html).matchAll(/assets\/[\w./-]+\.\w+/g)].map((m) => m[0]);
+const css = ['base', 'front', 'desk', 'inspect', 'demos'].map((n) => read(`css/${n}.css`)).join('\n');
+// the stylesheets reach assets too, the fonts above all
+const files = [...(JSON.stringify(C) + html + css).matchAll(/assets\/[\w./-]+\.\w+/g)].map((m) => m[0]);
 const gone = [...new Set(files)].filter((f) => !existsSync(new URL(f, root)));
 ok('every asset exists', !gone.length, gone.join(', '));
 
@@ -28,6 +30,15 @@ const ids = C.projects.map((p) => p.id);
 ok('project ids are unique', new Set(ids).size === ids.length);
 ok('proof links lead somewhere', C.profile.proof.every((x) => ids.includes(x.project)));
 ok('no em dashes in the copy', !JSON.stringify(C).includes('\u2014'));
+ok("header links work without scripts", (() => {
+  // the links in the header must point at ids that exist in the built page,
+  // or a browser with no JavaScript has nothing to scroll to
+  const nav = html.match(/<nav class="topbar__nav"[\s\S]*?<\/nav>/)[0];
+  const hrefs = [...nav.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]);
+  const missing = hrefs.filter((id) => !html.includes(`id="${id}"`));
+  return hrefs.length === 6 && !missing.length;
+})(), "nav links and their targets");
+
 console.log(bad ? `${bad} failed` : 'all passed');
 
 // A check that can't fail is worse than no check: every await in a test file

@@ -11,6 +11,24 @@
   font-weight: 100 900;      /* variable font: one file covers every weight */
   font-display: swap;        /* show fallback text right away, swap when loaded */
 }
+/* The two files above are cut down to Latin, so "Erdos" loses its double
+ * acute and the peso sign falls back to whatever the system has. These hold
+ * only the handful of characters each one is missing, and unicode-range means
+ * a browser fetches them only when the page uses one. */
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0151, U+0394, U+20B1, U+2192, U+2197, U+2265, U+22EF, U+2713;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../assets/fonts/fraunces-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+00A0, U+00A9, U+00B1, U+00B2, U+00B7, U+00C5, U+00D7, U+00F1, U+0151, U+0394, U+2013, U+2026, U+20B1, U+2192, U+2197, U+2212, U+2265, U+22EF, U+2713;
+}
 @font-face {
   font-family: "Caveat";      /* handwriting: desk textures and a few headings */
   src: url("../assets/fonts/caveat-latin-600.woff2") format("woff2");
@@ -128,6 +146,10 @@ a { color: var(--accent-dark); }
 }
 @media (max-width: 359px) {
   :root { --topbar-h: 128px; }
+  /* all six section links have to fit, or the last one is cut off the edge
+   * with nothing to show it's there */
+  .topbar__nav { gap: 0; }
+  .topbar__nav a { min-width: 0; padding: 0 1px; font-size: 0.78rem; }
   .topbar { align-content: start; padding-top: 4px; }
   .topbar__actions { margin: 0; }
 }
@@ -369,6 +391,10 @@ main:focus, .section:focus, .work:focus { outline: none; }
 @media print {
   .topbar__nav, .topbar__actions, .peel__canvas, .peel__states, .work__more, .work__demo, .work__strips, .work__room, .wells { display: none !important; }
   .topbar { position: static; }
-  .peel, .section--dark, .footer, .topbar, #simple * { background: none !important; color: #000 !important; }
+  .peel, .section--dark, .footer, .topbar, #simple *:not(.redock__gap, .redock__old, .redock__new) { background: none !important; color: #000 !important; }
   .peel { min-height: 0 !important; }
+  .topbar__name { color: #000 !important; }
+  /* the dots and the line between them are the chart: without them the page
+   * prints the 2025 numbers and nothing that says they moved */
+  .redock__gap, .redock__old, .redock__new, .redock__key i { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

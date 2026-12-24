@@ -64,6 +64,19 @@ If you change how the room looks, retake `assets/img/room.webp` (1200x750, on th
 
 - `js/vendor/three.bundle.min.js`: three.js, bundled once with esbuild so the site needs no build step
 
+Fonts: `inter-latin-wght.woff2` and `fraunces-latin-wght.woff2` are Latin-only,
+so a few characters the site uses are not in them. `inter-ext.woff2` and
+`fraunces-ext.woff2` hold just those characters, and `unicode-range` in
+`css/base.css` means they are fetched only when a page uses one. To rebuild
+either, ask Google Fonts for exactly the characters you need, which does the
+subsetting server side:
+
+    https://fonts.googleapis.com/css2?family=Inter:wght@100..900&text=%C5%91%CE%94...
+
+and save the woff2 that the returned stylesheet points at. If you add a
+character to the copy, `node tests/front.mjs motion` says whether the fonts
+cover it.
+
 Testing tip: add `?q=high`, `?q=mid`, or `?q=low` to the URL to force a quality tier.
 
 ## Performance notes

@@ -253,7 +253,7 @@ window.CONTENT = {
         "Challenge.lean holds the statement, with its proof left as sorry on purpose. Solution.lean holds the real proof, 26 lemmas over about 470 lines.",
         "The proof starts from the n-th roots of unity and slides the opposite pair 1 and −1 sideways by the same small amount t.",
         "Step 1: for small enough t every distance is still at most 2, so the new points are still allowed.",
-        "Step 2: with h(x) = 1 + x² + ⋯ + x^(n−2), the move multiplies the product by (h(1+t) h(1−t) / (n/2)²)². That's a polynomial identity, so it's exact, not an estimate.",
+        "Step 2: with h(x) = 1 + x² + … + x^(n−2), the move multiplies the product by (h(1+t) h(1−t) / (n/2)²)². That's a polynomial identity, so it's exact, not an estimate.",
         "Step 3: that factor is greater than 1, which follows from a lower bound on (1+t)^n + (1−t)^n, a strict upper bound on (1−t²)^n, and n²(n−2)(n−4)/12 ≥ 0.",
         "lake comparator --paranoid checks the proved theorem against the statement in Challenge.lean, so the proof can't answer an easier question than the one asked.",
       ],
