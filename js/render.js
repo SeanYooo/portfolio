@@ -342,6 +342,7 @@
       "div",
       { class: "contact" },
       h("p", null, "I'm looking for an internship or a lab to learn in. If you want to know how I checked something, ask. Email is the fastest way to reach me."),
+      has(c.availability) ? h("p", { class: "contact__open" }, c.availability.join(" ")) : null,
       h(
         "p",
         { class: "contact__links" },

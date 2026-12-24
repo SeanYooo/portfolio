@@ -44,6 +44,13 @@ window.CONTENT = {
     github: "https://github.com/SeanYooo",
     cv: "assets/Caguiwa_CV.pdf",
     cvPreview: "assets/img/cv-preview.webp", // image of page 1, shown before download
+    // The things a recruiter needs before they can act on the rest of the page.
+    availability: [
+      "Fully online or hybrid suits me best.",
+      "I'm in Quezon City during term and in Cavite outside it, so either works.",
+      "Saturdays and Sundays are free, and weekdays can work if we arrange them.",
+      "Bioinformatics and research roles interest me most, and I'm open to anything that fits.",
+    ],
   },
 
   // The opening of the front page. `before` shows until the shallot is peeled,
