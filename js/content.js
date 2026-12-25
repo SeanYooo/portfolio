@@ -25,7 +25,7 @@ window.CONTENT = {
     about: [
       "I'm from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
       "In senior high I wanted to work in a lab. Then I ran the docking for our lupus study and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
-      "Rerunning that study taught me how to do it better: pin the versions, fix the seeds, keep the logs, and say where every number came from.",
+      "A year later I reran it and found our own docking couldn't be repeated: nobody had written down where the search boxes went. Now I pin the versions, fix the seeds, keep every run log, and say where each number came from.",
       "My cumulative QPI at Ateneo is 3.63 out of 4.00.",
       "Outside class I play guitar and bass, in a band at church and on my own: rock, post-hardcore, emo, and OPM.",
     ],
@@ -33,7 +33,7 @@ window.CONTENT = {
     // `project` is the matching card in the quick read, `short` is the
     // one-line version for phones.
     proof: [
-      { big: "1 of 7", text: "docking scores came back when I reran my own 1st-place science fair study", short: "scores came back in my rerun", route: "project/rerun", project: "rerun" },
+      { big: "1 of 7", text: "docking scores came back when I reran my own study, because the box coordinates were never recorded", short: "came back in my rerun, and I found why", route: "project/rerun", project: "rerun" },
       { big: "2 years", text: "of school events with a photobooth my team built", short: "of events with our photobooth", route: "project/photosynthesis", project: "photosynthesis" },
       { big: "713 checks", text: "on my open-source tracker, which stops rather than guess at a grade", short: "on my open-source tracker", route: "project/tracker", project: "tracker" },
     ],
@@ -397,7 +397,7 @@ window.CONTENT = {
         },
       ],
       outcomes: [
-        "Docking, as reported in 2025: strongest predicted binding to S100A8 (−10.1 kcal/mol), an inflammatory marker linked to lupus activity, and to KEAP1 and NRF2 (−9.5 kcal/mol each), which regulate the oxidative-stress response. None of those three came back in the rerun.",
+        "Docking, as reported in 2025: strongest predicted binding to S100A8 (−10.1 kcal/mol), an inflammatory marker linked to lupus activity, and to KEAP1 and NRF2 (−9.5 kcal/mol each), which regulate the oxidative-stress response. None of those three came back when I reran the docking a year later, for the reasons in the rerun below.",
         "Predicted pharmacokinetics suited an oral drug: high GI absorption, no blood-brain barrier penetration, no P-gp efflux, zero Lipinski violations, and passes on the Ghose, Veber, Egan, and Muegge filters.",
         "PASS predicted higher antioxidant activity for quercetin than prednisone (t(16) = 6.38, p < .001). This compares predicted scores, not measured activity.",
         "Lab: fresh shallot skin extract inhibited protein denaturation by 92.78%, above the 89.00% of diclofenac sodium. HPLC found the most isolated quercetin in the same tissue.",
@@ -442,7 +442,7 @@ window.CONTENT = {
         "The anti-inflammatory result comes from one in vitro protein-denaturation assay, not tests in cells, animals, or people.",
         "The screening flagged risks to check later: Osiris predicted mutagenic and tumorigenic risk for quercetin (prednisone was flagged for tumorigenic and reproductive risk), and SwissADME predicted CYP1A2, CYP2D6, and CYP3A4 inhibition (possible drug interactions). Early flags like these are common, and in a real formulation quercetin would be one component among others.",
         "Quercetin is not an approved or proven treatment for lupus. The study supports something narrower: a cheap farm by-product contains a compound worth testing further.",
-        "The docking numbers are the ones the manuscript reported. When I rebuilt that half of the study from public sources a year later, only MCL-1 came back. The manuscript never recorded where it put its search boxes, so for most of the others there is no way to tell why. The rerun is below.",
+        "The docking numbers are the ones the manuscript reported. When I rebuilt that half of the study from public sources a year later, only MCL-1 came back. The manuscript never recorded where it put its search boxes, the thing that moves a docking score most, so for most of the others there is no way to tell why. That is a gap in what we wrote down rather than a finding that the conclusions are wrong, and the lab half of the study is untouched by it. The rerun is below.",
       ],
       stack: [
         { name: "AutoDock Vina", use: "Docking quercetin against seven SLE-related proteins" },
@@ -461,13 +461,13 @@ window.CONTENT = {
     {
       id: "rerun",
       kind: "research-code",
-      title: "I tried to repeat my own docking",
+      title: "I reran my own docking a year later",
       subtitle: "A reproducibility check on that study",
       when: "Dec 2026",
       short: "A study rebuilt from scratch",
       pitch: "Our manuscript never recorded where we placed the search boxes. I rebuilt the docking from public files to see whether anyone could repeat it.",
       part: "Solo. AI coding tools wrote most of the pipeline. I set the rules, checked each parameter against the manuscript and the structure files, and own what the results say.",
-      outcome: "MCL-1 came within 0.07 kcal/mol. The other six didn't, and one was the wrong protein: what we reported as NRF2 is a second piece of KEAP1. All 120 runs have a public log.",
+      outcome: "MCL-1 came within 0.07 kcal/mol, the one target with a drug-like ligand in a known pocket. The other six didn't, and the rerun points at the box coordinates we never recorded. One was also the wrong protein: what we reported as NRF2 is a second piece of KEAP1. All 120 runs have a public log.",
       built: "Python, AutoDock Vina 1.2.7, Open Babel, Meeko, pandas, Matplotlib, LaTeX",
       flow: ["Fetch 7 public structures", "Prepare the files", "Place each box by a stated rule", "120 seeded runs", "One log per run", "Rebuild the table"],
       // Mean of ten runs per target: the "primary" rows of
@@ -481,7 +481,7 @@ window.CONTENT = {
         { target: "S100A8", reported: -10.1, rerun: -6.49 },
         { target: "NRF2*", reported: -9.5, rerun: -4.6 },
       ],
-      note: "This tests whether the docking can be repeated, not whether our conclusions are wrong.",
+      note: "This tests whether the docking can be repeated, not whether our conclusions are wrong. Only the computational half was rerun, and two of the six gaps sit inside AutoDock Vina's own margin of error.",
       links: [
         { label: "Code and every run log", url: "https://github.com/SeanYooo/quercetin-sle" },
         { label: "Three-page write-up (PDF)", url: "https://github.com/SeanYooo/quercetin-sle/blob/main/docs/portfolio_summary.pdf" },

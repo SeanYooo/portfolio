@@ -294,8 +294,8 @@
     // Read out only what the visitor picks, not the opening run-through.
     buttons.forEach((b, i) => b.addEventListener("click", () => { say.setAttribute("aria-live", "polite"); wells.drop(i); }));
     return h("section", { id: "research", class: "section research", "aria-labelledby": "research-title", tabindex: "-1" },
-      h("h2", { id: "research-title", class: "section__title" }, "Seven docking scores. One came back."),
-      h("p", { class: "research__lead" }, "Quercetin is a compound found in shallot skin. For our 2025 study I used AutoDock Vina to predict how strongly it could bind protein structures linked to lupus. The deeper the well, the stronger the reported prediction. A year later I reran all seven, and ", h("a", { href: "#/project/rerun" }, "only MCL-1 came back"), "."),
+      h("h2", { id: "research-title", class: "section__title" }, "Seven docking scores, a year later."),
+      h("p", { class: "research__lead" }, "Quercetin is a compound found in shallot skin. For our 2025 study I used AutoDock Vina to predict how strongly it could bind protein structures linked to lupus. The deeper the well, the stronger the reported prediction. A year later I reran all seven from public files, and ", h("a", { href: "#/project/rerun" }, "only MCL-1 came back"), ". Our methods section never said where we put the search boxes, which is the thing that moves a score most."),
       h("figure", { class: "wells" }, canvas, h("div", { class: "wells__pick" }, buttons), say,
         h("figcaption", null, "Scores as our study reported them, in kcal/mol, drawn from zero. These are predictions, not measurements. The molecule is a flat drawing, not its docked pose.")),
       h("article", { class: "study", id: "project-" + p.id, tabindex: "-1" },
