@@ -93,7 +93,7 @@ window.CONTENT = {
       hard: { problem: "A strip or video could still be rendering when the next guest pressed start.", approach: "Each session gets a token. A new session changes it, and old work checks the token and stops." },
       flow: ["Webcam", "Burst of 6 shots", "Guest keeps 4", "1600×4800 canvas", "Print or download", "Moving strip by QR"],
       links: [
-        { label: "Try the live booth", url: "https://seanyooo.github.io/photosynthesisbooth/" },
+        { label: "Try the live booth", url: "https://photosynthesisbooth.pages.dev/" },
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/photosynthesisbooth" },
       ],
 
