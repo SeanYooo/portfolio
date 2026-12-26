@@ -16,6 +16,8 @@
  * until a user gesture). The choice is saved in localStorage.
  */
 
+import { pluck } from "../demos/strings.js";   // the plucked string, shared with the front page
+
 let ctx = null, master = null, ambient = null, enabled = false;
 
 export function isOn() { return enabled; }
@@ -54,28 +56,12 @@ function noiseBuffer(seconds, color = "white") {
 
 /* ---------------- guitar ---------------- */
 
-function pluck(freq, when, gain = 0.35, decay = 0.996) {
-  const sr = ctx.sampleRate, dur = 2.8, len = Math.floor(sr * dur);
-  const buf = ctx.createBuffer(1, len, sr), out = buf.getChannelData(0);
-  const N = Math.round(sr / freq), line = new Float32Array(N);
-  for (let i = 0; i < N; i++) line[i] = Math.random() * 2 - 1;      // the "pluck"
-  for (let i = 0, p = 0; i < len; i++) {
-    const next = (p + 1) % N;
-    const v = decay * 0.5 * (line[p] + line[next]);                 // average = low-pass = decay
-    out[i] = line[p]; line[p] = v; p = next;
-  }
-  const src = ctx.createBufferSource(); src.buffer = buf;
-  const g = ctx.createGain(); g.gain.value = gain;
-  const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 3200;
-  src.connect(tone).connect(g).connect(master); src.start(when);
-}
-
 export function chord() {
   if (!enabled) return;
   // G major, open position: G2 B2 D3 G3 B3 G4, strummed downward
   const notes = [98.0, 123.47, 146.83, 196.0, 246.94, 392.0];
   const t = ctx.currentTime + 0.02;
-  notes.forEach((f, i) => pluck(f, t + i * 0.028, 0.28 - i * 0.02));
+  notes.forEach((f, i) => pluck(ctx, master, f, t + i * 0.028, 0.28 - i * 0.02));
 }
 
 /* ---------------- keyboard ---------------- */

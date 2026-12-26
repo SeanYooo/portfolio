@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-view="simple">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Things I had wrong · Sean Caguiwa</title>
+  <meta name="description" content="I was a campus journalist, and newspapers print corrections. These are mine: what I had, what it turned out to be, and what I changed.">
+  <meta name="theme-color" content="#38102A">
+  <link rel="canonical" href="https://seancaguiwa.pages.dev/corrections/">
+  <meta property="og:url" content="https://seancaguiwa.pages.dev/corrections/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Things I had wrong">
+  <meta property="og:description" content="I was a campus journalist, and newspapers print corrections. These are mine: what I had, what it turned out to be, and what I changed.">
+  <meta property="og:image" content="https://seancaguiwa.pages.dev/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="Sean Caguiwa" href="https://seancaguiwa.pages.dev/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2338102A' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23E2733A' d='M7 1h2v2h1v1h1v1h1v1h1v4h-1v1h-1v1H9v1H7v-1H5v-1H4v-1H3V6h1V5h1V4h1V3h1z'/%3E%3Cpath fill='%23B5592F' d='M9 4h1v1h1v1h1v4h-1v1h-1v1H9z'/%3E%3Cpath fill='%23F9DCD8' d='M6 5h1v5H6zM5 13h1v2H5zM7.5 13h1v2h-1zM10 13h1v2h-1z'/%3E%3C/svg%3E">
+  <link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/base.css?v=12">
+  <link rel="stylesheet" href="../css/kit.css?v=12">
+  <link rel="stylesheet" href="../css/front.css?v=12">
+  <link rel="stylesheet" href="../css/writing.css?v=12">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="topbar__name" href="../" data-name>Sean Caguiwa</a>
+    <nav class="topbar__nav" aria-label="Pages">
+      <a href="../about/">About</a>
+      <a href="../research/">Research</a>
+      <a href="../projects/">Projects</a>
+      <a href="../writing/" aria-current="true">Writing</a>
+      <a href="../skills/">Skills</a>
+      <a href="../contact/">Contact</a>
+    </nav>
+    <div class="topbar__actions">
+      <a class="btn btn--small view-toggle" href="../?view=room">3D room</a>
+      <a class="btn btn--small topbar__wide" href="https://github.com/SeanYooo" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn--small" data-cv href="../assets/Caguiwa_CV.pdf" target="_blank" rel="noopener">CV</a>
+      <a class="btn btn--small btn--primary" data-email href="mailto:sean.michael.caguiwa@student.ateneo.edu">Email</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="wall ">
+    <section class="win is-on" aria-labelledby="open-title">
+      <div class="win__bar"><a class="win__b win__b--x" href="../" aria-label="Close, back to the front page"><i></i></a><p class="win__name">wrong.log</p></div>
+      <nav class="tabs" aria-label="In this window"><a href="../writing/">writing</a><a href="../still-open/">still_open.txt</a><a href="../corrections/" aria-current="page">wrong.log</a></nav>
+      <div class="page">
+        <h1 class="win__title" id="open-title">Things I had wrong</h1>
+        <p class="book__intro">I was a campus journalist, and newspapers print corrections. These are mine: what I had, what it turned out to be, and what I changed.</p>
+        <ol class="log" reversed><li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>We docked quercetin against NRF2.</del></p>
+          <h2>It was a second piece of KEAP1. We never docked NRF2 at all.</h2>
+          <p class="log__from"><a href="../research/#rerun">I reran my own docking a year later</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>I read the header of the structure file, 6FFM, a year later. Its own record maps it to KEAP1.</dd></div><div><dt>What changed</dt><dd>The score is marked with an asterisk everywhere it appears on this site, and the rerun reports it as KEAP1.</dd></div></dl></li>
+        <li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>Anyone could repeat our docking from the methods section.</del></p>
+          <h2>One score out of seven came back.</h2>
+          <p class="log__from"><a href="../research/#rerun">I reran my own docking a year later</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>I rebuilt it from public files and got to the line about the search box. It still said X, Y and Z where the numbers should have been.</dd></div><div><dt>What changed</dt><dd>I pin the versions, fix the seeds, keep every run log, and say where each number came from.</dd></div></dl></li>
+        <li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>Grade settings can live on each device.</del></p>
+          <h2>An old copy on a phone could rewrite grades everywhere.</h2>
+          <p class="log__from"><a href="../projects/#tracker">Student tracker</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>That was v0.1. Each device kept its own copy of the settings, so two of them could disagree about the same grade.</dd></div><div><dt>What changed</dt><dd>v0.2.0 keeps the settings in one note in the vault. If that note and the stored grades disagree, it stops and says why.</dd></div></dl></li>
+        <li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>My script was reading every docking pose.</del></p>
+          <h2>It was silently dropping the best one, the only row that matters.</h2>
+          <p class="log__from"><a href="../research/#rerun">I reran my own docking a year later</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>I had the whole pipeline checked against the manuscript by something trying to break it. Vina prints the best pose's distances as 0, not 0.000, and my pattern only matched the second.</dd></div><div><dt>What changed</dt><dd>The raw logs are the record, and the table is rebuilt from them. Fixing how they're read never means docking again.</dd></div></dl></li>
+        <li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>An 83 in the tracker is an 83.</del></p>
+          <h2>Sometimes it's 82.99999999999999, and that lands on the grade below.</h2>
+          <p class="log__from"><a href="../projects/#tracker">Student tracker</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>A projected percentage sat exactly on a cutoff.</dd></div><div><dt>What changed</dt><dd>The comparison allows a sliver before deciding. Some grades went up after updating, and the changelog says so.</dd></div></dl></li>
+        <li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>You can time a video by counting frames.</del></p>
+          <h2>On a fast display, that cut the photobooth's replay short.</h2>
+          <p class="log__from"><a href="../projects/#photosynthesis">PHOTOSYNTHESIS</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>The recording runs in real time, but a fast screen gets through the frames sooner.</dd></div><div><dt>What changed</dt><dd>The replay runs on the clock instead.</dd></div></dl></li>
+        <li>
+          <div><p class="wrong__had"><span class="sr-only">I had: </span><del>A flat drawing of my desk would do.</del></p>
+          <h2>It felt weak.</h2>
+          <p class="log__from"><a href="../projects/#site">My desk in 3D</a></p></div>
+          <dl><div><dt>How I found out</dt><dd>I wanted the site to feel like my desk, and the drawing didn't.</dd></div><div><dt>What changed</dt><dd>I dropped it and had the desk rebuilt in 3D. It's still here, one click away.</dd></div></dl></li></ol>
+      </div>
+      <div class="status"><p>7 entries</p><a href="mailto:sean.michael.caguiwa@student.ateneo.edu?subject=You%20got%20something%20wrong">Add one</a></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__links"><a href="../writing/">Writing</a> <a href="../still-open/">Still open</a> <a href="../corrections/">Things I had wrong</a> <a href="https://github.com/SeanYooo" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+    <p class="footer__chips"><a href="../feed.xml"><span>RSS feed</span></a> <a href="https://github.com/SeanYooo/portfolio" target="_blank" rel="noopener noreferrer"><span>Source</span></a> <a href="../?view=room"><span>3D room</span></a></p>
+    <p>© Sean Caguiwa · Last updated <time id="updated" datetime="2026-12-26">26 December 2026</time></p>
+  </footer>
+</body>
+</html>

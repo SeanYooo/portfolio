@@ -1,0 +1,155 @@
+/*
+ * desktop.css: the desktop on the front page (js/desktop.js). Same shallot
+ * colors as front.css. Typewriter text inside the windows, Inter for anything
+ * large. Only the window in use gets the dark bar and the double edge.
+ */
+.dtop {
+  --line: var(--plum);
+  position: relative; isolation: isolate; overflow-x: clip;   /* a window dragged past the side */
+  padding-top: 150px;
+  background: var(--wall);
+  color: var(--ink); font: 0.9375rem/1.55 var(--mono);
+}
+.dtop:focus { outline: none; }
+.dtop p { margin: 0 0 0.85em; text-wrap: pretty; }
+.dtop a { color: var(--accent-dark); text-underline-offset: 3px; }
+.dtop :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
+.dtop del { color: var(--ink-soft); text-decoration-color: rgb(200 72 26 / 0.8); text-decoration-thickness: 1.5px; }
+
+.dtop__grid { display: grid; gap: 26px 24px; align-items: start; }
+.dtop__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; min-width: 0; }
+
+/* (the window itself is in kit.css) */
+.dtop .win__all { margin: 10px 0 0; }
+.win__all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.win__all:last-child { margin-bottom: -10px; }
+.btn2 { background: var(--sheet); }
+
+/* ---------- about_me.txt ---------- */
+#simple #about-title { margin: 0 0 18px; font-size: clamp(3.4rem, 7.4vw, 6.2rem); }
+.dtop__me { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 26px; align-items: center; margin-bottom: 20px; }
+.dtop__bulb { display: block; width: 100%; height: auto; aspect-ratio: 96 / 104; image-rendering: pixelated; }
+
+/* ---------- writing, wrong.log ---------- */
+.dtop__posts li + li { margin-top: 16px; padding-top: 16px; border-top: var(--rule); }
+#simple .dtop__posts h4 { margin: 0 0 5px; font: 700 1.3rem/1.2 var(--font-body); letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.dtop__posts a { color: var(--ink); }
+.dtop__posts a:hover { color: var(--accent-dark); }
+.dtop__posts p:last-child { margin: 0; }
+.dtop__log li { padding: 13px 0; border-top: var(--rule); }
+.dtop__log strong { display: block; margin-top: 4px; font: 720 1.2rem/1.36 var(--font-body); letter-spacing: -0.018em; text-wrap: balance; }
+
+/* ---------- lately.log, and the work window ---------- */
+.dtop__lately li { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0 12px; padding: 8px 0; border-bottom: var(--rule); }
+.dtop__lately li:first-child { padding-top: 0; } .dtop__lately li:last-child { padding-bottom: 0; border: 0; }
+.dtop__lately time { color: var(--ink-soft); }
+.win--work .win__in { padding: 0; }
+.row { display: grid; grid-template-columns: 1.3fr 1.9fr 1.15fr 1.25fr 5.4rem; gap: 2px 20px; align-items: center; padding: 10px 20px; }
+.row--head { min-height: 38px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+.win--work li + li { border-top: var(--rule); }
+.dtop a.row { min-height: 48px; color: var(--ink); text-decoration: none; }
+.row strong { font: 700 1.05rem/1.25 var(--font-body); letter-spacing: -0.012em; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.dtop a.row:is(:hover, :focus-visible) { background: var(--line); color: var(--pale); }
+.dtop a.row:focus-visible { outline-offset: -4px; outline-color: #F0A27A; }
+@media (max-width: 1099px) {
+  .row--head { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+  .row span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .row span:nth-child(3) { grid-column: 1 / -1; grid-row: 3; } .row span:nth-child(4) { grid-column: 1 / -1; grid-row: 4; color: var(--brick); } .row span:nth-child(5) { grid-column: 2; grid-row: 1; color: var(--ink-soft); }
+  .dtop a.row:is(:hover, :focus-visible) span { color: var(--pale); }
+}
+
+/* ---------- strings.exe ---------- */
+.strings__host { min-height: 344px; }
+.strings__tabs { display: flex; gap: 20px; margin: -8px 0 6px; }
+.strings__tabs > div { display: flex; gap: 20px; }
+.strings__strum { margin-left: auto; }
+.strings__tab { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-soft); font: 600 0.9375rem var(--mono); cursor: pointer; text-underline-offset: 6px; }
+.strings__tab:hover { text-decoration: underline; }
+.strings__strum { color: var(--accent-dark); }
+.strings__tab[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--copper); text-decoration-thickness: 3px; }
+.strings__neck { touch-action: manipulation; cursor: grab; user-select: none; -webkit-user-select: none; }
+.strings__row { display: flex; align-items: center; gap: 14px; width: 100%; height: 36px; padding: 0; border: 0; background: none; color: var(--ink-soft); font: 600 0.9375rem var(--mono); cursor: inherit; text-align: left; }
+.strings__row span { flex: none; width: 1em; pointer-events: none; }
+.strings__row svg { flex: 1 1 0; width: 0; min-width: 0; height: 36px; overflow: visible; pointer-events: none; }
+.strings__row path { fill: none; stroke: var(--ink); vector-effect: non-scaling-stroke; }
+.strings__row:is(:hover, .is-lit) path { stroke: var(--rust); }
+.dtop .strings__says { margin: 12px 0 0; }
+
+/* ---------- pictures, 5x5 ---------- */
+.dtop__pics { display: grid; gap: 14px; }
+.dtop__pics a { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
+.dtop__pics a:hover { text-decoration: underline; }
+.pic { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid var(--line); background: var(--blush); }
+.pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic canvas { image-rendering: pixelated; transition: opacity 0.45s steps(5); }
+.dtop__pics a:is(:hover, :focus-visible, .is-clear) canvas { opacity: 0; }
+.win--chart .win__in { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; }
+.win--chart img { display: block; width: 100%; height: auto; }
+
+/* ---------- say_hi.txt ---------- */
+.win--hi .win__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 40px; }
+.dtop .win--hi p { max-width: 62ch; margin: 0; }
+.dtop .win__go { display: flex; gap: 10px; }
+.dtop a.btn { color: var(--ink); } .dtop a.btn--sun { color: #2A0A1F; }
+
+/* ---------- the shelf, and what opens from it ---------- */
+.dtop__shelf { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.dtop__icons { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.dtop__icons button { display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 116px; max-width: 100%; overflow-wrap: anywhere; min-height: 84px; padding: 10px 8px; border: 1px solid transparent; background: none; color: var(--ink); font: 600 0.875rem var(--mono); cursor: pointer; }
+.dtop__icons button:hover, .dtop__icons button[aria-expanded="true"] { border-color: var(--line); background: var(--sheet); }
+.dtop__tidy { visibility: hidden; }
+.is-moved .dtop__tidy { visibility: visible; }
+.dtop__files { display: grid; gap: 18px; }
+.dtop__files:not(:has(> :not(.is-closed))) { display: none; }
+.win__since { color: var(--ink-soft); }
+.dtop__open li { padding: 9px 0; border-bottom: var(--rule); }
+
+@media (min-width: 1100px) {
+  .dtop__grid { grid-template-columns: 23fr 17fr 27fr; grid-template-rows: auto; }
+  .win--about { grid-area: 1 / 1 / 2 / 3; }
+  .dtop__side { grid-area: 1 / 3; }
+  .win--lately { grid-area: 4 / 1; }
+  .win--work { grid-area: 2 / 1 / 3 / 4; }
+  .win--wrong { grid-area: 3 / 2 / 4 / 4; }
+  .win--strings { grid-area: 3 / 1; }
+  .win--pictures { grid-area: 4 / 2 / 5 / 4; }
+  .win--chart { grid-area: 5 / 1 / 6 / 4; }
+  .win--hi { grid-column: 1 / -1; }
+  :is(.win--strings, .win--lately, .win--wrong, .win--pictures):not(.is-shut) { align-self: stretch; }   /* neighbours end on one line */
+  .dtop__pics { grid-template-columns: repeat(3, 1fr); }
+  .dtop__shelf { flex-direction: column; }
+  .dtop__icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; width: 100%; }
+  /* opened files lie on top of the desktop, beside the icons they came from */
+  .dtop__files { display: block; position: relative; }
+  .win--file:not(.is-closed) { position: absolute; top: -6px; right: calc(100% - 140px); width: 420px; }
+  .win--file:nth-child(3n+2) { top: 40px !important; right: calc(100% - 94px) !important; }
+  .win--file:nth-child(3n) { top: 86px !important; right: calc(100% - 48px) !important; }
+  .win--file:nth-child(n+4) { margin-top: 138px; margin-right: 138px; }
+}
+@media (min-width: 1100px) and (max-width: 1399px) { .dtop .dtop__icons button { padding-inline: 0; font-size: 0.78rem; } }
+@media (min-width: 1100px) and (pointer: fine) { .dtop .win__bar { cursor: grab; touch-action: none; } .dtop .win__bar:active { cursor: grabbing; } }
+@media (min-width: 700px) and (max-width: 1099px) {
+  .dtop__grid { grid-template-columns: 1.4fr 1fr; }
+  .win--about, .dtop__side, .win--chart, .win--work, .win--wrong, .win--pictures, .win--hi { grid-column: 1 / -1; }
+  .win--lately:not(.is-shut) { align-self: stretch; } .dtop__pics { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 699px) {
+  .dtop { padding-block: 104px 150px; }
+  .dtop::before { height: 80px; background-size: 27px 80px; }
+  .dtop__me { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; }
+  .facts2 div { grid-template-columns: minmax(0, 1fr); padding: 4px 0; }
+  .dtop__pics { grid-template-columns: 1fr 1fr; }
+  .win--chart .win__in { grid-template-columns: minmax(0, 1fr); }
+  .dtop__icons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; justify-items: center; }
+  .dtop__tidy { display: none; }
+}
+/* No JavaScript, or on paper: every file is open, and nothing that needs a click shows. */
+@media (scripting: none) { .dtop__me { display: block; } .dtop__files { display: grid !important; } .win.is-closed { display: block; } .win--file.is-closed { position: static; width: auto; margin-top: 18px; } .dtop__shelf, .win__b, .btn2, .win--strings, .dtop__bulb { display: none; } }
+@media print {
+  .dtop__me { display: block; }
+  .dtop__files, .dtop__side { display: block !important; }
+  .dtop { padding-block: 0; background: none; } .dtop__grid { display: block; }
+  .win { margin: 0 0 14px !important; translate: none !important; break-inside: avoid; } .win.is-closed { display: block; } .win--file { position: static !important; width: auto !important; }
+  .dtop__shelf, .win__b, .btn2, .win--strings, .win--pictures, .dtop__bulb { display: none !important; }
+}

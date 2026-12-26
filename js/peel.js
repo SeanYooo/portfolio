@@ -29,7 +29,7 @@
       g.setTransform(r, 0, 0, r, 0, 0);
       paint();
     }
-    const paint = () => { if (size.w) { g.clearRect(0, 0, size.w, size.h); draw(g, size); } };
+    const paint = () => { if (size.w) { g.clearRect(0, 0, size.w, size.h); draw(g, size); if (canvas.onpaint) canvas.onpaint(); } };   // the desktop copies the picture
     function frame(now) {
       const dt = Math.min(0.033, (now - last) / 1000 || 0.016); last = now; raf = 0;
       const more = step(dt, size);

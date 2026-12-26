@@ -82,3 +82,7 @@ export async function launch({ args = [], size = '1440,900' } = {}) {
   }
   return { page, base, async close() { proc.kill(); await sleep(300); } };
 }
+/** Text that doesn't stand out enough from what's behind it, as "name ratio", or nothing. */
+export const low = (within = 'body *') => `(()=>{const L=c=>{const v=c.map(x=>(x/=255)<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},P=s=>{const m=s.match(/[\\d.]+/g).map(Number);return m.length>3&&m[3]===0?null:m},out=new Set();
+ for(const e of document.querySelectorAll('${within}')){if(![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())||!e.getClientRects().length||e.closest('.sr-only,.skip-link,svg,script,:disabled'))continue;
+ let q=e,bg=null;while(q&&!bg){bg=P(getComputedStyle(q).backgroundColor);q=q.parentElement}const c=getComputedStyle(e),a=L(P(c.color)),d=L(bg||[255,255,255]),r=(Math.max(a,d)+.05)/(Math.min(a,d)+.05);if(r<(parseFloat(c.fontSize)>=24?3:4.5))out.add((e.className||e.tagName)+' '+r.toFixed(2))}return[...out].join(', ')})()`;

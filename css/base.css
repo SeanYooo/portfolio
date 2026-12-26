@@ -212,7 +212,7 @@ a { color: var(--accent-dark); }
  * The whole portfolio on one page, set like a printed article: names in the
  * margin, text beside them, thin rules between. */
 .simple { --margin: 16.5rem; --gap: 3.25rem; max-width: 1140px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 24px; font-size: 1rem; line-height: 1.55; }
-main:focus, .section:focus, .work:focus { outline: none; }
+main:focus, .work:focus { outline: none; }
 
 .dots span { display: inline-block; }   /* breaks between facts, not inside one */
 .dots span:not(:last-child)::after { content: "\a0·\a0"; }
@@ -224,21 +224,12 @@ main:focus, .section:focus, .work:focus { outline: none; }
 .proof strong::after { content: " →"; content: " →" / ""; }   /* the second form keeps screen readers from reading it out */
 .proof__short { display: none; }
 
-.section { padding: 26px 0 44px; border-top: 2px solid var(--ink); }
-.section__title { font-size: 1.9rem; line-height: 1.15; text-wrap: balance; }
-.section__note { margin: 6px 0 0; color: var(--ink-soft); }
-.section--side, .work { display: grid; grid-template-columns: var(--margin) minmax(0, 1fr); gap: 16px var(--gap); align-items: start; }
-.section--side > :last-child { padding-top: 5px; }
+.work { display: grid; grid-template-columns: var(--margin) minmax(0, 1fr); gap: 16px var(--gap); align-items: start; }
 .prose p { max-width: 66ch; }
 .prose p:last-child { margin: 0; }
 
 .work { padding: 28px 0 20px; }
-.work + .work { border-top: 1px solid rgb(46 32 24 / 0.22); }
-#projects, #research { padding-bottom: 14px; }
 .work__title { font-size: 1.5rem; line-height: 1.2; text-wrap: balance; overflow-wrap: break-word; }
-.work__meta { margin: 8px 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-soft); }
-.work__meta span { display: block; }
-.work .dock { margin: 30px 0 26px; }
 .work section .list { margin: 0; }
 .work__more { margin-top: 24px; }
 
@@ -289,7 +280,7 @@ main:focus, .section:focus, .work:focus { outline: none; }
 .poster img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgb(46 32 24 / 0.25), 0 8px 18px -6px rgb(46 32 24 / 0.35); }
 .poster__links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; }
 .poster__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-@media (max-width: 560px) { .poster { grid-template-columns: 1fr; } .poster img { max-width: 220px; } }
+@media (max-width: 560px), (min-width: 861px) and (max-width: 1000px) { .poster { grid-template-columns: 1fr; } .poster img { max-width: 220px; } }
 
 /* awards and organizations: a name, then what it is */
 .entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 13px; line-height: 1.45; }
@@ -309,8 +300,6 @@ main:focus, .section:focus, .work:focus { outline: none; }
 .skills__from { display: block; font-weight: 400; font-size: 0.875rem; line-height: 1.4; color: var(--ink-soft); }
 
 .contact__links { display: flex; flex-wrap: wrap; gap: 10px; }
-.contact__email { margin: 0; overflow-wrap: anywhere; }
-.contact__email a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .footer { text-align: center; color: var(--ink-soft); font-size: 0.875rem; padding: 8px 16px 32px; }
 
@@ -321,9 +310,7 @@ main:focus, .section:focus, .work:focus { outline: none; }
   .proof__short { display: inline; }
 }
 @media (max-width: 860px) {
-  .section--side, .work { grid-template-columns: minmax(0, 1fr); }
-  .work__meta span { display: inline; }
-  .work__meta span:first-child::after { content: " · "; }
+  .work { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
   .proof { grid-template-columns: 1fr; padding: 0; }
@@ -331,8 +318,6 @@ main:focus, .section:focus, .work:focus { outline: none; }
   .proof strong { flex: none; font-size: 1.02rem; }
   .proof strong::after { content: none; }   /* the arrow goes to the end of the row */
   .proof a::after { content: "→"; content: "→" / ""; margin-left: auto; color: var(--accent-dark); }
-  .section { padding: 18px 0 28px; }
-  .section__title { font-size: 1.7rem; }
   .work { padding: 18px 0 20px; }
   .short__pitch { font-size: 1.15rem; margin-bottom: 16px; }
   .facts > div, .skills__row { grid-template-columns: 1fr; }
@@ -391,7 +376,7 @@ main:focus, .section:focus, .work:focus { outline: none; }
 @media print {
   .topbar__nav, .topbar__actions, .peel__canvas, .peel__states, .work__more, .work__demo, .work__strips, .work__room, .wells { display: none !important; }
   .topbar { position: static; }
-  .peel, .section--dark, .footer, .topbar, #simple *:not(.redock__gap, .redock__old, .redock__new) { background: none !important; color: #000 !important; }
+  .peel, .footer, .topbar, #simple *:not(.redock__gap, .redock__old, .redock__new, .years .is-in, .radar__k2) { background: none !important; color: #000 !important; }
   .peel { min-height: 0 !important; }
   .topbar__name { color: #000 !important; }
   /* the dots and the line between them are the chart: without them the page
