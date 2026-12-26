@@ -12,7 +12,7 @@
  * Rules for this file:
  *  - Leave a field out (or set it to null) if you don't have it yet.
  *    render.js skips anything empty, so nothing half-done shows up.
- *  - Never put your address, phone number, student ID, grades, or finances here.
+ *  - Never put your address, phone number, student ID, course grades, or finances here.
  */
 
 window.CONTENT = {
@@ -25,12 +25,48 @@ window.CONTENT = {
     about: [
       "I'm from Cavite. I picked CS because my interests in biology, chemistry, and math seemed to meet there.",
       "In senior high I wanted to work in a lab. Then I ran the docking for our lupus study and saw that chemistry and biology could be modeled on a computer. That's the work I want to keep doing.",
-      "A year later I reran it and found our own docking couldn't be repeated: nobody had written down where the search boxes went. Now I pin the versions, fix the seeds, keep every run log, and say where each number came from.",
-      "My cumulative QPI at Ateneo is 3.63 out of 4.00.",
+      "I was a campus journalist too. One story I remember put me face to face with people living in informal settlements in my area, and I saw up close how they live. It's why I think education, opportunity, and influence should be used for good.",
       "Outside class I play guitar and bass, in a band at church and on my own: rock, post-hardcore, emo, and OPM.",
     ],
+    // The About page (js/profile.js). Only things that are true and that I'd
+    // say out loud: no ID numbers, birthdays or addresses.
+    sheet: {
+      line: "BS Computer Science, Ateneo de Manila University, 2026 to 2030",
+      photo: { src: "assets/img/sean.webp", file: "sean.bmp", alt: "Sean smiling, in glasses, a white T-shirt and a green and gold sash.", width: 720, height: 900 },
+      facts: [
+        ["from", "Cavite"],
+        ["scholar", "DOST-SEI"],
+        ["high school", "Valedictorian, 1st of 981"],
+        ["plays", "guitar and bass"],
+        ["used to be", "a campus journalist"],
+        ["rabbit hole", "Loki, mostly his own show"],
+        ["remembers", "Daddy Al's, in Cavite"],
+        ["looking for", "an internship or a lab"],
+      ],
+      chart: {
+        title: "Seven docking scores",
+        text: "Not ratings of me. These are the seven proteins from my shallot study, in kcal/mol, and further out is a stronger prediction. *What we reported as NRF2 is a second piece of KEAP1.",
+        link: "Why six didn't come back",
+      },
+      // The years each thing touched. A year is as exact as this gets.
+      yearsTitle: "What I was doing, by year",
+      years: [
+        { name: "Robotics club", in: [2023, 2024, 2025] },
+        { name: "Photobooth", in: [2025, 2026] },
+        { name: "Shallot study", in: [2025] },
+        { name: "Research club", in: [2025, 2026] },
+        { name: "Church band guitar", in: [2025, 2026] },
+        { name: "CS at Ateneo", in: [2026] },
+        { name: "The rerun", in: [2026] },
+      ],
+      exhibits: [
+        { draw: "shallot", file: "shallot.bmp", text: "A shallot, cut across. My team tested whether the skin was worth keeping.", href: "research/#quercetin", link: "The study" },
+        { draw: "neck", file: "neck.bmp", text: "Rock, post-hardcore, emo, and OPM.", href: "./#win-strings-exe", link: "Pluck the strings" },
+        { draw: "paper", file: "page_one.bmp", text: "Newspapers print corrections, so I do too.", href: "corrections/", link: "Things I had wrong" },
+      ],
+    },
     // Three things worth opening first. `route` opens the popup on the desk,
-    // `project` is the matching card in the quick read, `short` is the
+    // `project` is the write-up it leads to, `short` is the
     // one-line version for phones.
     proof: [
       { big: "1 of 7", text: "docking scores came back when I reran my own study, because the box coordinates were never recorded", short: "came back in my rerun, and I found why", route: "project/rerun", project: "rerun" },
@@ -54,6 +90,16 @@ window.CONTENT = {
     ],
   },
 
+  // The pages in the header, in order. `desc` is for search engines and link
+  // previews, `next` is the line at the end of the page.
+  pages: {
+    about: { title: "About", desc: "Sean Caguiwa is a first-year CS student at Ateneo from Cavite: a DOST-SEI Scholar, a guitarist, and a former campus journalist.", next: { href: "research/", label: "Next: Research" } },
+    research: { title: "Research", line: "Seven docking scores, a year later.", desc: "A 2025 docking and lab study of shallot skin for lupus, and what came back when I reran it from public files a year later.", next: { href: "projects/", label: "Next: Projects" } },
+    projects: { title: "Projects", desc: "A school photobooth, a grade tracker for Obsidian, a Lean proof, a 3D desk, and a safer-route demo, with which part of each was mine.", next: { href: "writing/", label: "Next: Writing" } },
+    skills: { title: "Skills", desc: "What I've used, where I used it, and the awards, clubs, and talks that came with it.", next: { href: "contact/", label: "Next: Contact" } },
+    contact: { title: "Contact", line: "I'm looking for an internship or a lab to learn in. If you want to know how I checked something, ask. Email is the fastest way to reach me.", desc: "How to reach Sean Caguiwa about an internship, a lab, or something I got wrong.", next: { href: "about/", label: "About me" } },
+  },
+
   // The opening of the front page. `before` shows until the shallot is peeled,
   // `after` once it is. The numbers come from `assay` in the shallot study.
   peel: {
@@ -74,6 +120,8 @@ window.CONTENT = {
   //   built    the main tools
   //   note     something a reader should know, set apart from the outcome
   //   short    one fact for the label on the desk
+  //   file     its window's name, if the title is too long for one
+  //   row      its line in the work window: what it is, my role, where it stands
   //   hard     one problem worth asking me about, and what was done about it
   //   flow     the main steps in order, drawn at the top of "How I built it"
   //   why      a line or two from `motivation`, for the notebook's left page
@@ -81,6 +129,7 @@ window.CONTENT = {
   projects: [
     {
       id: "photosynthesis",
+      row: { what: "A photobooth that runs in a browser", role: "Led a team of 5", status: "Live" },
       kind: "software",
       title: "PHOTOSYNTHESIS",
       subtitle: "Browser photobooth for school events",
@@ -115,12 +164,12 @@ window.CONTENT = {
         "Worked with a groupmate who added the event features: printing, consent before upload, and the idle reset.",
       ],
       architecture: [
-        "Single-page app in plain JavaScript, hosted on GitHub Pages. Screens (start, booth, pick photos, pick frame, result) are panels shown one at a time.",
+        "Single-page app in plain JavaScript, hosted on Cloudflare Pages. Screens (start, booth, pick photos, pick frame, result) are panels shown one at a time.",
         "The camera opens with getUserMedia, asking for 1920x1080 at 30 fps from the front camera.",
         "Each session takes a burst of 6 shots on a 3, 5, or 10 second countdown. The guest keeps 4.",
         "The strip is drawn on a 1600x4800 canvas: frame base, then each photo cover-cropped into its slot, then the frame overlay on top.",
         "MediaRecorder records a short clip before each shot. The app combines the clips into a 4-second animated strip using canvas.captureStream.",
-        "If the guest agrees, the strip and video upload to Cloudinary and a QR code (qrcodejs) links to a page where they can save them on their phone.",
+        "If the guest agrees, their moving strip uploads to Cloudinary and a QR code (qrcodejs) links to a page where they can save it on their phone.",
         "Guests can also download or print the strip right away. Countdown ticks and the shutter sound are generated with the Web Audio API.",
       ],
       decisions: [
@@ -159,13 +208,14 @@ window.CONTENT = {
         { name: "getUserMedia", use: "Webcam access" },
         { name: "MediaRecorder", use: "Recording clips for the animated strip" },
         { name: "Web Audio API", use: "Countdown and shutter sounds, no audio files" },
-        { name: "Cloudinary", use: "Hosting uploaded strips and videos for the QR link" },
+        { name: "Cloudinary", use: "Hosting uploaded moving strips for the QR link" },
         { name: "qrcodejs", use: "Drawing the QR code" },
-        { name: "GitHub Pages", use: "Hosting" },
+        { name: "Cloudflare Pages", use: "Hosting" },
       ],
     },
     {
       id: "tracker",
+      row: { what: "Tells me the grade I still need", role: "Solo", status: "v0.2.0, open source" },
       kind: "software",
       title: "Student tracker",
       subtitle: "Obsidian plugin for grades, deadlines, and money",
@@ -232,6 +282,9 @@ window.CONTENT = {
     },
     {
       id: "erdos1045",
+      post: "what-counts-as-proved",   // the piece in posts/ about it
+      file: "erdos_1045",
+      row: { what: "A math proof a computer accepts", role: "Solo, AI wrote the Lean", status: "Checked by machine" },
       kind: "software",
       title: "Erdős problem 1045 in Lean",
       subtitle: "A proof of the even case that a machine checks",
@@ -255,6 +308,7 @@ window.CONTENT = {
         "Approved the statement before any proving started, copied unchanged from formal-conjectures so the theorem couldn't quietly drift into something easier.",
         "Approved the plan of lemmas, and sent two back to be redone.",
         "Set up the checks that make the claim worth something: lake check and lake comparator --paranoid, both run on every push.",
+        "Cut that check from over 39 minutes to under 15 by trimming imports.",
         "Wrote the metadata and the credits: whose construction this is, which prior work wasn't consulted, and that the model that wrote the proof also reviewed it.",
       ],
       architecture: [
@@ -293,6 +347,7 @@ window.CONTENT = {
     },
     {
       id: "site",
+      row: { what: "My desk, modeled in code", role: "Solo", status: "Open to visitors" },
       kind: "software",
       small: true,
       title: "My desk in 3D",
@@ -311,13 +366,13 @@ window.CONTENT = {
         "Had every research claim checked against my manuscript and signed forms, and toned down the ones that said too much.",
       ],
       architecture: [
-        "One file (content.js) holds the write-ups. The front page and the 3D popups are both built from it, so they can't disagree.",
+        "One file (content.js) holds the write-ups. The pages and the 3D popups are both built from it, so they can't disagree.",
         "A raycaster finds the object under the pointer. A list of real buttons mirrors the objects for keyboard and screen reader users.",
         "The site picks one of three quality levels from the graphics chip, then lowers the resolution if frames run slow.",
         "Parts that never move are merged into one mesh when the page loads, and shadows are redrawn only when something moves. That keeps the lowest quality level in the low hundreds of draw calls a frame.",
       ],
       decisions: [
-        { title: "One page first, the room second", text: "A 3D room is a bad way to screen forty applicants. The front page has the same content and doesn't download the 3D code." },
+        { title: "Plain pages first, the room second", text: "A 3D room is a bad way to screen forty applicants. The ordinary pages have the same content and don't download the 3D code." },
         { title: "Demos you can touch", text: "Each project has something to try, because a route that changes when you block it explains Dijkstra faster than a paragraph." },
       ],
       stack: [
@@ -328,6 +383,7 @@ window.CONTENT = {
     },
     {
       id: "quakescape",
+      row: { what: "Estimates how long an evacuation takes", role: "Led a team of 5", status: "Finished, 2024" },
       kind: "software",
       title: "QuakEscape",
       subtitle: "Evacuation time estimator",
@@ -357,6 +413,8 @@ window.CONTENT = {
     },
     {
       id: "quercetin",
+      file: "shallot_study",
+      row: { what: "Shallot skins, tested in a lab and on a laptop", role: "Led a team of 5", status: "1st in Life Science, division fair" },
       kind: "research",
       title: "Is shallot skin worth studying for lupus?",
       subtitle: "Senior high study, on a computer and in a lab",
@@ -460,6 +518,9 @@ window.CONTENT = {
     },
     {
       id: "rerun",
+      post: "the-box-we-never-wrote-down",   // the piece in posts/ about it
+      file: "the_rerun",
+      row: { what: "My own study, repeated from public files", role: "Solo", status: "1 of 7 came back" },
       kind: "research-code",
       title: "I reran my own docking a year later",
       subtitle: "A reproducibility check on that study",
@@ -551,8 +612,162 @@ window.CONTENT = {
     intro: "Outside class, I play music.",
     items: [
       { label: "Instruments", text: "Electric guitar, acoustic guitar, and bass." },
-      { label: "Church", text: "I play in a band at church." },
+      { label: "Church", text: "Electric guitar in the band since around June 2025. Before that, bass for about a year and a half." },
       { label: "On my own", text: "Rock, post-hardcore, emo, and OPM." },
+    ],
+  },
+
+  // The desktop on the front page (js/desktop.js). The about_me window uses
+  // `profile.about` above, wrong.log uses `corrections`, still_open.txt uses
+  // `questions`, and the 5x5 comes from js/charts.js.
+  desktop: {
+    title: "about me",
+    facts: [["from", "Cavite"], ["studies", "CS at Ateneo, 2026 to 2030"], ["plays", "guitar and bass"], ["looking for", "an internship or a lab"]],
+    // shown under the strings when that instrument is picked
+    strings: {
+      Guitar: "I've played electric guitar in the church band since around June 2025, and I've loved it.",
+      Bass: "I started in the church band on bass, for about a year and a half.",
+    },
+    // Dithered pictures that turn to full color. `project` is where they lead.
+    pictures: [
+      { src: "assets/img/strip-vintage.webp", alt: "Two smiling potted flowers in a sepia photobooth strip.", label: "booth", project: "photosynthesis", at: "50% 4%" },
+      { src: "assets/img/room.webp", alt: "A desk modeled in 3D, with a laptop, notebooks and a guitar.", label: "desk", project: "site", at: "50% 60%" },
+      { src: "assets/img/sean.webp", alt: "Sean smiling, in glasses.", label: "me", href: "about/", at: "50% 14%", fine: true },
+    ],
+    // Files a visitor can open. To add one, copy a block: `name` is the label,
+    // `text` is one string per paragraph. `since` and `prune` are optional.
+    files: [
+      {
+        name: "high_school.txt",
+        text: [
+          "High school in Cavite, the short version:",
+          "Built robots that follow a line. We placed 4th at Robo Sports Carnival 2024.",
+          "Made a photobooth to sell for an entrepreneurship class. ₱500 of materials became ₱2,500 in profit, and the next batch ran it at the school's Caravan.",
+          "Led a team of 5 that tested shallot skins. We placed 1st in Life Science at our division's science fair.",
+          "Helped run the research club, and got invited back to teach about 100 to 200 students research ethics.",
+          "Wrote as a campus journalist.",
+          "Finished first out of 981.",
+        ],
+      },
+      {
+        name: "ethics_talk.txt",
+        text: [
+          "My senior high's research club invited me back to give a talk, online, to about 100 to 200 students.",
+          "It was about the temptations. Changing the data. Inventing it. Skipping the protocol because the deadline is close.",
+          "I talked about study ideas that are too ambitious or too personal, and about using AI responsibly, in school and outside it.",
+          "Nobody asked a question.",
+          "That December I reran my own study, and found we never wrote down where the search box was.",
+        ],
+      },
+      {
+        name: "daddy_als.txt",
+        text: [
+          "If you'd visited me in Cavite, I would have taken you to Daddy Al's.",
+          "It was a mom-and-pop shop. An elderly couple cooked homemade meals there, the best I've had. The place felt special because of them and the food.",
+          "This is only how I remember it.",
+        ],
+      },
+      {
+        name: "rabbit_hole.txt",
+        text: ["Right now it's Loki, mostly his own show. It has nothing to do with my degree, and I like having interests like that."],
+        prune: "This timeline has been pruned.",
+      },
+    ],
+  },
+
+  // The message window in Contact. Each subject opens the visitor's own mail app.
+  subjects: ["An internship you might like", "A lab you could learn in", "You got something wrong"],
+
+  // The page of weekly 5x5s (music/). It appears with the first one.
+  charts: {
+    title: "What I've been playing",
+    intro: "My weekly 5x5 music charts, newest first.",
+  },
+
+  // The writing page. The posts themselves are Markdown files in posts/
+  // (see README.md); this is only the text around them.
+  writing: {
+    title: "Writing",
+    intro: "Research, math, and things I build, written out in full, including the parts that didn't work.",
+    bulb: "Each layer is one piece, with the oldest in the middle. Longer ones are thicker.",
+  },
+
+  // Things I had wrong. Newest first. The front page shows the ones marked
+  // `front`, corrections/ shows them all (run tools/writing.mjs after a change here).
+  //   had      what I believed or shipped
+  //   is       what turned out to be true
+  //   how      how I found out
+  //   now      what changed because of it
+  //   project  the id of the project it belongs to
+  corrections: {
+    title: "Things I had wrong",
+    intro: "I was a campus journalist, and newspapers print corrections. These are mine: what I had, what it turned out to be, and what I changed.",
+    items: [
+      {
+        front: true,
+        had: "We docked quercetin against NRF2.",
+        is: "It was a second piece of KEAP1. We never docked NRF2 at all.",
+        how: "I read the header of the structure file, 6FFM, a year later. Its own record maps it to KEAP1.",
+        now: "The score is marked with an asterisk everywhere it appears on this site, and the rerun reports it as KEAP1.",
+        project: "rerun",
+      },
+      {
+        had: "Anyone could repeat our docking from the methods section.",
+        is: "One score out of seven came back.",
+        how: "I rebuilt it from public files and got to the line about the search box. It still said X, Y and Z where the numbers should have been.",
+        now: "I pin the versions, fix the seeds, keep every run log, and say where each number came from.",
+        project: "rerun",
+      },
+      {
+        had: "Grade settings can live on each device.",
+        is: "An old copy on a phone could rewrite grades everywhere.",
+        how: "That was v0.1. Each device kept its own copy of the settings, so two of them could disagree about the same grade.",
+        now: "v0.2.0 keeps the settings in one note in the vault. If that note and the stored grades disagree, it stops and says why.",
+        project: "tracker",
+      },
+      {
+        had: "My script was reading every docking pose.",
+        is: "It was silently dropping the best one, the only row that matters.",
+        how: "I had the whole pipeline checked against the manuscript by something trying to break it. Vina prints the best pose's distances as 0, not 0.000, and my pattern only matched the second.",
+        now: "The raw logs are the record, and the table is rebuilt from them. Fixing how they're read never means docking again.",
+        project: "rerun",
+      },
+      {
+        front: true,
+        had: "An 83 in the tracker is an 83.",
+        is: "Sometimes it's 82.99999999999999, and that lands on the grade below.",
+        how: "A projected percentage sat exactly on a cutoff.",
+        now: "The comparison allows a sliver before deciding. Some grades went up after updating, and the changelog says so.",
+        project: "tracker",
+      },
+      {
+        front: true,
+        had: "You can time a video by counting frames.",
+        is: "On a fast display, that cut the photobooth's replay short.",
+        how: "The recording runs in real time, but a fast screen gets through the frames sooner.",
+        now: "The replay runs on the clock instead.",
+        project: "photosynthesis",
+      },
+      {
+        had: "A flat drawing of my desk would do.",
+        is: "It felt weak.",
+        how: "I wanted the site to feel like my desk, and the drawing didn't.",
+        now: "I dropped it and had the desk rebuilt in 3D. It's still here, one click away.",
+        project: "site",
+      },
+    ],
+  },
+
+  // Questions my own work left open, on the writing page under the posts.
+  // When one gets an answer, write the post and take it off this list.
+  questions: {
+    title: "Still open",
+    intro: "Questions my own work left behind. If you know the answer to one, I'd like to hear it.",
+    items: [
+      { q: "What happened with S100A8?", text: "We reported −10.1 kcal/mol. My rerun gives −6.49, searching four times as hard moves that by 0.01, and the box already covers the whole protein. One suspect is left that I know of: I docked it without its calcium.", project: "rerun" },
+      { q: "How much better than a regular polygon can you do?", text: "The Lean proof shows that for even n of 4 or more the regular polygon can be beaten. It doesn't say by how much, and it leaves odd n alone.", project: "erdos1045" },
+      { q: "Is \"Lunch (2)\" a copy or a second lunch?", text: "Sync tools leave duplicates of notes, and counting one twice doubles an expense. My tracker skips the obvious ones, but a copy named with just a number still gets through.", project: "tracker" },
+      { q: "How do you test a photobooth without a crowd?", text: "I tested ours by hand on laptops and phones. It has no automated tests yet, and those are the next thing I'd add.", project: "photosynthesis" },
     ],
   },
 
@@ -563,6 +778,7 @@ window.CONTENT = {
       group: "Software",
       note: "Used in my projects",
       items: ["JavaScript, HTML, CSS", "Canvas and browser media APIs", "Three.js", "Obsidian plugin API", "Node tests", "Git and GitHub", "GitHub Actions"],
+      see: { href: "projects/", label: "See the projects" },
     },
     {
       group: "From class",
@@ -573,6 +789,7 @@ window.CONTENT = {
       group: "Computational research",
       note: "From the shallot study and the rerun",
       items: ["Molecular docking in AutoDock Vina", "Reproducible pipelines (pinned versions, fixed seeds, committed logs)", "Python (Open Babel, Meeko, pandas, Matplotlib)", "PyMOL", "SwissADME, Osiris, PASS", "Jamovi (ANOVA, Tukey, t-test)", "LaTeX"],
+      see: { href: "research/", label: "See the research" },
     },
     {
       group: "Lab and robotics",
@@ -588,12 +805,13 @@ window.CONTENT = {
   // One line each: the role, where, and what I did there.
   experience: [
     { role: "Secretary, Executive Committee", org: "P-VALUE Research Club (senior high)", when: "Jun 2025 to Mar 2026", line: "Ran the club's QATAME program: quality assurance, technical assistance, monitoring and evaluation, including session feedback. Workshops our committee led trained about 1,000 students." },
-    { role: "Resource speaker", org: "P-VALUE Research Club", line: "Invited back to lead a workshop on research ethics compliance and the new student research manual." },
-    { role: "Auditor", org: "Tirona Robotics Club", when: "2023 to 2025", line: "Worked on mBot2 projects with sensor-driven control and PID line-following." },
+    { role: "Resource speaker", org: "P-VALUE Research Club", when: "Online, awarded Sep 2026", line: "Invited back to talk to about 100 to 200 students about the temptations in research: changing data, inventing it, or skipping the protocol to make a deadline. I also covered responsible AI use and the new student research manual." },
+    { role: "Auditor", org: "Tirona Robotics Club", when: "2023 to 2025", line: "Built mBot2 robots that follow a line with PID control. We placed 4th in mBot Line Racing at Robo Sports Carnival 2024." },
     { role: "Member", org: "Google Developer Groups on Campus, Loyola", when: "2026 to present", line: "Attend community events, including DevFest Manila 2026 After Hours." },
   ],
 
   awards: [
+    { name: "QPI 3.63 out of 4.00", text: "Cumulative, BS Computer Science, Ateneo de Manila University" },
     { name: "DOST-SEI S&T Undergraduate Scholar", text: "National science scholarship, Department of Science and Technology" },
     { name: "Jose P. Rizal Academic Scholar" },
     { name: "Valedictorian, STEM", text: "Emiliano Tria Tirona Memorial National Integrated High School, Rank 1 of 981" },

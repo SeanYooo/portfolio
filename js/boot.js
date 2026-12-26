@@ -1,9 +1,9 @@
 /*
  * boot.js
  * -------
- * Owns everything the two views share: the view switch, the section links in
- * the header, number keys, and #/ links. The front page (the quick read) is
- * the default; the room is one click away. It also loads the 3D room, and only
+ * Only on index.html, which holds the two views: the front page, which is the
+ * default, and the 3D room, one click away. Owns the switch between them,
+ * number keys, #/ links, and what the header does inside the room. It also loads the 3D room, and only
  * when the visitor is actually in it.
  *
  * If the room can't start for any reason (old browser, blocked file, a bug),
@@ -16,34 +16,28 @@
   const { h } = window.Render;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // One order for the arrows in popups and the number keys. `anchor` is where
-  // the section sits in the quick read. Music is an aside: it has a number key
+  // One order for the arrows in popups and the number keys. Music is an aside: it has a number key
   // and the guitars, but no place in the header or the previous/next order.
   const SECTIONS = [
-    { key: "research", label: "Research", anchor: "research" },
-    { key: "projects", label: "Projects", anchor: "projects" },
-    { key: "about", label: "About", anchor: "about" },
-    { key: "skills", label: "Skills", anchor: "skills" },
-    { key: "awards", label: "Awards", anchor: "awards" },
-    { key: "cv", label: "CV", anchor: "contact" },
-    { key: "contact", label: "Contact", anchor: "contact" },
-    { key: "music", label: "Music", anchor: "about", aside: true },
+    { key: "research", label: "Research" },
+    { key: "projects", label: "Projects" },
+    { key: "about", label: "About" },
+    { key: "skills", label: "Skills" },
+    { key: "awards", label: "Awards" },
+    { key: "cv", label: "CV" },
+    { key: "contact", label: "Contact" },
+    { key: "music", label: "Music", aside: true },
   ];
 
   let desk = null;      // what main.js hands back once the room is running
   let loading = null;
   const pageUrl = () => location.pathname + location.search;
 
-  /* ---------- going places ---------- */
-  function scrollToId(id, behavior) {
-    const t = document.getElementById(id);
-    if (!t) return;
-    t.scrollIntoView({ behavior: behavior || (reduce.matches ? "auto" : "smooth") });
-    if (t.hasAttribute("tabindex")) t.focus({ preventScroll: true });
-  }
-  /** "#/research", "#/project/tracker" or a plain "#research" as
-   *  { id, project }, or null. The section links in the header are written
-   *  plain so that a browser with no JavaScript can still follow them. */
+  /* ---------- going places ----------
+   * The room opens its popups at "#/research" and "#/project/tracker". Outside
+   * the room those same addresses, and the ones from when this site was one
+   * long page, lead to pages (window.oldLink, in index.html's head). */
+  /** "#/research" or "#/project/tracker" as { id, project }, or null. */
   function readHash(hash) {
     const m = hash.match(/^#\/(project\/)?([\w-]+)$/);
     if (m) return { project: !!m[1], id: m[2] };
@@ -52,31 +46,25 @@
   }
   /** Open a #/ link in whichever view is showing. In the room a popup adds one
    *  history entry (see main.js), so nothing here touches the history. */
-  function follow(hash, { opener, added, behavior } = {}) {
+  function follow(hash, { opener, added } = {}) {
     const to = readHash(hash);
-    if (root.dataset.view === "desk") {
-      // The room's own history entries are all "#/": write the plain form
-      // that way before anything reads it back.
-      if (to && !to.project && !hash.startsWith("#/")) { hash = "#/" + to.id; history.replaceState(null, "", hash); }
-      // Still loading: note where to go. loadDesk() follows it when ready.
-      if (!desk) { history.replaceState(null, "", hash); return; }
-      const ok = to && desk.openRoute(to.project ? "project:" + to.id : to.id, { opener, added });
-      if (!ok && hash.startsWith("#/")) history.replaceState(null, "", pageUrl());   // a link to nothing
-      return;
-    }
-    if (!to) return;
-    if (to.project) scrollToId("project-" + to.id, behavior);
-    else { const s = SECTIONS.find((x) => x.key === to.id); if (s) scrollToId(s.anchor, behavior); }
+    if (root.dataset.view !== "desk") { const page = window.oldLink(hash); if (page) location.replace(page); return; }
+    // The room's own history entries are all "#/": write the plain form
+    // that way before anything reads it back.
+    if (to && !to.project && !hash.startsWith("#/")) { hash = "#/" + to.id; history.replaceState(null, "", hash); }
+    // Still loading: note where to go. loadDesk() follows it when ready.
+    if (!desk) { history.replaceState(null, "", hash); return; }
+    const ok = to && desk.openRoute(to.project ? "project:" + to.id : to.id, { opener, added });
+    if (!ok && hash.startsWith("#/")) history.replaceState(null, "", pageUrl());   // a link to nothing
   }
   // Back, Forward, or an address typed by hand.
-  window.addEventListener("hashchange", () => { if (readHash(location.hash)) follow(location.hash, { added: true }); });
+  window.addEventListener("hashchange", () => { if (root.dataset.view !== "desk" || readHash(location.hash)) follow(location.hash, { added: true }); });
+  // In the room the header opens popups. Everywhere else its links are pages.
   document.addEventListener("click", (e) => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const hash = a.getAttribute("href");
-    if (!readHash(hash)) return;   // "#main", "#top": let the browser do it
-    if (root.dataset.view === "desk") { e.preventDefault(); follow(hash, { opener: a }); }
-    else if (hash === location.hash) follow(hash);   // same link again: no hashchange, but still scroll
+    const a = e.target.closest('a[data-room], a[href^="#/"]');
+    if (!a || root.dataset.view !== "desk" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const hash = a.dataset.room ? "#/" + a.dataset.room : a.getAttribute("href");
+    if (readHash(hash)) { e.preventDefault(); follow(hash, { opener: a }); }
   });
 
   /* ---------- view switch ---------- */
@@ -86,12 +74,14 @@
     root.dataset.view = v;
     toggle.textContent = v === "desk" ? "Front page" : "3D room";
     if (remember) try { sessionStorage.setItem("view", v); } catch (_) {}
-    document.querySelector('meta[name="theme-color"]').content = v === "desk" ? "#FFF4E2" : "#38102A";
+    document.querySelector('meta[name="theme-color"]').content = "#38102A";
     if (v === "desk") loadDesk();
   }
   function go(v) {
     // The new view starts at its beginning, not at the last section's link.
-    if (location.hash) history.replaceState(null, "", pageUrl());
+    // ?view= goes too, or a reload would undo the switch.
+    const search = location.search.replace(/([?&])view=(quick|room)&?/, "$1").replace(/[?&]$/, "");
+    if (location.hash || search !== location.search) history.replaceState(null, "", location.pathname + search);
     setView(v);
     window.scrollTo(0, 0);
   }
@@ -135,15 +125,4 @@
   });
 
   setView(root.dataset.view === "simple" ? "simple" : "desk", false);
-  if (root.dataset.view === "simple" && location.hash.startsWith("#/")) {
-    // Fonts arrive just after load and can push things around, so line the
-    // target up again then, unless the visitor has already started scrolling.
-    let mine = true;
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => window.addEventListener(t, () => { mine = false; }, { once: true, passive: true }));
-    const land = () => { if (mine) follow(location.hash, { behavior: "instant" }); };
-    land();
-    document.fonts.ready.then(land);
-    document.addEventListener("demo:mounted", land);   // a demo on the way down is taller than the space held for it
-    window.addEventListener("load", () => setTimeout(land));   // after the browser restores its own scroll position
-  }
 })();

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-view="simple">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What counts as proved · Sean Caguiwa</title>
+  <meta name="description" content="An AI wrote my Lean proof about points and polygons. My job was making sure it proved the right thing.">
+  <meta name="theme-color" content="#38102A">
+  <link rel="canonical" href="https://seancaguiwa.pages.dev/writing/what-counts-as-proved/">
+  <meta property="og:url" content="https://seancaguiwa.pages.dev/writing/what-counts-as-proved/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="What counts as proved">
+  <meta property="og:description" content="An AI wrote my Lean proof about points and polygons. My job was making sure it proved the right thing.">
+  <meta property="og:image" content="https://seancaguiwa.pages.dev/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="Sean Caguiwa" href="https://seancaguiwa.pages.dev/feed.xml">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2338102A' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23E2733A' d='M7 1h2v2h1v1h1v1h1v1h1v4h-1v1h-1v1H9v1H7v-1H5v-1H4v-1H3V6h1V5h1V4h1V3h1z'/%3E%3Cpath fill='%23B5592F' d='M9 4h1v1h1v1h1v4h-1v1h-1v1H9z'/%3E%3Cpath fill='%23F9DCD8' d='M6 5h1v5H6zM5 13h1v2H5zM7.5 13h1v2h-1zM10 13h1v2h-1z'/%3E%3C/svg%3E">
+  <link rel="preload" href="../../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/base.css?v=12">
+  <link rel="stylesheet" href="../../css/kit.css?v=12">
+  <link rel="stylesheet" href="../../css/front.css?v=12">
+  <link rel="stylesheet" href="../../css/writing.css?v=12">
+  <link rel="stylesheet" href="../../css/demos.css?v=12">
+  <script type="importmap">{"imports":{"../../js/demos/booth.js":"../../js/demos/booth.js?v=12","../../js/demos/flowers.js":"../../js/demos/flowers.js?v=12","../../js/demos/grade.js":"../../js/demos/grade.js?v=12","../../js/demos/polygon.js":"../../js/demos/polygon.js?v=12","../../js/demos/route.js":"../../js/demos/route.js?v=12","../../js/demos/shallot.js":"../../js/demos/shallot.js?v=12","../../js/demos/strings.js":"../../js/demos/strings.js?v=12","../../js/demos/tracker-core.js":"../../js/demos/tracker-core.js?v=12"}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <a class="topbar__name" href="../../" data-name>Sean Caguiwa</a>
+    <nav class="topbar__nav" aria-label="Pages">
+      <a href="../../about/">About</a>
+      <a href="../../research/">Research</a>
+      <a href="../../projects/">Projects</a>
+      <a href="../../writing/" aria-current="true">Writing</a>
+      <a href="../../skills/">Skills</a>
+      <a href="../../contact/">Contact</a>
+    </nav>
+    <div class="topbar__actions">
+      <a class="btn btn--small view-toggle" href="../../?view=room">3D room</a>
+      <a class="btn btn--small topbar__wide" href="https://github.com/SeanYooo" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn btn--small" data-cv href="../../assets/Caguiwa_CV.pdf" target="_blank" rel="noopener">CV</a>
+      <a class="btn btn--small btn--primary" data-email href="mailto:sean.michael.caguiwa@student.ateneo.edu">Email</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="wall post">
+    <article class="win is-on">
+      <div class="win__bar"><a class="win__b win__b--x" href="../" aria-label="Close, back to writing"><i></i></a><p class="win__name">what_counts_as_proved.txt</p></div>
+      <nav class="path" aria-label="Where this is"><ol><li><a href="../../">desktop</a></li><li><a href="../">writing</a></li><li><a href="../?topic=math">mathematics</a></li></ol></nav>
+      <div class="ruler" aria-hidden="true" hidden><span class="ruler__at" data-start="What counts as proved">What counts as proved</span><div class="ruler__track"><i class="ruler__head"></i></div></div>
+      <header class="post__head">
+        <h1 class="win__title">What counts as proved</h1>
+        <p class="post__lead">An AI wrote my Lean proof about points and polygons. My job was making sure it proved the right thing.</p>
+      </header>
+      <div class="post__sheet">
+        <div class="post__side"><div class="post__stay">
+          <dl class="facts2"><div><dt>written</dt><dd><time datetime="2026-12-25">25 Dec 2026</time></dd></div><div><dt>kind</dt><dd>Mathematics</dd></div><div><dt>length</dt><dd>3 min read</dd></div></dl>
+          <nav class="post__toc" aria-labelledby="toc-title"><h2 id="toc-title">in this piece</h2><ol><li><a href="#the-question">The question</a></li><li><a href="#why-sliding-works">Why sliding works</a></li><li><a href="#what-i-did-and-what-i-didnt">What I did, and what I didn't</a></li><li><a href="#where-it-stops">Where it stops</a></li></ol></nav>
+        </div></div>
+        <div class="post__text">
+          <div class="post__body">
+<p>In class, a proof is finished when the reader is convinced. In Lean, it's finished when a computer has accepted every step. I wanted to know what that feels like on a real problem rather than an exercise.</p>
+<p>The problem I picked is number 1045 on the list of Erdős problems. The result isn't new, and the proof below isn't my idea. What I learned was somewhere else.</p>
+<h2 id="the-question">The question</h2>
+<p>Put <math><mi>n</mi></math> points in the plane, with no two more than 2 apart. Now multiply all the distances between them. How big can that product get?</p>
+<p>A regular polygon seems like the obvious answer. For even <math><mi>n</mi></math> of 4 or more, it's wrong. Stijn Cambie posted a construction in October 2025 that beats it, and you can check it by hand here:</p>
+<div class="win win--run embed" data-demo="erdos1045"><div class="win__bar"><p class="win__name">polygon.exe</p></div><div class="win__in"><p>Start with a regular polygon with an even number of corners. Take two opposite corners, 2 apart, and slide both sideways by the same small amount. They're still 2 apart. If the slide is small enough, no other pair ends up more than 2 apart, and the product of all the distances has gone up.</p></div></div>
+<h2 id="why-sliding-works">Why sliding works</h2>
+<p>Put the corners on the unit circle, at the <math><mi>n</mi></math>-th roots of unity. Two of them are <math><mn>1</mn></math> and <math><mo form="prefix">−</mo><mn>1</mn></math>. Slide both to the right by <math><mi>t</mi></math>, so they sit at <math><mn>1</mn><mo>+</mo><mi>t</mi></math> and <math><mo form="prefix">−</mo><mn>1</mn><mo>+</mo><mi>t</mi></math>. The distance between those two hasn't changed.</p>
+<p>What has changed is their distance to everything else. Multiply the distances from a point <math><mi>x</mi></math> on the real line to the other <math><mi>n</mi><mo>−</mo><mn>2</mn></math> corners, and you get a polynomial:</p>
+<div class="math" tabindex="0" role="group" aria-label="Formula"><math display="block"><mi>h</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo stretchy="true">|</mo><munder><mo largeop="true" movablelimits="false">∏</mo><mrow><mi>ω</mi><mo>≠</mo><mo form="prefix">±</mo><mn>1</mn></mrow></munder><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>ω</mi><mo stretchy="false">)</mo><mo stretchy="true">|</mo></mrow><mo>=</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><mo>⋯</mo><mo>+</mo><msup><mi>x</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup></math></div>
+<p>Before the slide, both corners contribute <math><mi>h</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>n</mi><mo>/</mo><mn>2</mn></math>. After it, they contribute <math><mi>h</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo stretchy="false">)</mo></math> and <math><mi>h</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></math>.<a class="ref" id="ref-1" href="#note-1" aria-label="Note 1">1</a> So the whole product gets multiplied by</p>
+<div class="note" role="note" id="note-1" aria-label="Note 1"><a href="#ref-1" aria-label="Back to the text">1</a> Every power in <math><mi>h</mi></math> is even, so <math><mi>h</mi><mo stretchy="false">(</mo><mo form="prefix">−</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo stretchy="false">)</mo></math> and <math><mi>h</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></math> are the same number.</div>
+<div class="math" tabindex="0" role="group" aria-label="Formula"><math display="block"><mfrac><mrow><mi>h</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.17em"></mspace><mi>h</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>/</mo><mn>2</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mfrac></math></div>
+<p>and the proof comes down to showing that this is greater than 1 for a small enough <math><mi>t</mi></math>.<a class="ref" id="ref-2" href="#note-2" aria-label="Note 2">2</a> There's no estimate in that formula. It's an exact identity, which is part of why this was a good problem to hand to a computer.</p>
+<div class="note" role="note" id="note-2" aria-label="Note 2"><a href="#ref-2" aria-label="Back to the text">2</a> The formal statement counts each pair of points twice, so there the factor appears squared.</div>
+<h2 id="what-i-did-and-what-i-didnt">What I did, and what I didn't</h2>
+<p>Claude Opus 5.6 wrote the Lean: 26 lemmas over about 470 lines. I chose the problem, approved the statement and the plan before any proving started, and sent two lemmas back.</p>
+<p>That sounds like the small half of the work until you ask what could go wrong. Lean won't accept a false step. But it will happily accept a true proof of the wrong theorem, or a proof that leans on something it shouldn't. So the question I had to answer was what would count as proved.</p>
+<p>I settled on three rules:</p>
+<ol><li><strong>Copy the statement, don't write it.</strong> Mine comes unchanged from Google DeepMind's formal-conjectures library. The easiest way to get a statement wrong is to write it yourself while proving it.</li><li><strong>Match the proof to that statement on every push.</strong> One checker rejects any gap left in the proof. Another compares the finished theorem to the untouched original, so the proof can't answer an easier question than the one asked.</li><li><strong>List the axioms.</strong> Three are allowed, the standard ones, and the proof uses nothing else.</li></ol>
+<h2 id="where-it-stops">Where it stops</h2>
+<p>This covers even <math><mi>n</mi></math> only. It shows the regular polygon can be beaten, not by how much, and it says nothing about odd <math><mi>n</mi></math>. No independent human has reviewed it yet either, and the model that wrote the proof also reviewed it.</p>
+<p>It's the same job I do when AI writes the code for my other projects. The typing isn't mine. Deciding what counts as finished is.</p>
+<div class="post__note"><p>Adapted from my notes on <a href="../../projects/#erdos1045">the project</a>, with AI help on the draft. The proof and both checkers are <a href="https://github.com/SeanYooo/erdos1045-even">on GitHub</a>. The construction is Stijn Cambie's.</p></div>
+          </div>
+          <p class="post__wrong">Found something wrong? <a href="mailto:sean.michael.caguiwa@student.ateneo.edu?subject=Something%20wrong%20in%3A%20What%20counts%20as%20proved">Tell me</a>. I keep a list of <a href="../../corrections/">things I had wrong</a>.</p>
+        </div>
+      </div>
+      <nav class="post__more" aria-label="More writing"><a href="../the-box-we-never-wrote-down/" rel="next"><span>Newer</span> The box we never wrote down</a></nav>
+      <div class="status"><p>1 of 2</p><a href="../">All writing</a></div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__links"><a href="../../writing/">Writing</a> <a href="../../still-open/">Still open</a> <a href="../../corrections/">Things I had wrong</a> <a href="https://github.com/SeanYooo" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+    <p class="footer__chips"><a href="../../feed.xml"><span>RSS feed</span></a> <a href="https://github.com/SeanYooo/portfolio" target="_blank" rel="noopener noreferrer"><span>Source</span></a> <a href="../../?view=room"><span>3D room</span></a></p>
+    <p>© Sean Caguiwa · Last updated <time id="updated" datetime="2026-12-26">26 December 2026</time></p>
+  </footer>
+  <script src="../../js/content.js?v=12" defer></script>
+  <script src="../../js/render.js?v=12" defer></script>
+  <script src="../../js/article.js?v=12" defer></script>
+  <script src="../../js/reader.js?v=12" defer></script>
+</body>
+</html>

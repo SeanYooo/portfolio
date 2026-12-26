@@ -19,6 +19,15 @@
 
   const C = window.CONTENT;
 
+  /* Which page this is. index.html is "home"; about/, research/ and the rest
+   * say so on their #simple, along with the way back up to the site's top.
+   * content.js writes every address from the top, and at() makes it work here. */
+  const root = document.getElementById("simple");
+  const UP = (root && root.dataset.up) || "";
+  const at = (href) => (/^(https?:|mailto:|data:|#|\/)/.test(href) ? href : (UP + href) || "./");
+  /* Where a project is written up. */
+  const placeOf = (p) => (p.kind === "software" ? "projects/" : "research/") + "#" + p.id;
+
   /* Small helper to create elements.
    *   h("a", { href: "/x", class: "btn" }, "Click")
    * Children can be strings (turned into text nodes), nodes, arrays, or
@@ -59,11 +68,11 @@
    * If the download fails (offline, or opened from file://), the box says so
    * and the write-up around it still tells the whole story. */
   const DEMOS = {
-    quakescape: { file: "route", title: "Block the short way", note: "Made for this site. The map and penalties are made up." },
-    photosynthesis: { file: "booth", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
-    tracker: { file: "grade", title: "What do I need on the final?", note: "This runs v0.2.0's actual calculation file on a made-up course." },
-    quercetin: { file: "shallot", title: "Guess the best part", note: null },
-    erdos1045: { file: "polygon", title: "Beat the regular polygon", note: "Drawn here from the points themselves, for a few sizes. The Lean proof is what covers every even n from 4 up." },
+    quakescape: { file: "route", exe: "route.exe", title: "Block the short way", note: "Made for this site. The map and penalties are made up." },
+    photosynthesis: { file: "booth", exe: "booth.exe", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
+    tracker: { file: "grade", exe: "grade.exe", title: "What do I need on the final?", note: "This runs v0.2.0's actual calculation file on a made-up course." },
+    quercetin: { file: "shallot", exe: "assay.exe", title: "Guess the best part", note: null },
+    erdos1045: { file: "polygon", exe: "polygon.exe", title: "Beat the regular polygon", note: "Drawn here from the points themselves, for a few sizes. The Lean proof is what covers every even n from 4 up." },
   };
 
   function buildDemo(id, extra) {
@@ -117,6 +126,15 @@
       has(p.links) ? h("p", { class: "ilinks" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "ibtn"))) : null);
   }
 
+  /* The same, cut down for the front page: the hard part and the tools wait
+   * under "How I built it". */
+  function buildBrief(p) {
+    return h("div", { class: "short" }, h("p", { class: "short__pitch" }, p.pitch),
+      buildFacts({ ...p, hard: null, built: null }),
+      has(p.links) ? h("p", { class: "ilinks" }, p.links.map((l) => extLink(l.url, l.label + " ↗", "ibtn"))) : null);
+  }
+  const buildTools = (p) => buildFacts({ built: p.built, hard: p.hard, kind: p.kind });
+
   /* What kind of project and when, in one quiet line (the desk's popups). */
   function buildWhen(p) {
     return h("p", { class: "when" }, [p.subtitle, p.when].filter(Boolean).join(" · "));
@@ -150,9 +168,9 @@
     const x = p.poster;
     if (!x) return null;
     return h("figure", { class: "poster" },
-      h("a", { href: x.full, target: "_blank", rel: "noopener" }, h("img", { src: x.thumb, alt: x.alt, loading: "lazy", width: "900", height: "1675" })),
+      h("a", { href: at(x.full), target: "_blank", rel: "noopener" }, h("img", { src: at(x.thumb), alt: x.alt, loading: "lazy", width: "900", height: "1675" })),
       h("figcaption", null, h("p", null, x.caption),
-        h("p", { class: "poster__links" }, extLink(x.full, "Open full size ↗"), h("a", { href: x.pdf, download: "" }, "Download PDF"))));
+        h("p", { class: "poster__links" }, extLink(at(x.full), "Open full size ↗"), h("a", { href: at(x.pdf), download: "" }, "Download PDF"))));
   }
 
   /* The seven docking scores as bars from zero. */
@@ -194,10 +212,31 @@
 
   /* ---------- quick read only ---------- */
 
+  /* A window: a bar with a name on it, and what's inside. Every one outside
+   * writing/ comes from here. The button rolls it up into its bar; with `up`
+   * it's a link back to the desktop, for the window a page opens with; with
+   * `close` it's left for the caller to wire (js/desktop.js). css/kit.css. */
+  const small = window.matchMedia("(max-width: 699px)");
+  let made = 0;
+  function pane(name, { cls = "", id = "pane-" + ++made, title = "p", close, up } = {}, ...body) {
+    const btn = up ? h("a", { class: "win__b win__b--x", href: at(""), "aria-label": "Close, back to the front page" }, h("i"))
+      : close ? h("button", { type: "button", class: "win__b win__b--x", "aria-label": "Close " + name }, h("i"))
+      : h("button", { type: "button", class: "win__b", "aria-expanded": "true", "aria-controls": id + "-in", "aria-label": name }, h("i"));
+    const w = h("section", { id, class: ("win " + cls).trim(), "aria-labelledby": id + "-t", tabindex: "-1" },
+      h("div", { class: "win__bar" }, btn, h(title, { id: id + "-t", class: "win__name" }, name)), h("div", { class: "win__in", id: id + "-in" }, body));
+    if (!close && !up) {
+      btn.addEventListener("click", () => btn.setAttribute("aria-expanded", String(!w.classList.toggle("is-shut"))));
+      w.firstChild.addEventListener("click", (e) => { if (small.matches && !e.target.closest("button")) btn.click(); });   // on a phone the whole bar is the button
+    }
+    return w;
+  }
+  const program = (name, ...body) => pane(name, { cls: "win--run" }, ...body);
+  const run = (id, extra) => program(DEMOS[id].exe, buildDemo(id, extra));
+
   /* A row that opens. What's inside is only built (and a demo's code only
    * downloaded) the first time it's opened. */
-  function buildRow(label, make) {
-    const row = h("details", { class: "more" }, h("summary", null, label));
+  function buildRow(label, make, cls = "") {
+    const row = h("details", { class: "more " + cls }, h("summary", null, label));
     row.addEventListener("toggle", () => row.append(...[make()].flat().filter(Boolean)), { once: true });
     return row;
   }
@@ -212,34 +251,39 @@
   /* One screenshot of the thing running, with its caption. */
   function buildShot(p) {
     const { caption, ...img } = p.shot;
-    return h("figure", { class: "shot" }, h("img", { ...img, loading: "lazy" }), caption ? h("figcaption", null, caption) : null);
+    return h("figure", { class: "shot" }, h("img", { ...img, src: at(img.src), loading: "lazy" }), caption ? h("figcaption", null, caption) : null);
   }
 
-  /* On wide screens these two demos sit beside the text. On phones they wait
+  /* On wide screens these three demos sit beside the text. On phones they wait
    * behind a "Try it" row, so the page isn't two screens longer. */
   const wide = window.matchMedia("(min-width: 861px)");
-  const inline = (p) => (p.id === "tracker" || p.id === "erdos1045") && wide.matches;
+  const inline = (p) => ["tracker", "erdos1045", "quakescape"].includes(p.id) && wide.matches;
 
   /* What stands beside each project: the thing itself, not a picture of text. */
   function buildMedia(p) {
-    if (p.images) return h("div", { class: "work__strips" }, p.images.map((x) => h("img", { ...x, loading: "lazy" })));
+    if (p.images) return h("div", { class: "work__strips" }, p.images.map((x) => h("img", { ...x, src: at(x.src), loading: "lazy" })));
     if (inline(p)) {
       const box = h("div", { class: "work__demo" });
-      return whenNear(box, () => box.append(buildDemo(p.id)));
+      return whenNear(box, () => box.append(run(p.id)));
     }
-    if (p.id === "site") return h("button", { type: "button", class: "work__room", "data-open-desk": "" },
-      h("img", { src: "assets/img/room.webp", alt: "", loading: "lazy", width: "1200", height: "750" }), h("span", null, "Step into the room"));
+    if (p.id === "site") return pane("my_desk (3D)", { cls: "win--pic" }, h("a", { class: "work__room", href: at("?view=room") },
+      h("img", { src: at("assets/img/room.webp"), alt: "", loading: "lazy", width: "1200", height: "750" }), h("span", null, "Step into the room")));
     return null;
   }
 
-  /* One project: the short version, the thing itself, and two rows that open. */
+  /* A project's file name, from the title it goes by. */
+  const fileOf = (p) => (p.file || p.title).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "_") + ".txt";
+
+  /* One project: a window with the short version and two rows that open, and
+   * the thing itself beside it on the desktop. */
   function buildProject(p) {
-    return h("article", { class: "work work--" + p.id + (p.small ? " work--small" : ""), id: "project-" + p.id, tabindex: "-1" },
-      h("div", { class: "work__text" },
-        h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p),
+    return h("article", { class: "work work--" + p.id + (p.small ? " work--small" : ""), id: p.id, tabindex: "-1" },
+      pane(fileOf(p), { cls: "work__text" },
+        h("h2", { class: "work__title" }, p.title), buildWhen(p), buildBrief(p),
         h("div", { class: "work__more" },
-          DEMOS[p.id] && !inline(p) ? buildRow("Try it: " + DEMOS[p.id].title, () => buildDemo(p.id)) : null,
-          buildRow("How I built it", () => buildDepth(p, "h4"))),
+          DEMOS[p.id] && !inline(p) ? buildRow(`Run ${DEMOS[p.id].exe}: ${DEMOS[p.id].title.replace(/^\w/, (c) => c.toLowerCase())}`, () => buildDemo(p.id), "more--run") : null,
+          buildRow("How I built it", () => [buildTools(p), buildDepth(p, "h3")])),
+        buildPost(p, "h3"),
         p.shot ? buildShot(p) : null),
       buildMedia(p));
   }
@@ -261,7 +305,7 @@
         h("p", { class: "peel__small dots" }, smallLine()),
         h("div", { class: "peel__states" }, first, second), live),
       canvas,
-      h("ul", { class: "proof" }, proofLinks((x) => "#project-" + x.project)));
+      h("ul", { class: "proof" }, proofLinks((x) => at(placeOf(C.projects.find((p) => p.id === x.project))))));
     function show(done) {
       const hadFocus = box.contains(document.activeElement) && document.activeElement !== canvas;
       box.classList.toggle("is-peeled", done);
@@ -293,38 +337,39 @@
     });
     // Read out only what the visitor picks, not the opening run-through.
     buttons.forEach((b, i) => b.addEventListener("click", () => { say.setAttribute("aria-live", "polite"); wells.drop(i); }));
-    return h("section", { id: "research", class: "section research", "aria-labelledby": "research-title", tabindex: "-1" },
-      h("h2", { id: "research-title", class: "section__title" }, "Seven docking scores, a year later."),
-      h("p", { class: "research__lead" }, "Quercetin is a compound found in shallot skin. For our 2025 study I used AutoDock Vina to predict how strongly it could bind protein structures linked to lupus. The deeper the well, the stronger the reported prediction. A year later I reran all seven from public files, and ", h("a", { href: "#/project/rerun" }, "only MCL-1 came back"), ". Our methods section never said where we put the search boxes, which is the thing that moves a score most."),
-      h("figure", { class: "wells" }, canvas, h("div", { class: "wells__pick" }, buttons), say,
-        h("figcaption", null, "Scores as our study reported them, in kcal/mol, drawn from zero. These are predictions, not measurements. The molecule is a flat drawing, not its docked pose.")),
-      h("article", { class: "study", id: "project-" + p.id, tabindex: "-1" },
-        h("div", null, h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p)),
-        buildPoster(p),
-        h("div", { class: "work__more" },
-          buildRow("All eight assay readings", () => buildDemo(p.id, { known: true })),
-          buildRow("What it does not show", () => ul(p.limits)),
-          buildRow("Methods and results in full", () => [titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), p.people ? h("p", null, p.people) : null]))),
-      // Once, under the first study, however many studies there are.
-      C.projects.indexOf(p) === C.projects.findIndex((x) => x.kind === "research")
-        ? C.projects.filter((x) => x.kind === "research-code").map(buildRerun) : null);
+    return [
+      h("figure", { class: "wells" }, program("docking.exe", canvas, h("div", { class: "wells__pick" }, buttons), say),
+        h("figcaption", null, "Scores as our study reported them, in kcal/mol, drawn from zero. The deeper the well, the stronger the prediction. These are predictions, not measurements. The molecule is a flat drawing, not its docked pose.")),
+      h("article", { class: "study", id: p.id, tabindex: "-1" },
+        pane(fileOf(p), {}, h("h3", { class: "work__title" }, p.title), buildWhen(p), buildBrief(p),
+          h("div", { class: "work__more" },
+            buildRow("Run assay.exe: all eight readings", () => buildDemo(p.id, { known: true }), "more--run"),
+            buildRow("What it does not show", () => ul(p.limits)),
+            buildRow("Methods and results in full", () => [buildTools(p), titled("h4", "Results in full", ul(p.outcomes)), buildDepth(p, "h4"), p.people ? h("p", null, p.people) : null]))),
+        pane("poster.webp", {}, buildPoster(p))),
+    ];
   }
 
-  /* The follow-up to the study: what came back and what didn't, with the chart
-   * beside it. Same parts as a project, its own look. */
+  /* What I wrote about a project, if I did: `post` in content.js. */
+  function buildPost(p, H) {
+    const post = p.post && (window.POSTS || []).find((x) => x.slug === p.post);
+    return post ? h("section", { class: "wrote" }, h(H, null, h("a", { href: at(`writing/${post.slug}/`) }, post.title)), h("p", null, post.summary)) : null;
+  }
+
+  /* The follow-up to the study: the short version, and what to read after it.
+   * Its chart opens the page. */
   function buildRerun(p) {
-    return h("article", { class: "rerun", id: "project-" + p.id, tabindex: "-1" },
-      h("div", { class: "rerun__text" },
-        h("p", { class: "rerun__flag" }, "The follow-up, a year later"),
-        h("h3", { class: "work__title" }, p.title), buildWhen(p), buildShort(p),
+    return h("article", { class: "rerun", id: p.id, tabindex: "-1" },
+      pane(fileOf(p), {},
+        h("h3", { class: "work__title" }, p.title), buildWhen(p), buildBrief(p),
         h("div", { class: "work__more" },
           buildRow("What came back, and what didn't", () => [titled("h4", "Findings", ul(p.outcomes)), titled("h4", "What it does not show", ul(p.limits))]),
-          buildRow("How I built it", () => buildDepth(p, "h4")))),
-      buildRedock(p));
-  }
-
-  function buildAbout() {
-    return h("div", { class: "prose" }, C.profile.about.map((para) => h("p", null, para)));
+          buildRow("How I built it", () => [buildTools(p), buildDepth(p, "h4")]))),
+      pane("read_more.txt", { cls: "after" }, buildPost(p, "h3"),
+        titled("h3", "Still open", h("ul", null, C.questions.items.filter((q) => q.project === p.id).map((q) => h("li", null, q.q)))),
+        h("p", { class: "win__all" }, h("a", { href: at("still-open/") }, "What I know so far")),
+        titled("h3", "What I had wrong", h("ul", null, C.corrections.items.filter((c) => c.project === p.id).map((c) => h("li", null, h("span", { class: "sr-only" }, "I had: "), h("del", null, c.had), c.is)))),
+        h("p", { class: "win__all" }, h("a", { href: at("corrections/") }, "How I found out"))));
   }
 
   function buildSkills() {
@@ -333,34 +378,71 @@
     return h("dl", { class: "skills" }, C.skills.map((s) =>
       h("div", { class: "skills__row" },
         h("dt", null, s.group, s.note ? h("span", { class: "skills__from" }, s.note) : null),
-        h("dd", null, s.items ? s.items.join(" · ") : s.text))));
+        h("dd", null, s.items ? s.items.join(" · ") : s.text, s.see ? h("a", { class: "skills__see", href: at(s.see.href) }, s.see.label) : null))));
   }
 
-  function buildContact() {
-    const c = C.contact;
-    return h(
-      "div",
-      { class: "contact" },
-      h("p", null, "I'm looking for an internship or a lab to learn in. If you want to know how I checked something, ask. Email is the fastest way to reach me."),
-      has(c.availability) ? h("p", { class: "contact__open" }, c.availability.join(" ")) : null,
-      h(
-        "p",
-        { class: "contact__links" },
-        h("a", { href: mailto(), class: "btn btn--primary" }, "Email me"),
-        c.cv ? h("a", { href: c.cv, class: "btn", target: "_blank", rel: "noopener" }, "CV (PDF)") : null,
-        c.linkedin ? extLink(c.linkedin, "LinkedIn ↗", "btn") : null,
-        c.github ? extLink(c.github, "GitHub ↗", "btn") : null
-      ),
-      h("p", { class: "contact__email" }, h("a", { href: mailto() }, c.email))
-    );
+  /* Not a form: each subject is a link that opens the visitor's own mail app. */
+  function buildMail() {
+    return program("new_message", h("p", { class: "mail__to" }, h("span", null, "To"), h("a", { href: mailto() }, C.contact.email)),
+      h("p", { class: "mail__ask" }, "Pick a subject and it opens in your mail app:"),
+      h("ul", { class: "mail" }, C.subjects.map((t) => h("li", null, h("a", { href: mailto() + "?subject=" + encodeURIComponent(t) }, t)))));
   }
 
-  /* ---------- page assembly ---------- */
-
-  function section(id, title, cls, ...body) {
-    return h("section", { id, class: "section " + cls, "aria-labelledby": id + "-title", tabindex: "-1" },
-      h("h2", { id: id + "-title", class: "section__title" }, title), body);
+  /* ---------- the pages ----------
+   * Each one opens with a window that names it and closes back to the desktop,
+   * and ends with a line that says where to go next. */
+  const lead = (key, file, ...body) => pane(file, { cls: "is-on lead", up: true }, h("h1", { class: "win__title" }, C.pages[key].title), body);
+  function ending(key) {
+    const next = C.pages[key].next;
+    return h("nav", { class: "win pg__end", "aria-label": "Where to go next" }, h("div", { class: "status" }, h("a", { href: at("") }, "Back to the desktop"), h("a", { href: at(next.href) }, next.label)));
   }
+  const when = (text) => h("h2", { class: "dated" }, text);
+
+  const PAGES = {
+    home: () => [buildHero(), window.Desktop.build({ h, whenNear, pane, at, placeOf })],
+    about: () => [window.Profile.build({ h, pane, at })],
+    research() {
+      const study = C.projects.find((p) => p.kind === "research"), rerun = C.projects.find((p) => p.redock);
+      return [
+        h("div", { class: "duo duo--lead" },
+          lead("research", "research", h("p", { class: "lead__big" }, C.pages.research.line),
+            h("p", null, "Quercetin is a compound found in shallot skin. For our 2025 study I used AutoDock Vina to predict how strongly it could bind protein structures linked to lupus. A year later, ", h("a", { href: "#" + rerun.id }, "only one of the seven came back"), ".")),
+          pane("results_summary.csv", {}, buildRedock(rerun))),
+        when("2025, the study"), buildResearch(study),
+        // Once each, however many studies there are.
+        C.projects.filter((p) => p.kind === "research" && p !== study).map(buildResearch),
+        when("2026, the rerun"), C.projects.filter((p) => p.kind === "research-code").map(buildRerun),
+      ];
+    },
+    projects() {
+      const made = C.projects.filter((p) => p.kind === "software");
+      return [
+        lead("projects", "projects", C.projectsNote ? h("p", { class: "lead__say" }, C.projectsNote) : null,
+          h("ul", { class: "shelf", "aria-label": "Files on this page" }, made.map((p) => h("li", null, h("a", { href: "#" + p.id }, h("i", { class: "icon icon--file", "aria-hidden": "true" }), fileOf(p)))))),
+        made.map(buildProject),
+      ];
+    },
+    skills() {
+      const fair = C.projects.flatMap((x) => x.recognition || []);
+      return [h("div", { class: "duo duo--skills" },
+        lead("skills", "skills.txt", buildSkills()),
+        h("div", { class: "stack" },
+          h("section", { id: "awards", tabindex: "-1" }, pane("awards.txt", {}, h("h2", { class: "work__title" }, "Awards"), buildAwards(), h("ul", { class: "entries" }, fair.map((t) => h("li", null, h("strong", null, t)))))),
+          pane("clubs.txt", {}, h("h2", { class: "work__title" }, "Clubs and talks"), buildOrgs())))];
+    },
+    contact() {
+      const c = C.contact;
+      return [h("div", { class: "duo duo--contact" },
+        h("div", { class: "stack" },
+          lead("contact", "contact.txt", h("p", { class: "lead__say" }, C.pages.contact.line),
+            h("p", { class: "contact__links" },
+              c.cv ? h("a", { href: at(c.cv), class: "btn", target: "_blank", rel: "noopener" }, "CV (PDF)") : null,
+              c.linkedin ? extLink(c.linkedin, "LinkedIn ↗", "btn") : null, c.github ? extLink(c.github, "GitHub ↗", "btn") : null)),
+          has(c.availability) ? pane("when_and_where.txt", {}, h("h2", { class: "work__title" }, "When and where"), ul(c.availability)) : null),
+        h("div", { class: "stack" }, buildMail(),
+          c.cv && c.cvPreview ? pane("cv.pdf", { cls: "win--pic" }, h("a", { class: "work__room cv", href: at(c.cv), target: "_blank", rel: "noopener" }, h("img", { src: at(c.cvPreview), alt: "", loading: "lazy", width: "910", height: "1288" }), h("span", null, "Open the CV"))) : null))];
+    },
+  };
 
   /* The three things worth opening first, in both views. */
   function proofLinks(href) {
@@ -369,22 +451,11 @@
   }
   const smallLine = () => C.profile.heroSmall.map((t) => h("span", null, t));
 
-  /* The front page's sections. index.html already holds a copy of this,
-   * written there by tools/release.mjs, for the first paint, for search
-   * engines, and for browsers without JavaScript. This one replaces it. */
-  function buildFront() {
-    const fair = C.projects.flatMap((x) => x.recognition || []);
-    return [
-      buildHero(),
-      ...C.projects.filter((p) => p.kind === "research").map(buildResearch),
-      section("projects", "Projects", "", C.projectsNote ? h("p", { class: "section__note" }, C.projectsNote) : null, C.projects.filter((p) => p.kind === "software").map(buildProject)),
-      section("about", "About", "section--side", buildAbout()),
-      section("skills", "Skills", "section--side", buildSkills()),
-      section("awards", "Awards and scholarships", "section--side", h("div", null,
-        buildAwards(), h("ul", { class: "entries" }, fair.map((t) => h("li", null, h("strong", null, t)))))),
-      section("experience", "Organizations", "section--side", buildOrgs()),
-      section("contact", "Contact", "section--side section--dark", buildContact()),
-    ];
+  /* A page, by name. Its HTML file already holds a copy of this, written there
+   * by tools/release.mjs, for the first paint, for search engines, and for
+   * browsers without JavaScript. This one replaces it. */
+  function buildPage(name) {
+    return [PAGES[name](), name === "home" ? null : ending(name)].flat(Infinity).filter(Boolean);
   }
 
   /* The top bar is static HTML; here we only fill in links from content.js
@@ -410,9 +481,12 @@
   }
 
   // Shared with the desk popups (js/desk3d/inspect.js).
-  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildRedock, buildPoster, buildShot, buildFront, buildAwards, buildOrgs, parts, ul };
+  window.Render = { h, extLink, buildDemo, buildShort, buildFacts, buildWhen, buildDepth, buildDocking, buildRedock, buildPoster, buildShot, buildPage, buildAwards, buildOrgs, parts, ul, PAGES: Object.keys(PAGES) };
 
-  wireTopBar();
-  renderIntro();
-  document.getElementById("simple").replaceChildren(...buildFront());
+  // A post that uses a demo loads this file for the demo alone: the page around
+  // it is already finished (see js/article.js).
+  if (!root) return;
+  const page = root.dataset.page || "home";
+  if (page === "home") { wireTopBar(); renderIntro(); }   // the other pages' headers were made with their links in place
+  root.replaceChildren(...buildPage(page));
 })();
