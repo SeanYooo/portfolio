@@ -63,7 +63,9 @@ await run(async (b, U, ok) => {
   await p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 600, y: 500, deltaX: 0, deltaY: -900 }); await sleep(500); const y1 = await p.eval('scrollY'); await p.eval("document.dispatchEvent(new CustomEvent('demo:mounted'))"); await sleep(300);
   ok('once you scroll, nothing pulls you back', Math.abs(await p.eval('scrollY') - y1) < 5); await p.close();
   // the portrait
-  p = await b.page({ dpr: 1 }); await p.goto(U + 'about/', 1700); const seen = "getComputedStyle(document.querySelector('.me canvas')).opacity";
+  p = await b.page({ dpr: 1 }); await p.goto(U + 'about/', 1700);
+  // a pointer left on the picture would clear it, as it should: park it in the margin first
+  await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 500 }); await sleep(700); const seen = "getComputedStyle(document.querySelector('.me canvas')).opacity";
   ok('the portrait starts in dots, two pixels wide', await p.eval(seen) === '1' && await p.eval("(()=>{const c=document.querySelector('.me canvas');return Math.abs(c.clientWidth/c.width-2)<0.02})()"));
   await p.eval("document.querySelector('.me__btn').focus()"); await p.key('Enter'); await sleep(800); ok('its button shows the photo', await p.eval(seen) === '0' && await p.eval("document.querySelector('.me__btn').textContent==='Show the dots'"));
   await p.key('Enter'); await sleep(800); ok('and brings the dots back', await p.eval(seen) === '1');
