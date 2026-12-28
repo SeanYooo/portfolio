@@ -48,6 +48,9 @@ The front page is the introduction: the shallot and the desktop. Every link in t
 - A project's address is `projects/#tracker` or `research/#rerun`. Addresses from when this was one page (`#research`, `#/project/tracker`) still work: `oldLink` in the head of `index.html` sends them on. `js/page.js` keeps a link on target while the demos load.
 - `post` on a project names the piece in `posts/` about it.
 
+## The short address
+`launo/` is for saying out loud, in a video for example. It has the grade calculator already open and the links to install the plugin. Its text is `launo` in `js/content.js`, and `tools/writing.mjs` builds it.
+
 ## The desktop
 The windows under the shallot (`js/desktop.js`, `css/desktop.css`). Their text is in `js/content.js`:
 - **A file to open** (like `daddy_als.txt`): copy a block in `desktop.files`. `since` and `prune` are optional.
@@ -79,7 +82,7 @@ A project's `kind` in `js/content.js` decides where it lands: `software` on `pro
 Each one is a small module in `js/demos/` that exports `mount(host, tools)`. The list is in `DEMOS` in `js/render.js`.
 - `route.js`: Dijkstra with smoke and crowd penalties, on a made-up map. New for this site; the 2024 QuakEscape code only estimates an evacuation time.
 - `booth.js` and `flowers.js`: the photo strip compositor, with the booth's illustrated test guests.
-- `grade.js`: runs `tracker-core.js`, an unchanged copy of the Student Tracker's `core.js`. Copy it again when the plugin changes.
+- `grade.js`: runs `tracker-core.js`, an unchanged copy of `core.js` from Launo (the repository is still called student-tracker). Copy it again when the plugin changes.
 - `shallot.js`: the eight assay values from the manuscript's Table 18 (`assay` in `js/content.js`, which the peel uses too).
 - `strings.js`: the guitar and bass on the desktop. It has the plucked-string sound the room's guitar uses too.
 - `polygon.js`: the Erdős 1045 construction. It computes the product of distances from the points it draws, so the numbers can't drift from the picture.

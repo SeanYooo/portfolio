@@ -167,6 +167,15 @@ math { font-size: 1.04em; }
 .lost { display: grid; place-items: center; }
 .lost .win { width: min(100%, 860px); }
 .lost__in { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px 44px; align-items: center; padding: 36px 32px 40px; }
+/* launo/: the calculator first, big enough for a thumb */
+.short > .win { max-width: 820px; margin-inline: auto; }
+.short .win__title { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 0.96; }
+.short .embed .win__in { padding: 22px 0 6px; }
+.short .embed .demo__title { display: none; }
+.short .page h2 { margin: 0 0 8px; font: 640 1.5rem/1.2 var(--font-body); letter-spacing: -0.02em; }
+.short__text { max-width: 56ch; margin: 0 0 18px; }
+.short__links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+
 .lost .win__title { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 0.96; }
 .lost p:not(.win__name) { max-width: 40ch; margin: 18px 0 0; font-size: 1.0625rem; }
 .lost .bulb__gone { fill: var(--sheet); stroke: var(--plum); stroke-width: 2; stroke-dasharray: 3 7; }

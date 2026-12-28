@@ -1,5 +1,5 @@
 /*
- * grade.js: the Student Tracker demo.
+ * grade.js: the Launo demo.
  * Runs the plugin's real calculation engine (tracker-core.js) on a made-up
  * course. Nothing here re-implements the formulas: the page builds the same
  * kind of records the plugin reads from Markdown notes and asks the engine.

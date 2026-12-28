@@ -9,7 +9,7 @@
  *   node tools/writing.mjs                  build everything
  *
  * It writes writing/ (the index and one folder per post), still-open/, corrections/,
- * music/ (once there is a 5x5), 404.html, feed.xml, sitemap.xml and js/posts.js (the list the front page
+ * music/ (once there is a 5x5), launo/, 404.html, feed.xml, sitemap.xml and js/posts.js (the list the front page
  * shows). Those are all made here, so don't edit them by hand.
  * drafts/ is ignored by git: the repository is public, and so is anything in it.
  * tests/check.mjs runs the same build and fails if a page is out of date.
@@ -60,7 +60,7 @@ function readPost(dir, file, slugs) {
       if (/^(https?:|mailto:|#)/.test(href)) return href;
       if (href[0] !== '/') throw new Error(`Start a link inside the site with /, like /writing/some-post/ (found ${href})`);
       const path = href.slice(1), post = path.match(/^writing\/([\w-]+)\/?(#.*)?$/), bare = path.split(/[#?]/)[0];
-      if (post ? !slugs.includes(post[1]) : bare && !/^(writing|still-open|corrections|about|research|projects|skills|contact)\/$/.test(bare) && !existsSync(at(bare))) throw new Error(`This link goes nowhere: ${href}`);
+      if (post ? !slugs.includes(post[1]) : bare && !/^(writing|still-open|corrections|launo|about|research|projects|skills|contact)\/$/.test(bare) && !existsSync(at(bare))) throw new Error(`This link goes nowhere: ${href}`);
       return '../../' + path;
     };
     const body = markdown(m[2], {
@@ -302,6 +302,23 @@ ${older || newer ? `      <nav class="post__more" aria-label="More writing">${ol
   if (charts.length) out['music/index.html'] = inside({ here: 'music/', name: '5x5.bmp', title: C.charts.title, intro: C.charts.intro,
     body: `<ol class="weeks__list" reversed>${charts.map((c, k) => `<li id="${c.date}"><img src="../${c.src}" alt="My 5 by 5 music chart, ${c.day}." width="${c.width}" height="${c.height}"${k ? ' loading="lazy"' : ''}><div><h2><time datetime="${c.date}">${c.day}</time></h2><p>${esc(c.note)}</p></div></li>`).join('\n        ')}</ol>`,
     status: `<p>${charts.length} ${charts.length === 1 ? 'week' : 'weeks'}</p>` });
+  // A short address for the grade calculator, already open. js/article.js starts it.
+  const L = C.launo, demos = { imports: Object.fromEntries(readdirSync(at('js/demos/')).sort().map((d) => [`../js/demos/${d}`, `../js/demos/${d}${v}`])) };
+  out['launo/index.html'] = page({ up: '../', path: 'launo/', name: L.title, desc: L.desc, here: 'projects/', cls: 'short',
+    head: `\n  <link rel="stylesheet" href="../css/demos.css${v}">\n  <script type="importmap">${JSON.stringify(demos)}</script>`,
+    end: script('../', 'content', 'render', 'article'),
+    body: `    <section class="win is-on" aria-labelledby="open-title">
+      ${bar('launo.exe', '../', 'the front page')}
+      <div class="page">
+        <h1 class="win__title" id="open-title">${esc(L.title)}</h1>
+        <div class="embed" data-demo="tracker"><div class="win__in"><noscript><p>The calculator needs JavaScript. The links below work without it.</p></noscript></div></div>
+        <p class="book__intro">${esc(L.intro)}</p>
+        <h2>${esc(L.more.title)}</h2>
+        <p class="short__text">${esc(L.more.text)}</p>
+        <p class="short__links">${L.links.map((l, k) => `<a class="btn${k ? '' : ' btn--primary'}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('')}</p>
+      </div>
+      <div class="status"><p>made by Sean Caguiwa</p><a href="../projects/#tracker">How I built it</a></div>
+    </section>` });
   // Shown at any address, so its links start from the top of the site.
   out['404.html'] = page({ up: '/', path: null, name: 'Nothing here', desc: 'There is no page at this address.', cls: 'lost',
     body: `    <section class="win is-on" aria-labelledby="lost-title">
@@ -320,7 +337,7 @@ ${older || newer ? `      <nav class="post__more" aria-label="More writing">${ol
       end: script(up, 'content', ...(key === 'about' ? ['desktop', 'profile'] : []), ...(key === 'research' ? ['peel'] : []), ...(/research|projects/.test(key) ? ['posts'] : []), 'render', 'page') });
   }
 
-  const paths = ['', ...Object.keys(C.pages).map((k) => k + '/'), 'writing/', ...posts.map((p) => `writing/${p.slug}/`), 'still-open/', 'corrections/', ...(charts.length ? ['music/'] : [])];
+  const paths = ['', ...Object.keys(C.pages).map((k) => k + '/'), 'writing/', ...posts.map((p) => `writing/${p.slug}/`), 'still-open/', 'corrections/', 'launo/', ...(charts.length ? ['music/'] : [])];
   out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${site}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
   out['feed.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>

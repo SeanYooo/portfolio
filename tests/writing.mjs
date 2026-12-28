@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs'; import { run } from './serve.mjs'; import
 // node tests/writing.mjs [pages|parts]: run the two halves separately to finish sooner
 const only = process.argv[2];
 const S = new URL('./shots/', import.meta.url).pathname;
-const pages = ['writing/', 'still-open/', 'corrections/', '404.html', ...readdirSync(new URL('../posts/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => `writing/${f.slice(0, -3)}/`)];
+const pages = ['writing/', 'still-open/', 'corrections/', 'launo/', '404.html', ...readdirSync(new URL('../posts/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => `writing/${f.slice(0, -3)}/`)];
 await run(async (b, U, ok) => {
   const post = U + 'writing/what-counts-as-proved/'; let p;
   if (only !== 'parts') await Promise.all(pages.map(async (u) => {

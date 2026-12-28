@@ -71,7 +71,7 @@ window.CONTENT = {
     proof: [
       { big: "1 of 7", text: "docking scores came back when I reran my own study, because the box coordinates were never recorded", short: "came back in my rerun, and I found why", route: "project/rerun", project: "rerun" },
       { big: "2 years", text: "of school events with a photobooth my team built", short: "of events with our photobooth", route: "project/photosynthesis", project: "photosynthesis" },
-      { big: "713 checks", text: "on my open-source tracker, which stops rather than guess at a grade", short: "on my open-source tracker", route: "project/tracker", project: "tracker" },
+      { big: "975 checks", text: "on Launo, my open-source grade tracker, which stops rather than guess at a grade", short: "on Launo, my grade tracker", route: "project/tracker", project: "tracker" },
     ],
   },
 
@@ -95,9 +95,24 @@ window.CONTENT = {
   pages: {
     about: { title: "About", desc: "Sean Caguiwa is a first-year CS student at Ateneo from Cavite: a DOST-SEI Scholar, a guitarist, and a former campus journalist.", next: { href: "research/", label: "Next: Research" } },
     research: { title: "Research", line: "Seven docking scores, a year later.", desc: "A 2025 docking and lab study of shallot skin for lupus, and what came back when I reran it from public files a year later.", next: { href: "projects/", label: "Next: Projects" } },
-    projects: { title: "Projects", desc: "A school photobooth, a grade tracker for Obsidian, a Lean proof, a 3D desk, and a safer-route demo, with which part of each was mine.", next: { href: "writing/", label: "Next: Writing" } },
+    projects: { title: "Projects", desc: "A school photobooth, Launo (a grade tracker for Obsidian), a Lean proof, a 3D desk, and a safer-route demo, with which part of each was mine.", next: { href: "writing/", label: "Next: Writing" } },
     skills: { title: "Skills", desc: "What I've used, where I used it, and the awards, clubs, and talks that came with it.", next: { href: "contact/", label: "Next: Contact" } },
     contact: { title: "Contact", line: "I'm looking for an internship or a lab to learn in. If you want to know how I checked something, ask. Email is the fastest way to reach me.", desc: "How to reach Sean Caguiwa about an internship, a lab, or something I got wrong.", next: { href: "about/", label: "About me" } },
+  },
+
+  // launo/: a short address to say out loud. The calculator, then how to get the plugin.
+  launo: {
+    title: "What do I need on the final?",
+    desc: "Move your scores, pick a grade, and see what you need on the final. Free, from Launo, a grade tracker for Obsidian.",
+    intro: "A quick version of Launo, the grade tracker I made after finding out my grades when they were already final. Nothing to install, and nothing you enter leaves this page.",
+    more: {
+      title: "Want it for your real courses?",
+      text: "Launo keeps your grades, deadlines and allowance inside Obsidian, a free notes app. It works with GWA, QPI, GPA and percentages. Set it up on a laptop first.",
+    },
+    links: [
+      { label: "Add to Obsidian", url: "https://community.obsidian.md/plugins/student-tracker" },
+      { label: "New to Obsidian? Start here", url: "https://github.com/SeanYooo/student-tracker#im-new-to-obsidian" },
+    ],
   },
 
   // The opening of the front page. `before` shows until the shallot is peeled,
@@ -215,24 +230,24 @@ window.CONTENT = {
     },
     {
       id: "tracker",
-      row: { what: "Tells me the grade I still need", role: "Solo", status: "v0.2.0, open source" },
+      row: { what: "Tells me the grade I still need", role: "Solo", status: "v0.4.0, on Obsidian" },
       kind: "software",
-      title: "Student tracker",
+      title: "Launo",
       subtitle: "Obsidian plugin for grades, deadlines, and money",
-      when: "2026, v0.2.0 in December",
-      short: "713 checks, v0.2.0",
+      when: "2026, v0.4.0 in December",
+      short: "975 checks, v0.4.0",
       pitch: "I kept finding out my grades when they were already final. This Obsidian plugin tells me what I need on the final exam while I can still do something about it.",
       part: "Solo. I designed the data model, set the grade rules, and kept the formulas separate so they could be tested.",
-      outcome: "Open source (MIT), now at v0.2.0. 713 checks pass, including 218 that run two devices against each other.",
+      outcome: "In Obsidian's plugin directory, open source (MIT), now at v0.4.0. 975 checks pass, including 238 on two devices sharing settings.",
       built: "JavaScript, Obsidian API, Obsidian Bases, Node",
-      hard: { problem: "In v0.1, settings lived on each device, so an old copy on a phone could rewrite grades everywhere.", approach: "v0.2.0 keeps them in one note in the vault. If that note and the stored grades disagree, it stops recalculating and says why." },
+      hard: { problem: "In v0.1, settings lived on each device, so an old copy on a phone could rewrite grades everywhere.", approach: "Since v0.2.0 they live in one note in the vault. If that note and the stored grades disagree, it stops recalculating and says why." },
       flow: ["Markdown notes", "core.js does the math", "Settings checked against stored grades", "Write back, or stop and say why"],
       links: [
+        { label: "Add to Obsidian", url: "https://community.obsidian.md/plugins/student-tracker" },
         { label: "Code on GitHub", url: "https://github.com/SeanYooo/student-tracker" },
-        { label: "Download v0.2.0", url: "https://github.com/SeanYooo/student-tracker/releases/latest" },
       ],
-      // One screenshot of v0.2.0, beside the demo. `images` is for the strips.
-      shot: { src: "assets/img/tracker-courses.webp", alt: "The v0.2.0 Courses page: a course's whole grade drawn as one bar, split into points locked in, still open and lost, with the target calculator under it.", width: 1300, height: 561, caption: "v0.2.0: the whole course grade as one bar, and the average you need on what's left." },
+      // One screenshot of v0.4.0, beside the demo. `images` is for the strips.
+      shot: { src: "assets/img/tracker-courses.webp", alt: "Launo's Courses page: a course's whole grade drawn as one bar, split into points earned, still open and missed, with the target calculator under it.", width: 1300, height: 661, caption: "v0.4.0, with sample grades: the whole course grade as one bar, and the average you need on what's left." },
       why: "A Google Sheet helped until it didn't, so I rebuilt it as an Obsidian vault with a plugin that does the math for me.",
 
       motivation:
@@ -241,25 +256,25 @@ window.CONTENT = {
         "Built it with AI coding tools, which wrote most of the code. I made the design decisions below and tested the result.",
         "Designed the data model: every course, assessment, account, and transaction is a Markdown note with properties, so the data stays readable without the plugin.",
         "Specified the grade rules real syllabi need: earned, projected, and official grades kept apart, and a blank score never counted as zero.",
-        "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs.",
-        "Found the v0.1 bug that mattered most: settings lived on each device, so an old copy on a phone could rewrite grades everywhere. v0.2.0 keeps them in one note in the vault and refuses to touch calculated grades when that note and the stored grades disagree.",
-        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and grew the checks to 713 for v0.2.0: 127 on the calculations, 316 that draw every page, 218 on two devices sharing settings, and 52 on the money.",
+        "Made it work for other schools: GPA, GWA, QPI, percentages, or a custom scale, with per-course cutoffs. UP Diliman, Ateneo and UST (undergraduate) are built in, each with its source.",
+        "Found the v0.1 bug that mattered most: settings lived on each device, so an old copy on a phone could rewrite grades everywhere. Since v0.2.0 they live in one note in the vault, and the plugin refuses to touch calculated grades when that note and the stored grades disagree.",
+        "Kept the calculation engine separate from Obsidian so it could be unit-tested in Node, and grew the checks from 713 in v0.2.0 to 975 in v0.4.0: 238 on the calculations and grading rules, 447 on the pages and forms, 238 on two devices sharing settings, and 52 on the money.",
         "Wrote the v0.2.0 update steps around the risk, not the feature: back up, turn the old version off everywhere, update, then turn it on.",
-        "Removed my own data and released it as open source (MIT).",
+        "Removed my own data, released it as open source (MIT), and got it into Obsidian's plugin directory. It was called Student Tracker until v0.4.0. Launo is laude plus uno.",
       ],
       architecture: [
-        "Dependency-free Obsidian plugin in plain JavaScript, about 5,400 lines across 15 files, one per page. A shell script bundles them into main.js, so there is still no toolchain.",
+        "Dependency-free Obsidian plugin in plain JavaScript, about 6,500 lines across 17 files. A shell script bundles them into main.js, so there is still no toolchain.",
         "Records are Markdown notes with YAML properties. Obsidian Bases show them as tables, and the plugin writes calculated fields (grades, balances) back to the notes.",
         "core.js holds all the formulas and doesn't touch Obsidian APIs, which is why it can run in plain Node for tests. The demo on this page runs that same file.",
-        "New in v0.2.0: one settings note holds the grading system, terms and currency, so every device works the same grades out. If it's missing, unreadable, hand-edited or at odds with your stored grades, the plugin stops updating calculated values and says why. What you typed is never lost.",
-        "New in v0.2.0: money per day, counted from your next allowance with unpaid bills taken out first; class times and absences against a limit you set; one-tap repeat expenses; to-dos on Tasks; and a course's whole grade as one bar, split into points locked in, still open and lost.",
+        "Since v0.2.0, one settings note holds the grading system, terms and currency, so every device works the same grades out. If it's missing, unreadable, hand-edited or at odds with your stored grades, the plugin stops updating calculated values and says why. What you typed is never lost.",
+        "Also since v0.2.0: money per day, counted from your next allowance with unpaid bills taken out first; class times and absences against a limit you set; one-tap repeat expenses; to-dos on Tasks; and a course's whole grade as one bar, split into points earned, still open and missed.",
         "A what-if calculator simulates estimated scores on a copy of the data, saved in a separate JSON file so it never changes real records.",
         "Also: a deadline calendar, budgets and recurring bills, a review queue for things that need a decision, CSV export, and a setup wizard with sample data.",
       ],
       decisions: [
         { title: "Plain notes as the database", text: "Storing records as Markdown with properties means nothing is locked inside the plugin. If it breaks, the data is still readable." },
         { title: "Engine separate from the UI", text: "Keeping the formulas out of Obsidian code made them testable on their own, which matters when the output is someone's grade." },
-        { title: "Stop rather than guess", text: "When v0.2.0 can't tell whether its settings match your grades, it refuses to recalculate instead of writing its best guess into your notes. A tracker that silently rewrites a grade is worse than one that stops." },
+        { title: "Stop rather than guess", text: "When it can't tell whether its settings match your grades, it refuses to recalculate instead of writing its best guess into your notes. A tracker that silently rewrites a grade is worse than one that stops." },
       ],
       challenges: [
         {
@@ -277,7 +292,7 @@ window.CONTENT = {
         { name: "JavaScript", use: "The whole plugin, no dependencies" },
         { name: "Obsidian plugin API", use: "Pages, commands, and modals" },
         { name: "Obsidian Bases", use: "Tables over the Markdown records" },
-        { name: "Node", use: "Running the four test suites, 713 checks in all" },
+        { name: "Node", use: "Running the seven test suites, 975 checks in all" },
       ],
     },
     {
@@ -734,7 +749,7 @@ window.CONTENT = {
       },
       {
         front: true,
-        had: "An 83 in the tracker is an 83.",
+        had: "An 83 in Launo is an 83.",
         is: "Sometimes it's 82.99999999999999, and that lands on the grade below.",
         how: "A projected percentage sat exactly on a cutoff.",
         now: "The comparison allows a sliver before deciding. Some grades went up after updating, and the changelog says so.",

@@ -38,7 +38,7 @@ await run(async (b, U, ok) => {
   // the rerun chart: seven rows, numbers that match content.js
   p = await b.page({ dpr: 1 }); await p.goto(U + 'research/', 1200); ok('rerun chart', await p.eval("document.querySelectorAll('.redock li').length===7&&/MCL-1.*8\\.2.*8\\.13/.test(document.querySelector('.redock li.is-match').textContent)")); await p.shot(S + 'rerun.jpg'); await p.close();
   // no JavaScript: the text is still there
-  p = await b.page({ dpr: 1 }); await p.send('Emulation.setScriptExecutionDisabled', { value: true }); await p.send('Page.navigate', { url: U }); await sleep(1500); await p.shot(S + 'nojs.jpg'); await p.send('Emulation.setScriptExecutionDisabled', { value: false }); ok('readable without JavaScript', await p.eval("/713 checks/.test(document.getElementById('simple').innerText)")); await p.close();
+  p = await b.page({ dpr: 1 }); await p.send('Emulation.setScriptExecutionDisabled', { value: true }); await p.send('Page.navigate', { url: U }); await sleep(1500); await p.shot(S + 'nojs.jpg'); await p.send('Emulation.setScriptExecutionDisabled', { value: false }); ok('readable without JavaScript', await p.eval("/975 checks/.test(document.getElementById('simple').innerText)")); await p.close();
 
   // every character a page uses has to come from the site's own fonts
   for (const u of ['', 'about/', 'research/', 'projects/', 'skills/', 'contact/']) {

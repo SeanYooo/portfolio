@@ -70,7 +70,7 @@
   const DEMOS = {
     quakescape: { file: "route", exe: "route.exe", title: "Block the short way", note: "Made for this site. The map and penalties are made up." },
     photosynthesis: { file: "booth", exe: "booth.exe", title: "Make a strip", note: "The two flowers are the booth's own test guests. Same slot sizes and layer order as the real booth, no camera needed." },
-    tracker: { file: "grade", exe: "grade.exe", title: "What do I need on the final?", note: "This runs v0.2.0's actual calculation file on a made-up course." },
+    tracker: { file: "grade", exe: "grade.exe", title: "What do I need on the final?", note: "This runs Launo v0.4.0's actual calculation file on a made-up course." },
     quercetin: { file: "shallot", exe: "assay.exe", title: "Guess the best part", note: null },
     erdos1045: { file: "polygon", exe: "polygon.exe", title: "Beat the regular polygon", note: "Drawn here from the points themselves, for a few sizes. The Lean proof is what covers every even n from 4 up." },
   };
