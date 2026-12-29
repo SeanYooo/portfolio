@@ -25,14 +25,14 @@
 
   <!-- Preload the main font so text doesn't flash in a fallback font. -->
   <link rel="preload" href="assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/base.css?v=14">
-  <link rel="stylesheet" href="css/kit.css?v=14">
-  <link rel="stylesheet" href="css/demos.css?v=14">
-  <link rel="stylesheet" href="css/front.css?v=14">
-  <link rel="stylesheet" href="css/desktop.css?v=14">
+  <link rel="stylesheet" href="css/base.css?v=15">
+  <link rel="stylesheet" href="css/kit.css?v=15">
+  <link rel="stylesheet" href="css/demos.css?v=15">
+  <link rel="stylesheet" href="css/front.css?v=15">
+  <link rel="stylesheet" href="css/desktop.css?v=15">
   <!-- Three jobs, all before anything else loads.
        1. Versions. Browsers keep old files for a while, and a new page with an
-          old script breaks. So every file is asked for as name?v=14: change
+          old script breaks. So every file is asked for as name?v=15: change
           that number everywhere in this file on each release. The import map
           passes the same number on to the modules, which import each other by
           plain name.
@@ -167,20 +167,20 @@
   <footer class="footer">
     <p class="footer__links"><a href="writing/">Writing</a> <a href="still-open/">Still open</a> <a href="corrections/">Things I had wrong</a> <a href="https://github.com/SeanYooo" target="_blank" rel="noopener noreferrer">GitHub</a></p>
     <p class="footer__chips"><a href="feed.xml"><span>RSS feed</span></a> <a href="https://github.com/SeanYooo/portfolio" target="_blank" rel="noopener noreferrer"><span>Source</span></a> <a href="?view=room"><span>3D room</span></a></p>
-    <p>© <span id="year"></span> Sean Caguiwa · Last updated <time id="updated" datetime="2026-12-28">28 December 2026</time></p>
+    <p>© <span id="year"></span> Sean Caguiwa · Last updated <time id="updated" datetime="2026-12-29">29 December 2026</time></p>
   </footer>
 
   <!-- Order matters: content first, then the code that reads it.
        `defer` downloads in parallel but runs in order after the HTML is parsed. -->
-  <script src="js/content.js?v=14" defer></script>
-  <script src="js/posts.js?v=14" defer></script>
-  <script src="js/charts.js?v=14" defer></script>
-  <script src="js/lately.js?v=14" defer></script>
-  <script src="js/peel.js?v=14" defer></script>
-  <script src="js/desktop.js?v=14" defer></script>
-  <script src="js/render.js?v=14" defer></script>
-  <script src="js/page.js?v=14" defer></script>
+  <script src="js/content.js?v=15" defer></script>
+  <script src="js/posts.js?v=15" defer></script>
+  <script src="js/charts.js?v=15" defer></script>
+  <script src="js/lately.js?v=15" defer></script>
+  <script src="js/peel.js?v=15" defer></script>
+  <script src="js/desktop.js?v=15" defer></script>
+  <script src="js/render.js?v=15" defer></script>
+  <script src="js/page.js?v=15" defer></script>
   <!-- boot.js owns the view switch and loads the 3D room when it's needed. -->
-  <script src="js/boot.js?v=14" defer></script>
+  <script src="js/boot.js?v=15" defer></script>
 </body>
 </html>
