@@ -405,12 +405,11 @@ window.CONTENT = {
       when: "2024",
       small: true,   // one short entry on the front page
       short: "Evacuation times, with smoke",
-      // Only claims what the 2024 upload (github.com/SeanYooo/QUAKESCAPE) does.
+      // Only claims what the 2024 upload does.
       pitch: "A 2024 team project that estimates how long an evacuation takes, with more time added for smoke.",
       part: "Team leader and lead programmer on a team of 5.",
       built: "HTML, JavaScript",
       note: "The route demo here is new, made for this site. It isn't the 2024 code.",
-      links: [{ label: "2024 code on GitHub", url: "https://github.com/SeanYooo/QUAKESCAPE" }],
       why: "Disaster response matters beyond earthquakes alone. We wanted to see how software could help people get out safely.",
 
       motivation:
