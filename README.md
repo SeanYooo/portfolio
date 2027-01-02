@@ -2,6 +2,8 @@
 
 Plain HTML, CSS, and JavaScript. No framework and no dependencies to install. One script writes the ready-made copy of each page before a release.
 
+The code is MIT. The writing, the résumé and the pictures are not, and two assets aren't mine alone to license. See [CREDITS.md](CREDITS.md#license).
+
 ## Edit content
 Everything you'd change is in `js/content.js`. To add a project, copy one object in `projects` and edit it. It shows up on `projects/`, in the work list on the front page, and in the laptop's list. A notebook of its own on the desk also needs an entry in `OBJECTS` in `js/desk3d/main.js`.
 
